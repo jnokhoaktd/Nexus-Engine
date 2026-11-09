@@ -1,0 +1,94 @@
+📘 CẨM NANG HƯỚNG DẪN TÍNH NĂNG & GIẢI MÃ CHỈ SỐ NEXUS ENGINE v7.1
+🟢 PHẦN 1: DỮ LIỆU & ABSA DEEP LEARNING
+📥 1. Nạp Dữ Liệu Review (Import Data)
+Làm gì: Nơi kéo/thả file Excel/CSV chứa bình luận (Shopee, TikTok Shop, Lazada...).
+Hoạt động: AI tự làm sạch, loại bỏ ký tự rác, tách mã SKU, số sao ($1-5\bigstar$) và nội dung bình luận trong 1 giây.
+📊 2. Tổng Quan Điều Hành (Executive Overview)
+Làm gì: Màn hình điều khiển trung tâm báo cáo "sức khỏe" tổng thể của Shop.
+Các chỉ số & Biểu đồ:
+CSAT Score (1-5): Điểm hài lòng trung bình toàn Shop.
+Thất thoát doanh thu: Số tiền dự báo bị mất do khách trả hàng hoặc đánh giá $1\bigstar$.
+Biểu đồ Tròn (Sentiment): Xanh lá = Tích cực, Đỏ = Tiêu cực, Xám = Trung lập.
+Biểu đồ Cột (Stars): Tần suất bài đánh giá từ $1\bigstar$ đến $5\bigstar$.
+Biểu đồ Đường (Sentiment Drift):
+🟢 Đường xanh: Điểm CSAT qua các tháng (càng cao càng tốt).
+🔴 Đường đỏ: Tỷ lệ % khách chê (càng thấp càng tốt). Hai đường cắt nhau báo hiệu vận hành giảm sút.
+👥 3. Tình Báo Khách Hàng (Customer Intelligence)
+Làm gì: Phân loại khách hàng và SKU theo nhóm tâm lý (Cohorts).
+Bảng Ma trận Cohort: Chia SKU thành 4 nhóm:
+Champions (Ngôi sao): Khách khen nhiều, bán chạy  Cần dồn ngân sách Ads.
+Loyal (Trung thành): Mua lại đều đặn.
+At-Risk (Cảnh báo): Tăng tỷ lệ phàn nàn về size/đóng gói  Cần sửa vận hành.
+Lost / Crisis (Rủi ro): Tỷ lệ trả hàng cao  Tạm dừng bán để kiểm định.
+Biểu đồ Radar (Psychographics): So sánh giữa Năng lực Shop (Màu hồng) vs Kỳ vọng Khách hàng (Màu xanh). Vùng chênh lệch là nơi khách hàng chưa hài lòng.
+💬 4. Phản Hồi & ABSA Deep AI
+Làm gì: Bóc tách sâu lý do khách chê/khen bằng trí tuệ nhân tạo (Aspect-Based Sentiment Analysis).
+Ma trận Transformer Attention Weights (i):
+AI tô màu trực tiếp từng chữ trong nhận xét.
+🔴 Chữ màu đỏ đậm (Trọng số >0.8): Cụm từ "độc hại" khiến khách hủy hàng (Ví dụ: sạc_không_vào_điện, size_L_quá_chật).
+🟢 Chữ màu xanh (Trọng số <0.3): Từ ngữ tích cực (vải_mịn_mát).
+Bảng Thất Thoát Tài Chính ABSA: Quy đổi thẳng lỗi vận hành ra tiền mặt (VNĐ).
+Ví dụ: Lỗi "Chất lượng vật liệu" gây thất thoát 12.500.000đ/tháng.
+🔵 PHẦN 2: TÀI CHÍNH QUANT & ARBITRAGE
+Mô hình Quant là gì? Là dùng công thức toán học và xác suất thống kê để tìm cơ hội kiếm tiền hoặc ngăn rủi ro, thay vì đoán mò theo cảm tính.
+💰 5. Tài Chính Đơn Hàng (Unit Economics)
+Làm gì: Tính chính xác lãi/lỗ thực tế trên từng đơn hàng bán ra.
+Các ô nhập liệu & Báo cáo:
+Lợi nhuận ròng (Net Profit): Số tiền thực bỏ túi sau khi trừ tất cả chi phí.
+Ngưỡng CAC Tối đa: Chi phí quảng cáo tối đa được phép chạy cho 1 đơn (vượt mức này là lỗ).
+Biểu đồ Waterfall (Thác nước):
+🟢 Cột Xanh lá (Giá bán): Tiền thu về từ khách.
+🔴 Cột Đỏ (COGS, Ads, Phí sàn, Fulfillment): Các khoản chi phí bị trừ dần.
+🟣 Cột Tím (Lợi nhuận ròng): Phần tiền còn lại.
+🔮 6. Dự Báo Time-Series v7.1
+Làm gì: Dự báo tỷ lệ đổi trả hàng và phàn nàn trong 7-90 ngày tới.
+Giải mã Biểu đồ Dự Báo (Multi-Scenario):
+🟢 Đường Xanh lá liền nét (Baseline): Kịch bản dự báo khả thi nhất.
+🔴 Đường Đỏ đứt nét (Stress-Test): Kịch bản thảm họa (nếu sản phẩm dính lỗi hàng loạt).
+🔵 Đường Xanh dương đứt nét (Optimistic): Kịch bản lạc quan nhất.
+🌫️ Dải mờ phủ xung quanh (Confidence Band 95%): Vùng sai số cho phép. Chuỗi thời gian thực tế sẽ biến động nằm gọn trong vùng mờ này.
+Biểu đồ Phân Rã (Decomposition):
+🟢 Trend (Xu hướng): Sản phẩm đang tăng hay giảm phàn nàn theo thời gian.
+🔵 Seasonality (Mùa vụ): Sự lặp lại theo chu kỳ (VD: Ngày Sale 11/11,12/12).
+⚪ Residual (Nhiễu): Biến động ngẫu nhiên không báo trước.
+Chỉ số đo đạc:
+MAPE ($3.42\%$): Mức sai số trung bình (dưới $5\%$ là cực kỳ chính xác).
+ADF p-value (0.012): Dưới 0.05 nghĩa là chuỗi dữ liệu đã "dừng" (ổn định, đủ tin cậy để dự báo).
+Hurst Exponent (H=0.68): H>0.5 xác nhận xu hướng hiện tại sẽ còn tiếp diễn trong tương lai.
+⚔️ 7. Tình Báo Cạnh Tranh (Competitors)
+Làm gì: So sánh sức mạnh vận hành giữa Shop của bạn với Top 1 thị trường.
+Biểu đồ Radar So Sánh:
+🟣 Vùng màu tím (Shop bạn): Điểm mạnh/yếu hiện tại.
+🟢 Vùng màu xanh (Đối thủ Leader): Chuẩn mực thị trường cần vượt qua.
+💡 8. Mô Hình Quant 3D & Trend
+Làm gì: Tìm chênh lệch giá giữa các sàn TMĐT và bắt Trend hàng HOT.
+Chỉ số Bảng Statistical Arbitrage:
+Spread (Chênh lệch giá): $\text{Giá Shopee} - \text{Giá TikTok}$.
+Realized Volatility (): Độ biến động rủi ro (càng cao càng rủi ro).
+Mean Reversion (Z-Score): Đo mức độ định giá lệch so với giá trị thực.
+Z>+2.0 (Màu đỏ): Giá quá cao so với chất lượng  Phát tín hiệu BÁN XẢ / GIẢM GIÁ.
+Z<0 hoặc nhỏ (Màu xanh): Định giá tốt  TĂNG ĐẦU TƯ / BUY.
+Giải mã Khối Không Gian 3D Topology (Three.js):
+Trục X (Ngang): Momentum Velocity (Tốc độ tăng trưởng doanh số).
+Trục Y (Độ cao): Mean Reversion Z-Score (Định giá lệch).
+Trục Z (Sâu): Realized Volatility (Độ rủi ro).
+Các điểm cầu tròn (SKU):
+🔴 Điểm màu Đỏ (Nằm trên cao): Rủi ro cao, dễ nổ khủng hoảng trả hàng.
+🟢 Điểm màu Xanh (Nằm dưới thấp): SKU an toàn, tăng trưởng bền vững.
+🟣 PHẦN 3: HỆ THỐNG & QUẢN TRỊ
+📄 9. Trung Tâm Xuất Báo Cáo (Reports)
+Làm gì: Xuất file báo cáo sạch chuẩn Executive để gửi lãnh đạo hoặc nhà đầu tư.
+Thao tác: 1-Click xuất file Excel BI (.xlsx), file dữ liệu thô (.csv) hoặc In trực tiếp PDF.
+⚡ 10. Giám Sát Hệ Thống (Telemetry)
+Làm gì: Đo độ khỏe của phần mềm và máy chủ Python FastAPI ngầm.
+Chỉ số: CPU %, RAM (GB) và Latency (ms - độ trễ phản hồi AI).
+⚙️ 11. Cài Đặt Hệ Thống (Settings)
+Làm gì: Đổi ngôn ngữ (Việt / Anh), chỉnh đường dẫn API Backend và chế độ tính toán Quant Local/Cloud.
+
+---
+
+### Tóm tắt nhanh cho bạn khi trả lời Hội đồng/Khách hàng:
+1. **Phần Dữ liệu & ABSA:** Giúp "đọc hiểu" hàng ngàn bình luận, chỉ rõ chữ nào khiến khách chê và lỗi đó mất bao nhiêu tiền.
+2. **Phần Quant & 3D:** Giúp "tính toán toán học" xem sản phẩm nào đang ảo giá ($Z$-score), SKU nào rủi ro cao (điểm đỏ 3D) và dự báo chính xác đường cong hoàn hàng trong 30 ngày tới.
+
+

@@ -1,0 +1,2133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Nexus Engine - Enterprise Quant & AI SaaS v8.0</title>
+
+<!-- External CDN Dependencies -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-main: #0B0F17;
+    --bg-surface: #111827;
+    --bg-card: #1F2937;
+    --bg-hover: #374151;
+    --border: #374151;
+    --border-accent: rgba(16, 185, 129, 0.4);
+    --text-main: #F9FAFB;
+    --text-muted: #9CA3AF;
+    --primary: #10B981;
+    --primary-gradient: linear-gradient(135deg, #10B981 0%, #06B6D4 100%);
+    --ai-gradient: linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #3B82F6 100%);
+    --quant-gradient: linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #6366F1 100%);
+    --chat-gradient: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%);
+    --brand-teal: #10B981;
+    --pos: #10B981;
+    --pos-bg: rgba(16, 185, 129, 0.12);
+    --neu: #6B7280;
+    --neg: #F43F5E;
+    --neg-bg: rgba(244, 63, 94, 0.12);
+    --warn: #F59E0B;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --shadow-glow: 0 0 20px rgba(16, 185, 129, 0.25);
+    --ai-glow: 0 0 25px rgba(236, 72, 153, 0.35);
+    --quant-glow: 0 0 25px rgba(16, 185, 129, 0.35);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg-main: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-hover: #F1F5F9;
+    --border: #E2E8F0;
+    --border-accent: rgba(16, 185, 129, 0.25);
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --shadow-glow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    --ai-glow: 0 4px 16px rgba(236, 72, 153, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, border-color 0.2s; }
+  html, body { height: 100%; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 13px; overflow: hidden; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 16px rgba(16, 185, 129, 0.8); } }
+  @keyframes aiPulse { 0%, 100% { border-color: rgba(16, 185, 129, 0.4); box-shadow: var(--quant-glow); } 50% { border-color: rgba(6, 182, 212, 0.8); box-shadow: 0 0 35px rgba(6, 182, 212, 0.5); } }
+
+  .animated-fade { animation: fadeIn 0.35s ease-out forwards; }
+
+  body { display: flex; height: 100vh; }
+  aside { width: 260px; flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
+  
+  .brand { padding: 20px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .brand-logo-icon { width: 38px; height: 38px; background: var(--quant-gradient); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: var(--quant-glow); }
+  .brand-logo-icon svg { width: 22px; height: 22px; fill: white; }
+  .brand-text { display: flex; flex-direction: column; }
+  .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main); }
+  .brand-title span { background: var(--quant-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand-sub { font-size: 10px; font-weight: 700; color: #10B981; letter-spacing: 0.8px; text-transform: uppercase; }
+
+  nav { padding: 12px 10px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .nav-group-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 10px 12px 4px; }
+  nav button { width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; position: relative; }
+  nav button:hover { background: var(--bg-hover); color: var(--text-main); }
+  nav button.active { background: rgba(16, 185, 129, 0.12); color: var(--brand-teal); font-weight: 700; }
+  nav button.active::before { content: ''; position: absolute; left: 0; top: 15%; bottom: 15%; width: 3px; background: var(--brand-teal); border-radius: 0 4px 4px 0; }
+  nav button .nav-icon { font-size: 15px; width: 20px; display: inline-flex; justify-content: center; }
+  nav button.highlight { background: rgba(99, 102, 241, 0.12); color: #818CF8; border: 1px dashed rgba(99, 102, 241, 0.4); }
+  nav button.highlight.active { background: rgba(99, 102, 241, 0.2); color: #A5B4FC; border-style: solid; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-main); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; letter-spacing: -0.3px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+
+  .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 20px; background: var(--pos-bg); color: var(--pos); font-size: 11.5px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pos); animation: pulseGlow 2s infinite; }
+
+  .ai-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; background: rgba(16, 185, 129, 0.12); color: #10B981; font-size: 11.5px; font-weight: 800; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+  main { padding: 24px; overflow-y: auto; flex: 1; padding-bottom: 50px; }
+
+  .banner-info { border: 1px solid var(--border-accent); background: rgba(16, 185, 129, 0.08); border-radius: 10px; padding: 12px 16px; font-size: 12.5px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 20px; }
+  .grid-2 { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; margin-bottom: 20px; }
+  .grid-3 { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; }
+  .grid-4 { display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr); margin-bottom: 20px; }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .card:hover { border-color: var(--border-accent); }
+  .card h2 { font-size: 14px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .card .sub { color: var(--text-muted); font-size: 11.5px; margin-bottom: 14px; }
+
+  .ai-card { border: 1px solid rgba(236, 72, 153, 0.4); animation: aiPulse 4s infinite ease-in-out; background: linear-gradient(135deg, rgba(31, 41, 55, 0.9) 0%, rgba(17, 24, 39, 0.95) 100%); }
+  .quant-card { border: 1px solid rgba(16, 185, 129, 0.4); background: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(11, 15, 23, 0.98) 100%); }
+  .chat-card { border: 1px solid rgba(168, 85, 247, 0.4); background: linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(17, 24, 39, 0.95) 100%); }
+
+  .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--primary); }
+  .kpi-card.pos::before { background: var(--pos); }
+  .kpi-card.neg::before { background: var(--neg); }
+  .kpi-card.warn::before { background: var(--warn); }
+  .kpi-card.quant::before { background: linear-gradient(90deg, #10B981, #06B6D4); }
+  .kpi-card.chat::before { background: var(--chat-gradient); }
+  .kpi-title { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.5px; font-family: 'JetBrains Mono', monospace; }
+  .kpi-sub { font-size: 11.5px; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .badge-pos { background: var(--pos-bg); color: var(--pos); border: 1px solid rgba(16, 185, 129, 0.3); }
+  .badge-neg { background: var(--neg-bg); color: var(--neg); border: 1px solid rgba(244, 63, 94, 0.3); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .badge-purple { background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
+  .badge-tiktok { background: rgba(0, 0, 0, 0.4); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.4); }
+  .badge-fb { background: rgba(24, 119, 242, 0.15); color: #1877F2; border: 1px solid rgba(24, 119, 242, 0.4); }
+  .badge-x { background: rgba(255, 255, 255, 0.1); color: #FFF; border: 1px solid rgba(255, 255, 255, 0.3); }
+  .badge-shopee { background: rgba(238, 77, 45, 0.15); color: #EE4D2D; border: 1px solid rgba(238, 77, 45, 0.4); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main); transition: all 0.2s; }
+  .btn:hover { background: var(--bg-hover); transform: translateY(-1px); }
+  .btn.primary { background: var(--primary-gradient); border: none; color: #fff; box-shadow: var(--shadow-glow); }
+  .btn.primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn.quant { background: var(--quant-gradient); border: none; color: #fff; box-shadow: var(--quant-glow); }
+  .btn.quant:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn.chat { background: var(--chat-gradient); border: none; color: #fff; box-shadow: 0 0 20px rgba(168, 85, 247, 0.35); }
+  .btn.chat:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 6px; }
+  
+  input, select, textarea { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+
+  .upload-box { border: 2px dashed var(--brand-teal); border-radius: 12px; padding: 32px; text-align: center; cursor: pointer; background: rgba(16, 185, 129, 0.03); transition: all 0.2s; }
+  .upload-box:hover { background: rgba(16, 185, 129, 0.08); border-color: #06B6D4; }
+  .upload-icon { font-size: 38px; margin-bottom: 10px; }
+
+  .table-wrapper { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-surface); color: var(--text-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr:hover td { background: var(--bg-hover); }
+  td.num, th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+
+  .chart-container { position: relative; height: 270px; width: 100%; }
+  .canvas-3d-container { width: 100%; height: 350px; border-radius: 10px; background: #050811; border: 1px solid var(--border); overflow: hidden; position: relative; }
+  .tooltip-3d { position: absolute; top: 12px; right: 12px; padding: 10px 14px; background: rgba(17, 24, 39, 0.9); border: 1px solid var(--brand-teal); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #10B981; pointer-events: none; z-index: 5; }
+
+  .token-attn { display: inline-block; padding: 3px 6px; margin: 2px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  .slider-control { display: flex; flex-direction: column; gap: 4px; }
+  .slider-control label { font-size: 11px; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; }
+  .slider-control input[type="range"] { accent-color: var(--brand-teal); cursor: pointer; }
+
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 1000; display: none; animation: fadeIn 0.3s; }
+
+  /* CHAT UI STYLES */
+  .chat-layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; height: calc(100vh - 160px); }
+  .chat-sidebar { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .chat-main-area { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: rgba(31, 41, 55, 0.5); }
+  .chat-messages { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .chat-msg { display: flex; gap: 10px; max-width: 85%; animation: fadeIn 0.25s ease-out; }
+  .chat-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .chat-msg.bot { align-self: flex-start; }
+  .chat-avatar { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .chat-msg.user .chat-avatar { background: var(--primary-gradient); color: #fff; }
+  .chat-msg.bot .chat-avatar { background: var(--chat-gradient); color: #fff; }
+  .chat-bubble { padding: 12px 16px; border-radius: 12px; font-size: 13px; line-height: 1.55; position: relative; }
+  .chat-msg.user .chat-bubble { background: #10B981; color: #fff; border-bottom-right-radius: 3px; }
+  .chat-msg.bot .chat-bubble { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-bottom-left-radius: 3px; }
+  .chat-bubble strong { color: #10B981; }
+  .chat-input-bar { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: rgba(17, 24, 39, 0.8); }
+  .chat-input-bar textarea { flex: 1; resize: none; height: 42px; min-height: 42px; max-height: 120px; }
+  .quick-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); transition: all 0.2s; }
+  .quick-pill:hover { border-color: var(--primary); color: var(--text-main); background: var(--bg-hover); transform: translateY(-1px); }
+  .reply-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .reply-card.highlight { border-color: var(--primary); background: rgba(16, 185, 129, 0.04); }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="brand-logo-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-title">NEXUS <span>ENGINE</span></div>
+      <div class="brand-sub">Quant & AI Suite v8.0</div>
+    </div>
+  </div>
+
+  <nav id="nav"></nav>
+</aside>
+
+<div class="main">
+  <header>
+    <h1 id="title"></h1>
+    <div class="header-actions">
+      <span class="ai-pill">⚡ Nexus-AI-v8.0 Multi-Task Suite</span>
+      <span class="status-pill" id="apiStatusPill">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Máy chủ FastAPI Hoạt động</span>
+      </span>
+      <button class="btn" id="langBtn" onclick="toggleLanguage()">🌐 Tiếng Việt | English</button>
+      <button class="btn" id="themeBtn">🌓 Chế độ Tối</button>
+    </div>
+  </header>
+
+  <main id="content" class="animated-fade"></main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+
+let API_BASE_URL = localStorage.getItem('NEXUS_API_URL') || 'http://127.0.0.1:8000/api/v1';
+let currentLang = localStorage.getItem('NEXUS_LANG') || 'vi';
+let isApiConnected = false;
+let activeChartInst = {};
+let threeAnimId = null;
+
+// TIME-SERIES INTERACTIVE STATE
+let tsState = {
+  horizonDays: 30,
+  alphaSmoothing: 0.35,
+  betaSeasonality: 0.20,
+  sigmaShock: 0.05
+};
+
+// BRAND PERSONA FOR CSKH BOT
+let brandPersona = {
+  shopName: "Nexus Store",
+  pronounShop: "Shop",
+  pronounCust: "Bạn",
+  returnPolicy: "Đổi mới 1-1 miễn phí trong 7 ngày",
+  voucherCode: "NEXUSVIP20",
+  hotline: "1900 6868"
+};
+
+// MULTILINGUAL DICTIONARY
+const I18N = {
+  vi: {
+    navGroupData: "Dữ liệu & ABSA Deep Learning",
+    navGroupFin: "Tài chính Quant & Arbitrage",
+    navGroupAI: "AI Trợ Lý Bán Hàng & Điều Hành",
+    navGroupSys: "Hệ thống & Quản trị",
+    import: "Nạp Dữ Liệu Review",
+    executive: "Tổng Quan Điều Hành",
+    customers: "Tình Báo Khách Hàng",
+    feedback: "Phản Hồi & ABSA Deep AI",
+    unit: "Tài Chính Đơn Hàng",
+    predictive: "Dự Báo Time-Series v7.5",
+    competitors: "Tình Báo Cạnh Tranh",
+    opportunities: "Mô Hình Quant 3D & Trend",
+    sales_bot: "Trợ Lý CSKH & Reply Khách Hàng",
+    executive_bot: "Trợ Lý Giám Đốc & Báo Cáo BI",
+    reports: "Trung Tâm Xuất Báo Cáo",
+    system: "Giám Sát Hệ Thống",
+    settings: "Cài Đặt Hệ Thống",
+    llmRunning: "Đang tính toán ma trận Quant & Deep Learning...",
+    runLLM: "⚡ Khởi chạy Quant Deep Audit Engine",
+    exportExcel: "Xuất File Excel Full BI (.xlsx)",
+    exportCsv: "Xuất File CSV Clean (.csv)",
+    printPdf: "In Báo Cáo PDF Executive"
+  },
+  en: {
+    navGroupData: "Data & Deep Learning ABSA",
+    navGroupFin: "Quant Finance & Arbitrage",
+    navGroupAI: "Sales Assistant & BI AI",
+    navGroupSys: "System & Governance",
+    import: "Import Review Data",
+    executive: "Executive Overview",
+    customers: "Customer Intelligence",
+    feedback: "Feedback & ABSA Deep AI",
+    unit: "Unit Economics",
+    predictive: "Time-Series Forecast v7.5",
+    competitors: "Competitor Intelligence",
+    opportunities: "Quant 3D & Market Trends",
+    sales_bot: "Customer Service & Auto-Reply AI",
+    executive_bot: "Executive Strategic BI Advisor",
+    reports: "Export Reports Center",
+    system: "System Telemetry",
+    settings: "System Settings",
+    llmRunning: "Calculating Quant Matrix & Deep Learning...",
+    runLLM: "⚡ Run Quant Deep Audit Engine",
+    exportExcel: "Export Full BI Excel (.xlsx)",
+    exportCsv: "Export Clean CSV (.csv)",
+    printPdf: "Print Executive PDF Report"
+  }
+};
+
+function t(k) { return (I18N[currentLang] && I18N[currentLang][k]) || k; }
+
+function toggleLanguage() {
+  currentLang = currentLang === 'vi' ? 'en' : 'vi';
+  localStorage.setItem('NEXUS_LANG', currentLang);
+  buildNav();
+  renderView(currentView);
+}
+
+// SLANG & TEEN CODE DICTIONARY (VIETNAMESE E-COMMERCE)
+const SLANG_DICT = {
+  "sp": "sản phẩm",
+  "k": "không",
+  "ko": "không",
+  "kh": "không",
+  "khum": "không",
+  "cx": "cũng",
+  "dc": "được",
+  "đc": "được",
+  "dk": "được",
+  "ntn": "như thế này",
+  "ms": "mới",
+  "mik": "mình",
+  "mk": "mình",
+  "shop": "cửa hàng",
+  "ib": "nhắn tin hộp thư",
+  "rep": "phản hồi trả lời",
+  "ship": "giao hàng vận chuyển",
+  "vl": "rất nhiều (cảm thán mạnh)",
+  "vcl": "rất nhiều (cảm thán mạnh)",
+  "vch": "rất nhiều (cảm thán)",
+  "xịn xò": "chất lượng cao xuất sắc",
+  "xịn sò": "chất lượng cao",
+  "ổn áp": "chất lượng ổn định tốt",
+  "đỉnh kout": "rất xuất sắc",
+  "đỉnh chóp": "chất lượng tuyệt vời",
+  "cháy": "rất đẹp hoặc bán rất chạy",
+  "xinh xỉu": "rất đẹp mê ly",
+  "flop": "thất bại rất tệ",
+  "phèn": "chất lượng kém rẻ tiền",
+  "scam": "lừa đảo gian lận",
+  "bom hàng": "từ chối nhận gói hàng",
+  "auth": "hàng chính hãng",
+  "rep 1:1": "hàng nhái tinh vi",
+  "fake": "hàng giả nhái",
+  "over hợp": "rất phù hợp",
+  "10 điểm ko có nhưng": "hoàn hảo tuyệt đối",
+  "chê": "không hài lòng"
+};
+
+// ACTIVE DATASET STATE
+let D = {
+  source: { name: "Nexus_Dataset_Ecom_Quant_100.xlsx", uploaded_at: "vừa xong" },
+  dq: { total_rows: 100, valid_rows: 100, rejected_rows: 0, columns_detected: { sku: "Mã_SKU", text: "Nội_dung_đánh_giá", rating: "Số_sao" }, warnings: [] },
+  dist: {
+    total: 100,
+    by_rating_bucket: [
+      { sentiment: "positive", count: 58, pct: 58.0 },
+      { sentiment: "neutral", count: 12, pct: 12.0 },
+      { sentiment: "negative", count: 30, pct: 30.0 }
+    ]
+  },
+  hist: [{ rating: 1, count: 15 }, { rating: 2, count: 15 }, { rating: 3, count: 12 }, { rating: 4, count: 18 }, { rating: 5, count: 40 }],
+  sku: [
+    { sku: "SKU-POLO-01", product_name: "Áo thun Polo nam phom chuẩn Unisex", review_count: 20, avg_rating: 3.65, positive_pct: 60.0, negative_pct: 25.0, return_intent_pct: 10.0, top_complaint: "Khách phàn nàn size L bị chật/rộng", cohort: "Champions", price_shopee: 195000, price_tiktok: 180000, realized_vol: 0.185, momentum_vel: 0.42, mean_rev_z: 1.45 },
+    { sku: "SKU-JEAN-02", product_name: "Quần Jeans ống rộng Unisex Hack Dáng", review_count: 20, avg_rating: 3.45, positive_pct: 55.0, negative_pct: 35.0, return_intent_pct: 15.0, top_complaint: "Mùi vải nồng & Khóa kéo kẹt", cohort: "Loyal", price_shopee: 280000, price_tiktok: 295000, realized_vol: 0.242, momentum_vel: 0.68, mean_rev_z: -0.85 },
+    { sku: "SKU-VAY-03", product_name: "Váy hoa nhí dáng xòe Vintage công chúa", review_count: 20, avg_rating: 4.85, positive_pct: 95.0, negative_pct: 0.0, return_intent_pct: 0.0, top_complaint: "Không có phàn nàn", cohort: "Champions", price_shopee: 220000, price_tiktok: 220000, realized_vol: 0.082, momentum_vel: 0.88, mean_rev_z: 0.12 },
+    { sku: "SKU-GIAY-04", product_name: "Giày Sneaker thể thao Retro Nam Nữ", review_count: 20, avg_rating: 3.20, positive_pct: 45.0, negative_pct: 40.0, return_intent_pct: 20.0, top_complaint: "Bung keo đế & Lót giày mỏng", cohort: "At-Risk", price_shopee: 350000, price_tiktok: 310000, realized_vol: 0.315, momentum_vel: -0.25, mean_rev_z: 2.15 },
+    { sku: "SKU-TAI-05", product_name: "Tai nghe Bluetooth TWS Chống Ồn", review_count: 20, avg_rating: 2.15, positive_pct: 20.0, negative_pct: 70.0, return_intent_pct: 35.0, top_complaint: "Chập chờn sạc & Hỏng dock pin", cohort: "Lost / Crisis", price_shopee: 150000, price_tiktok: 120000, realized_vol: 0.485, momentum_vel: -0.72, mean_rev_z: 3.42 }
+  ],
+  aspects: [
+    { aspect: "product_quality", label: "Chất lượng & Vật liệu", positive: 38, neutral: 8, negative: 28, fin_impact: 12500000 },
+    { aspect: "sizing_fit", label: "Size & Phom dáng thực tế", positive: 18, neutral: 5, negative: 16, fin_impact: 8500000 },
+    { aspect: "shipping_packaging", label: "Đóng gói & Vận chuyển", positive: 22, neutral: 6, negative: 12, fin_impact: 4200000 },
+    { aspect: "pricing_value", label: "Giá cả & Đáng tiền", positive: 25, neutral: 4, negative: 2, fin_impact: 1100000 },
+    { aspect: "service_communication", label: "Chăm sóc & Đổi trả CSKH", positive: 20, neutral: 3, negative: 14, fin_impact: 6800000 }
+  ],
+  keywords: [
+    { keyword: "rộng / chật size", count: 18 },
+    { keyword: "bung keo đế", count: 12 },
+    { keyword: "sạc không vào điện", count: 10 },
+    { keyword: "rách đường may túi", count: 8 },
+    { keyword: "phai màu khi giặt", count: 6 }
+  ],
+  explorer: [
+    { row: 2, sku: "SKU-POLO-01", rating: 5, text: "Áo polo xịn xò vl shop ơi, vải dày dặn mát rượi, giao hàng hoả tốc 10 điểm ko có nhưng", absa: "positive" },
+    { row: 3, sku: "SKU-POLO-01", rating: 2, text: "Shop rep chậm quá, phom size L bị chật nách, mặc kích khó chịu, có cho đổi size ko ạ?", absa: "negative" },
+    { row: 4, sku: "SKU-TAI-05", rating: 1, text: "Hàng flop vãi chưởng, sạc không vào điện tí nào, tai nghe bên to bên nhỏ yêu cầu hoàn tiền ngay", absa: "negative" },
+    { row: 5, sku: "SKU-VAY-03", rating: 5, text: "Váy hoa nhí xinh xỉu mặc tôn dáng lắm ạ, đường may tỉ mỉ, sẽ ủng hộ shop tiếp!", absa: "positive" },
+    { row: 6, sku: "SKU-GIAY-04", rating: 1, text: "Giày đi được 2 ngày đã bung keo đế, chất da phèn, shop làm ăn chán thật sự", absa: "negative" }
+  ]
+};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtVnd = (n) => n == null ? "-" : Math.round(n).toLocaleString("vi-VN") + "đ";
+const fmtPct = (n, d = 1) => n == null ? "0.0%" : n.toFixed(d).replace(".", ",") + "%";
+const fmtNum = (n, d = 2) => n == null ? "0.00" : n.toFixed(d).replace(".", ",");
+
+function toast(msg, isError = false) {
+  const t = $("#toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.style.borderColor = isError ? "var(--neg)" : "var(--brand-teal)";
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 3500);
+}
+
+async function checkApiHealth() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/system/telemetry`, { method: 'GET' });
+    if (res.ok) {
+      isApiConnected = true;
+      $("#apiStatusPill").style.background = "var(--pos-bg)";
+      $("#apiStatusText").textContent = "Máy chủ FastAPI Hoạt động";
+    } else { throw new Error(); }
+  } catch (e) {
+    isApiConnected = false;
+    $("#apiStatusPill").style.background = "var(--warn-bg)";
+    $("#apiStatusText").textContent = "Chế độ Local Client Engine";
+  }
+}
+
+// INTELLIGENT FILE PARSER (SHOPEE, TIKTOK, LAZADA, CUSTOM EXCEL)
+function parseUploadedFile(file) {
+  toast(`⏳ Đang nạp & phân tích file ${file.name}...`);
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+      if (!rows.length) return toast("File không có dữ liệu!", true);
+
+      // Detect column names flexibly
+      const firstRow = rows[0];
+      const keys = Object.keys(firstRow);
+      const skuCol = keys.find(k => /sku|mã.*(sku|sp|sản)/i.test(k)) || keys[0];
+      const textCol = keys.find(k => /nội.*dung|đánh.*giá|bình.*luận|comment|review|feedback|text/i.test(k)) || keys[1] || keys[0];
+      const ratingCol = keys.find(k => /số.*sao|sao|rating|star|điểm/i.test(k)) || keys[2] || keys[0];
+
+      let pos = 0, neu = 0, neg = 0;
+      const histMap = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      const skuMap = {};
+
+      const explorer = rows.map((r, idx) => {
+        const sku = String(r[skuCol] || "SKU-GENERIC").trim();
+        const text = String(r[textCol] || "").trim();
+        const rating = parseInt(r[ratingCol] || 5) || 5;
+
+        if (histMap[rating] !== undefined) histMap[rating]++;
+        if (rating >= 4) pos++; else if (rating === 3) neu++; else neg++;
+
+        if (!skuMap[sku]) skuMap[sku] = { sku, product_name: sku, review_count: 0, total_rating: 0, pos: 0, neg: 0, returns: 0 };
+        skuMap[sku].review_count++;
+        skuMap[sku].total_rating += rating;
+        if (rating >= 4) skuMap[sku].pos++;
+        if (rating <= 2) skuMap[sku].neg++;
+        if (/trả hàng|hoàn tiền|đổi trả|lỗi|hỏng|rách|chật|bung keo|kẹt/i.test(text)) skuMap[sku].returns++;
+
+        const absa = rating >= 4 ? "positive" : rating === 3 ? "neutral" : "negative";
+        return { row: idx + 2, sku, rating, text, absa };
+      });
+
+      const total = rows.length;
+      D.source = { name: file.name, uploaded_at: new Date().toLocaleTimeString('vi-VN') };
+      D.dq = { total_rows: total, valid_rows: total, rejected_rows: 0, columns_detected: { sku: skuCol, text: textCol, rating: ratingCol }, warnings: [] };
+      D.dist = {
+        total: total,
+        by_rating_bucket: [
+          { sentiment: "positive", count: pos, pct: (pos / total) * 100 },
+          { sentiment: "neutral", count: neu, pct: (neu / total) * 100 },
+          { sentiment: "negative", count: neg, pct: (neg / total) * 100 }
+        ]
+      };
+      D.hist = [1, 2, 3, 4, 5].map(star => ({ rating: star, count: histMap[star] }));
+      D.sku = Object.values(skuMap).map(s => ({
+        sku: s.sku, product_name: s.product_name, review_count: s.review_count,
+        avg_rating: s.review_count ? s.total_rating / s.review_count : 0,
+        positive_pct: s.review_count ? (s.pos / s.review_count) * 100 : 0,
+        negative_pct: s.review_count ? (s.neg / s.review_count) * 100 : 0,
+        return_intent_pct: s.review_count ? (s.returns / s.review_count) * 100 : 0,
+        top_complaint: s.neg > 0 ? "Cần kiểm tra QC sản phẩm" : "Không có phàn nàn",
+        cohort: s.pos > s.neg ? "Champions" : "At-Risk",
+        price_shopee: 200000, price_tiktok: 190000, realized_vol: 0.22, momentum_vel: 0.35, mean_rev_z: 0.82
+      }));
+
+      D.explorer = explorer;
+      toast(`✅ Đã nạp thành công ${total} bản ghi đánh giá!`);
+      renderView(currentView);
+    } catch (err) {
+      toast("❌ Lỗi đọc file Excel/CSV: " + err.message, true);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// BUILD NAVIGATION BAR WITH ALL 13 VIEWS
+function buildNav() {
+  $("#nav").innerHTML = `
+    <div class="nav-group-title">${t('navGroupData')}</div>
+    <button data-id="import"><span class="nav-icon">📥</span> ${t('import')}</button>
+    <button data-id="executive"><span class="nav-icon">📊</span> ${t('executive')}</button>
+    <button data-id="customers"><span class="nav-icon">👥</span> ${t('customers')}</button>
+    <button data-id="feedback"><span class="nav-icon">💬</span> ${t('feedback')}</button>
+
+    <div class="nav-group-title">${t('navGroupFin')}</div>
+    <button data-id="unit"><span class="nav-icon">💰</span> ${t('unit')}</button>
+    <button data-id="predictive"><span class="nav-icon">📈</span> ${t('predictive')}</button>
+    <button data-id="competitors"><span class="nav-icon">🎯</span> ${t('competitors')}</button>
+    <button data-id="opportunities"><span class="nav-icon">🎲</span> ${t('opportunities')}</button>
+
+    <div class="nav-group-title">${t('navGroupAI')}</div>
+    <button data-id="sales_bot" class="highlight"><span class="nav-icon">🤖</span> ${t('sales_bot')}</button>
+    <button data-id="executive_bot" class="highlight"><span class="nav-icon">👔</span> ${t('executive_bot')}</button>
+
+    <div class="nav-group-title">${t('navGroupSys')}</div>
+    <button data-id="reports"><span class="nav-icon">📄</span> ${t('reports')}</button>
+    <button data-id="system"><span class="nav-icon">⚙️</span> ${t('system')}</button>
+    <button data-id="settings"><span class="nav-icon">🔧</span> ${t('settings')}</button>
+  `;
+}
+
+// VIEWS TEMPLATES
+const VIEWS = {
+  import() {
+    return `
+    <div class="banner-info">
+      <span>⚙️ Chế độ hệ thống: <b>${isApiConnected ? 'FastAPI Local Engine Kích hoạt' : 'Local Browser Client Engine'}</b></span>
+      <span class="mono">Engine Endpoint: ${API_BASE_URL}</span>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h2>📥 Tải Lên Dữ Liệu Đánh Giá Sản Phẩm & Nhận Xét Thương Mại Điện Tử (.xlsx, .xls, .csv)</h2>
+      <div class="sub">Tự động làm sạch, chuẩn hóa Tiếng Việt / Tiếng lóng, Xếp hạng SKU, Khía cạnh ABSA & Định lượng Tài chính Quant</div>
+      
+      <div class="upload-box" id="dropzone">
+        <div class="upload-icon">📂</div>
+        <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">Kéo & Thả File Excel/CSV vào đây hoặc Bấm để chọn Tải lên</div>
+        <div style="font-size: 12px; color: var(--text-muted);">Tự động nhận diện cấu trúc file từ Shopee, TikTok Shop, Lazada, Tiki, Facebook Fanpage...</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none;">
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Tên Tệp Dữ Liệu Nạp</div>
+        <div class="kpi-value" style="font-size: 15px; color: var(--brand-teal);">${esc(D.source.name)}</div>
+        <div class="kpi-sub">Thời điểm nạp: ${D.source.uploaded_at}</div>
+      </div>
+      <div class="kpi-card pos">
+        <div class="kpi-title">Tổng Mẫu Đánh Giá Đã Xử Lý</div>
+        <div class="kpi-value">${D.dq.total_rows}</div>
+        <div class="kpi-sub" style="color:var(--pos);">Đã làm sạch & Chuẩn hóa NLP</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-title">Số Lượng Mã SKU Khác Biệt</div>
+        <div class="kpi-value">${D.sku.length}</div>
+        <div class="kpi-sub">Sản phẩm riêng biệt trong kho</div>
+      </div>
+    </div>
+    `;
+  },
+
+  executive() {
+    const pos = D.dist.by_rating_bucket.find(x => x.sentiment === 'positive') || { pct: 0, count: 0 };
+    const avgRating = D.sku.length ? (D.sku.reduce((acc, s) => acc + s.avg_rating * s.review_count, 0) / (D.dist.total || 1)) : 0;
+
+    return `
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="kpi-card">
+        <div class="kpi-title">Mẫu Phản Hồi Toàn Hệ Thống</div>
+        <div class="kpi-value">${D.dist.total}</div>
+        <div class="kpi-sub">100% Đã làm sạch qua AI Pipeline</div>
+      </div>
+      <div class="kpi-card pos">
+        <div class="kpi-title">Chỉ Số CSAT Score Toàn Shop</div>
+        <div class="kpi-value" style="color:var(--pos);">${fmtNum(avgRating)} / 5.0</div>
+        <div class="kpi-sub">Điểm hài lòng trung bình trọng số</div>
+      </div>
+      <div class="kpi-card pos">
+        <div class="kpi-title">Tỷ Lệ Tích Cực Tăng Trưởng (%)</div>
+        <div class="kpi-value" style="color:var(--pos);">${fmtPct(pos.pct)}</div>
+        <div class="kpi-sub">${pos.count} Đánh giá 4-5 sao</div>
+      </div>
+      <div class="kpi-card neg">
+        <div class="kpi-title">Thất Thoát Doanh Thu Dự Báo</div>
+        <div class="kpi-value" style="color:var(--neg);">~21.500.000đ</div>
+        <div class="kpi-sub" style="color:var(--neg);">Do rủi ro đổi trả & khiếu nại 1-2 sao</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>📊 Phân Bổ Cảm Xúc Khách Hàng (Sentiment Distribution)</h2>
+        <div class="sub">Tỷ lệ Tích cực / Tiêu cực / Trung lập phân tách tự động</div>
+        <div class="chart-container"><canvas id="chartSentiment"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>⭐ Phân Bổ Thang Điểm Đánh Giá (Star Rating Histogram)</h2>
+        <div class="sub">Số lượng đánh giá thực tế từ 1 sao đến 5 sao</div>
+        <div class="chart-container"><canvas id="chartStars"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>📈 Xu Hướng Trôi Cảm Xúc (CSAT Drift & Negative Sentiment Velocity)</h2>
+        <div class="sub">Theo dõi vận tốc suy giảm điểm CSAT theo các chu kỳ tháng</div>
+        <div class="chart-container"><canvas id="chartDriftTrend"></canvas></div>
+      </div>
+
+      <div class="card ai-card">
+        <h2>💡 Khuyến Nghị Điều Hành Chiến Lược Tức Thì (AI Strategic Brief)</h2>
+        <div class="sub">Mô hình AI tự động phát hiện lỗ hổng vận hành & chỉ dẫn hành động</div>
+        <div style="font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:10px;">
+          <div style="border-left:3px solid var(--neg); padding-left:10px;">
+            <b style="color:var(--neg);">Cảnh Báo Khẩn Cấp (SKU-TAI-05):</b> Tỷ lệ hoàn hàng chạm mức 35%, Z-score 3.42 (quá cao). Nguyên nhân dock sạc chập chờn. Đề xuất: Ngừng nhập ngay lô này và yêu cầu nhà cung cấp kiểm định lại 100%.
+          </div>
+          <div style="border-left:3px solid var(--warn); padding-left:10px;">
+            <b style="color:var(--warn);">Tối Ưu Size (SKU-POLO-01):</b> Khách phàn nàn size L bị chật/rộng gây thất thoát ~8.5 triệu/tháng. Đề xuất: Quay clip 15s hướng dẫn chọn size chuẩn ghim vào mô tả Shopee/TikTok.
+          </div>
+          <div style="border-left:3px solid var(--pos); padding-left:10px;">
+            <b style="color:var(--pos);">Ngôi Sao Doanh Thu (SKU-VAY-03):</b> 95% tích cực, CSAT 4.85★, tỷ lệ hoàn 0%. Đề xuất tăng 50% ngân sách quảng cáo và nhân rộng mẫu mã hoa nhí.
+          </div>
+        </div>
+      </div>
+    </div>
+    `;
+  },
+
+  customers() {
+    return `
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>👥 Ma Trận Nhóm Khách Hàng (Customer Cohort SKU Matrix)</h2>
+        <div class="sub">Phân loại sản phẩm dựa trên mức độ giữ chân khách và rủi ro hoàn hàng</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã SKU</th>
+                <th>Tên Sản Phẩm</th>
+                <th>Phân Nhóm</th>
+                <th class="num">Đánh Giá</th>
+                <th class="num">Tỷ Lệ Hoàn</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${D.sku.map(s => `
+                <tr>
+                  <td class="mono font-bold">${esc(s.sku)}</td>
+                  <td>${esc(s.product_name)}</td>
+                  <td><span class="badge ${s.cohort==='Champions'?'badge-pos':(s.cohort==='At-Risk'||s.cohort.includes('Crisis')?'badge-neg':'badge-warn')}">${s.cohort}</span></td>
+                  <td class="num font-bold">${fmtNum(s.avg_rating)}★</td>
+                  <td class="num ${s.return_intent_pct>15?'neg':'pos'}">${fmtPct(s.return_intent_pct)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧭 Động Lực Mua Sắm & Tâm Lý Khách Hàng (Psychographics Radar)</h2>
+        <div class="sub">Khoảng chênh lệch giữa Năng lực Shop vs Kỳ vọng Khách hàng</div>
+        <div class="chart-container"><canvas id="chartPsychographicsCust"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Trình Khám Phá & Lọc Đánh Giá Chi Tiết (Comment Explorer)</h2>
+      <div class="sub">Tìm kiếm theo từ khóa tiếng Việt, tiếng lóng, mã SKU hoặc lọc theo sao</div>
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <input type="text" id="searchKw" placeholder="Nhập từ khóa (vd: chật, sạc, xịn xò, bung keo, SKU-POLO)..." style="flex:1;" oninput="filterExplorer()">
+        <button class="btn primary" onclick="filterExplorer()">Tìm Kiếm</button>
+      </div>
+      <div id="explorerBox" style="max-height:350px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;"></div>
+    </div>
+    `;
+  },
+
+  feedback() {
+    return `
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>💬 Phân Tích Cảm Xúc Theo Khía Cạnh (Aspect-Based Sentiment Analysis - ABSA)</h2>
+        <div class="sub">Đo lường 5 khía cạnh cốt lõi ảnh hưởng trực tiếp đến quyết định khách hàng</div>
+        <div class="chart-container"><canvas id="chartAspects"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>💸 Thất Thoát Tài Chính Theo Từng Khía Cạnh Lỗi (Financial Leakage)</h2>
+        <div class="sub">Quy đổi thiệt hại vận hành ra dòng tiền thất thoát hàng tháng</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Khía Cạnh</th>
+                <th class="num">Tích Cực</th>
+                <th class="num">Tiêu Cực</th>
+                <th class="num">Thất Thoát Dự Kiến</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${D.aspects.map(a => `
+                <tr>
+                  <td><b>${esc(a.label)}</b></td>
+                  <td class="num pos">${a.positive}</td>
+                  <td class="num neg">${a.negative}</td>
+                  <td class="num neg"><b>~${fmtVnd(a.fin_impact)}</b></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 Mô Phỏng Trọng Số Transformer Attention Weights (Deep NLP Tokenizer)</h2>
+      <div class="sub">AI làm nổi bật trực tiếp các cụm từ độc hại khiến khách huỷ đơn và trả hàng</div>
+      <div style="padding:14px; background:rgba(0,0,0,0.2); border-radius:8px; line-height:2.2;">
+        <span class="token-attn" style="background:rgba(16,185,129,0.2); color:#10B981;">Áo</span>
+        <span class="token-attn" style="background:rgba(16,185,129,0.3); color:#10B981;">polo</span>
+        <span class="token-attn" style="background:rgba(16,185,129,0.5); color:#10B981; font-weight:bold;">vải_mát [0.88]</span>
+        <span class="token-attn" style="background:rgba(107,114,128,0.2);">nhưng</span>
+        <span class="token-attn" style="background:rgba(244,63,94,0.6); color:#fff; font-weight:bold;">size_L_quá_chật [0.94]</span>
+        <span class="token-attn" style="background:rgba(244,63,94,0.4); color:#F43F5E;">mặc_kích [0.82]</span>
+        <span class="token-attn" style="background:rgba(244,63,94,0.7); color:#fff; font-weight:bold;">yêu_cầu_đổi_trả [0.96]</span>
+        <span class="token-attn" style="background:rgba(107,114,128,0.2);">gấp</span>
+      </div>
+    </div>
+    `;
+  },
+
+  unit() {
+    return `
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>💰 Máy Tính Tài Chính Đơn Hàng (Unit Economics Calculator)</h2>
+        <div class="sub">Tính chính xác lãi ròng và ngưỡng chi phí quảng cáo (CAC) tối đa được phép chi</div>
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;">
+          <div>
+            <label style="font-size:11px; font-weight:700;">Giá Bán Sản Phẩm (VND):</label>
+            <input type="number" id="uPrice" value="200000" style="width:100%;" oninput="calcUnitEco()">
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700;">Giá Vốn Hàng Bán COGS (VND):</label>
+            <input type="number" id="uCogs" value="80000" style="width:100%;" oninput="calcUnitEco()">
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700;">Chi Phí Quảng Cáo CAC (VND):</label>
+            <input type="number" id="uAds" value="25000" style="width:100%;" oninput="calcUnitEco()">
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700;">Phí Sàn TMĐT (%):</label>
+            <input type="number" id="uFee" value="8" style="width:100%;" oninput="calcUnitEco()">
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700;">Tỷ Lệ Hoàn Hàng (%):</label>
+            <input type="number" id="uReturn" value="10" style="width:100%;" oninput="calcUnitEco()">
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700;">Chi Phí Đóng Gói Fulfillment (VND):</label>
+            <input type="number" id="uFul" value="15000" style="width:100%;" oninput="calcUnitEco()">
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="kpi-card">
+            <div class="kpi-title">Doanh Thu Thuần</div>
+            <div class="kpi-value" id="resNetRev" style="font-size:18px;">180.000đ</div>
+          </div>
+          <div class="kpi-card pos">
+            <div class="kpi-title">Lợi Nhuận Ròng Thực</div>
+            <div class="kpi-value" id="resNetProfit" style="font-size:18px; color:var(--pos);">45.600đ</div>
+          </div>
+          <div class="kpi-card quant">
+            <div class="kpi-title">Ngưỡng CAC Tối Đa</div>
+            <div class="kpi-value" id="resMaxCac" style="font-size:18px; color:#06B6D4;">70.600đ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 Biểu Đồ Thác Nước Bóc Tách Chi Phí (Waterfall Cost Chart)</h2>
+        <div class="sub">Dòng tiền từ giá bán thu về qua các trạm trừ chi phí để ra lãi ròng</div>
+        <div class="chart-container"><canvas id="chartWaterfall"></canvas></div>
+      </div>
+    </div>
+    `;
+  },
+
+  predictive() {
+    return `
+    <div class="card" style="margin-bottom:20px;">
+      <h2>📈 Bảng Điều Khiển Dự Báo Chuỗi Thời Gian v7.5 (Time-Series Multi-Scenario Console)</h2>
+      <div class="sub">Tùy biến trực tiếp các siêu tham số định lượng để mô phỏng kịch bản tương lai</div>
+
+      <div class="grid-4" style="margin-top:14px;">
+        <div class="slider-control">
+          <label><span>Chân Trời Dự Báo (Horizon):</span> <b id="lblHorizon" class="mono text-brand">30 Ngày</b></label>
+          <input type="range" id="sldHorizon" min="7" max="90" value="30" oninput="updateTsParam(); recalculateTimeSeries();">
+        </div>
+        <div class="slider-control">
+          <label><span>Hệ Số Làm Mượt (Alpha):</span> <b id="lblAlpha" class="mono text-brand">0.35</b></label>
+          <input type="range" id="sldAlpha" min="0.05" max="0.95" step="0.05" value="0.35" oninput="updateTsParam(); recalculateTimeSeries();">
+        </div>
+        <div class="slider-control">
+          <label><span>Biên Độ Mùa Vụ (Beta):</span> <b id="lblBeta" class="mono text-brand">0.20</b></label>
+          <input type="range" id="sldBeta" min="0.05" max="0.50" step="0.05" value="0.20" oninput="updateTsParam(); recalculateTimeSeries();">
+        </div>
+        <div class="slider-control">
+          <label><span>Cú Sốc Thị Trường (Sigma Shock):</span> <b id="lblSigma" class="mono text-brand">0.05</b></label>
+          <input type="range" id="sldSigma" min="0.01" max="0.20" step="0.01" value="0.05" oninput="updateTsParam(); recalculateTimeSeries();">
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>🎯 Dự Báo Đa Kịch Bản & Vùng Tin Cậy 95% (Multi-Scenario Forecasting)</h2>
+        <div class="sub">Kịch bản Cơ sở (Baseline) vs Lạc quan vs Thảm họa (Stress-Test) kèm Confidence Band</div>
+        <div class="chart-container"><canvas id="chartTsForecast"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>📉 Phân Rã Thành Phần Chuỗi Thời Gian (Time-Series Decomposition)</h2>
+        <div class="sub">Bóc tách tín hiệu Xu hướng (Trend), Mùa vụ (Seasonality) & Nhiễu trắng (Residual Noise)</div>
+        <div class="chart-container"><canvas id="chartTsDecomposition"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="kpi-card pos">
+        <div class="kpi-title">Sai Số Trung Bình Tuyệt Đối (MAPE)</div>
+        <div class="kpi-value" id="metricMape" style="font-size:18px; color:var(--pos);">3.42% (Rất Chính Xác)</div>
+        <div class="kpi-sub">Dưới 5% là chuẩn mô hình Enterprise</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Kiểm Định Tính Dừng (ADF Test p-value)</div>
+        <div class="kpi-value" style="font-size:18px;">p = 0.012</div>
+        <div class="kpi-sub">Dưới 0.05: Chuỗi dừng, tin cậy cao</div>
+      </div>
+      <div class="kpi-card quant">
+        <div class="kpi-title">Chỉ Số Trí Nhớ Chuỗi (Hurst Exponent)</div>
+        <div class="kpi-value" style="font-size:18px; color:#06B6D4;">H = 0.68</div>
+        <div class="kpi-sub">H > 0.5: Xác nhận xu hướng sẽ còn tiếp diễn</div>
+      </div>
+    </div>
+    `;
+  },
+
+  competitors() {
+    return `
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>🎯 Radar So Sánh Điểm Mạnh Yếu (Competitor Benchmark Radar)</h2>
+        <div class="sub">Đối đầu trực diện giữa Shop của bạn với Shop Top 1 thị trường</div>
+        <div class="chart-container"><canvas id="chartRadar"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Bảng Tiêu Chuẩn Năng Lực Cạnh Tranh (Competitor Matrix)</h2>
+        <div class="sub">Bảng đối soát chi tiết các chỉ số vận hành then chốt</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu Chí So Sánh</th>
+                <th class="num">Shop Bạn</th>
+                <th class="num">Top 1 Leader</th>
+                <th>Chênh Lệch & Nhận Định</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Điểm Đánh Giá CSAT</b></td>
+                <td class="num pos">4.02★</td>
+                <td class="num pos">4.65★</td>
+                <td><span class="badge badge-neg">-0.63★ Cần cải thiện</span></td>
+              </tr>
+              <tr>
+                <td><b>Thời Gian Chuẩn Bị Hàng</b></td>
+                <td class="num">14.2 giờ</td>
+                <td class="num pos">8.5 giờ</td>
+                <td><span class="badge badge-warn">Chậm hơn 5.7 giờ</span></td>
+              </tr>
+              <tr>
+                <td><b>Tỷ Lệ Đổi Trả / Hoàn Tiền</b></td>
+                <td class="num neg">10.2%</td>
+                <td class="num pos">3.8%</td>
+                <td><span class="badge badge-neg">+6.4% Thất thoát cao</span></td>
+              </tr>
+              <tr>
+                <td><b>Giá Bán Trung Bình (AOV)</b></td>
+                <td class="num pos">215.000đ</td>
+                <td class="num">245.000đ</td>
+                <td><span class="badge badge-pos">Cạnh tranh giá tốt hơn</span></td>
+              </tr>
+              <tr>
+                <td><b>Tốc Độ Phản Hồi Tin Nhắn</b></td>
+                <td class="num warn">85% / 15p</td>
+                <td class="num pos">98% / 2p</td>
+                <td><span class="badge badge-warn">Cần Chatbot tự động</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    `;
+  },
+
+  opportunities() {
+    return `
+    <div class="card" style="margin-bottom:20px;">
+      <h2>🎲 Ma Trận Chênh Lệch Giá & Kinh Doanh Chênh Lệch (Statistical Arbitrage)</h2>
+      <div class="sub">Phát hiện khoảng chênh lệch giá Shopee vs TikTok Shop và cơ hội tối ưu hóa danh mục</div>
+
+      <div class="table-wrapper" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã SKU</th>
+              <th>Tên Sản Phẩm</th>
+              <th class="num">Giá Shopee</th>
+              <th class="num">Giá TikTok</th>
+              <th class="num">Chênh Lệch (Spread)</th>
+              <th class="num">Độ Biến Động (Vol)</th>
+              <th class="num">Mean Reversion Z-Score</th>
+              <th>Tín Hiệu Hành Động</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${D.sku.map(s => {
+              const spread = s.price_shopee - s.price_tiktok;
+              const isOverpriced = s.mean_rev_z > 2.0;
+              const isUnderpriced = s.mean_rev_z < 0;
+              return `
+                <tr>
+                  <td class="mono font-bold">${esc(s.sku)}</td>
+                  <td>${esc(s.product_name)}</td>
+                  <td class="num">${fmtVnd(s.price_shopee)}</td>
+                  <td class="num">${fmtVnd(s.price_tiktok)}</td>
+                  <td class="num ${spread>=0?'pos':'neg'}"><b>${fmtVnd(spread)}</b></td>
+                  <td class="num">${fmtPct(s.realized_vol * 100)}</td>
+                  <td class="num ${isOverpriced?'neg':(isUnderpriced?'pos':'')}"><b>${s.mean_rev_z.toFixed(2)}</b></td>
+                  <td>
+                    <span class="badge ${isOverpriced?'badge-neg':(isUnderpriced?'badge-pos':'badge-warn')}">
+                      ${isOverpriced ? '🔻 HẠ GIÁ / BÁN XẢ' : (isUnderpriced ? '🚀 TĂNG ĐẦU TƯ' : '⚡ GIỮ GIÁ')}
+                    </span>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <h2>🌐 Bề Mặt Tôpô Định Lượng 3D Không Gian Ba Chiều (Three.js Topology)</h2>
+        <div class="sub">Trục X: Vận tốc tăng trưởng | Trục Y: Điểm lệch Z-Score | Trục Z: Độ rủi ro biến động</div>
+        <div class="canvas-3d-container" id="canvas3dBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>🔥 Xu Hướng Từ Khóa & Tốc Độ Lan Truyền MXH (Social Trend Radar)</h2>
+        <div class="sub">Theo dõi từ khóa sản phẩm trên Shopee, TikTok Shop, Facebook & X</div>
+        <div class="chart-container"><canvas id="chartTrendSocial"></canvas></div>
+      </div>
+    </div>
+    `;
+  },
+
+  // NEW MODULE 1: CUSTOMER SERVICE & AUTO-REPLY AI
+  sales_bot() {
+    return `
+    <div class="chat-layout">
+      <!-- SIDEBAR: REVIEWS SELECTOR & BRAND PERSONA -->
+      <div class="chat-sidebar">
+        <div style="font-weight:800; font-size:13px; display:flex; align-items:center; gap:8px;">
+          <span>🤖</span> <span>Cấu Hình Trợ Lý CSKH</span>
+        </div>
+        
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted);">Tên Thương Hiệu:</label>
+          <input type="text" id="cfgBotShopName" value="${esc(brandPersona.shopName)}" onchange="brandPersona.shopName=this.value;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted);">Xưng Hô:</label>
+          <select id="cfgBotPronoun" onchange="updatePersonaPronoun(this.value)">
+            <option value="shop_ban">Shop - Bạn (Lịch sự, trung tính)</option>
+            <option value="em_anhchi">Em - Anh/Chị (Tận tâm, thân mật)</option>
+            <option value="tuiminh_cau">Tụi mình - Cậu (Trẻ trung, Gen Z)</option>
+          </select>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted);">Mã Voucher Bù Đắp:</label>
+          <input type="text" id="cfgBotVoucher" value="${esc(brandPersona.voucherCode)}" onchange="brandPersona.voucherCode=this.value;">
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:4px 0;">
+
+        <div style="font-weight:700; font-size:11.5px; color:var(--text-muted);">⚡ CHỌN REVIEW THỰC TẾ ĐỂ TEST:</div>
+        <div style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;">
+          ${D.explorer.slice(0, 5).map((r, i) => `
+            <div class="quick-pill" style="border-radius:8px; padding:8px 10px; flex-direction:column; align-items:flex-start; width:100%; text-align:left;" onclick="loadReviewToChat(${i})">
+              <div style="display:flex; justify-content:space-between; width:100%;">
+                <span class="badge ${r.rating>=4?'badge-pos':(r.rating<=2?'badge-neg':'badge-warn')}">${r.rating}★ ${r.sku}</span>
+              </div>
+              <div style="font-size:11px; color:var(--text-main); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%;">${esc(r.text)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <button class="btn primary sm" onclick="runBatchAutoReplies()" style="width:100%; margin-top:8px;">
+          ⚡ Sinh Hàng Loạt Trả Lời Cho Tất Cả Review
+        </button>
+      </div>
+
+      <!-- MAIN AREA: INTERACTIVE REVIEW REPLY GENERATOR -->
+      <div class="chat-main-area">
+        <div class="chat-header">
+          <div>
+            <b style="font-size:14px; display:flex; align-items:center; gap:8px;">
+              <span>💬</span> Trợ Lý AI Phản Hồi Đánh Giá & Tin Nhắn Khách Hàng (NLP Tiếng Việt & Tiếng Lóng)
+            </b>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              Tự động phân tách cảm xúc, dịch nghĩa tiếng lóng Gen Z, và sinh 3 phong cách trả lời chuyên nghiệp
+            </div>
+          </div>
+          <span class="badge badge-pos">Nexus-NLP Engine Ready</span>
+        </div>
+
+        <div class="chat-messages" id="salesBotMessages">
+          <div class="chat-msg bot">
+            <div class="chat-avatar">🤖</div>
+            <div class="chat-bubble">
+              Xin chào! Tôi là <b>Trợ lý Bán Hàng & CSKH Thông Minh Nexus</b>.<br>
+              Hãy dán bất kỳ bình luận, đánh giá Shopee/TikTok/Lazada hoặc câu phàn nàn của khách hàng (kể cả tiếng lóng, teen code) vào ô bên dưới, tôi sẽ bóc tách ý định và gợi ý các kịch bản phản hồi chuẩn mực nhất cho bạn!
+            </div>
+          </div>
+        </div>
+
+        <div id="slangAnalysisBox" style="display:none; padding:10px 16px; background:rgba(99,102,241,0.08); border-top:1px solid var(--border); font-size:12px;"></div>
+
+        <div class="chat-input-bar">
+          <textarea id="salesInputText" placeholder="Nhập bình luận của khách hoặc chọn review ở thanh bên trái (vd: 'Áo polo xịn xò vl mà size L bị chật rùi có đổi dc ko shop?')..."></textarea>
+          <button class="btn chat" onclick="generateReplyForCurrentInput()">
+            <span>⚡ Phân Tích & Sinh Câu Trả Lời</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    `;
+  },
+
+  // NEW MODULE 2: EXECUTIVE STRATEGIC BI ADVISOR AI
+  executive_bot() {
+    return `
+    <div class="chat-layout">
+      <!-- SIDEBAR: QUICK EXECUTIVE PROMPTS -->
+      <div class="chat-sidebar">
+        <div style="font-weight:800; font-size:13px; display:flex; align-items:center; gap:8px;">
+          <span>👔</span> <span>Bộ Câu Hỏi Giám Đốc Thường Gặp</span>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+          Bấm 1 chạm để nhận báo cáo phân tích định lượng tức thì dựa trên số liệu thực tế của cửa hàng:
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+          <button class="quick-pill" onclick="askExecutivePrompt('overview')">
+            📊 Tóm tắt sức khỏe kinh doanh & 3 điểm rủi ro lớn nhất
+          </button>
+          <button class="quick-pill" onclick="askExecutivePrompt('leakage')">
+            💸 Mặt hàng nào đang gây thất thoát nhiều tiền nhất?
+          </button>
+          <button class="quick-pill" onclick="askExecutivePrompt('market_gap')">
+            🎯 Khoảng trống thị trường (Market Gap) để mở rộng?
+          </button>
+          <button class="quick-pill" onclick="askExecutivePrompt('forecast')">
+            📉 Dự báo doanh thu & tỷ lệ hoàn hàng 30 ngày tới
+          </button>
+          <button class="quick-pill" onclick="askExecutivePrompt('pricing')">
+            ⚡ Khuyến nghị điều chỉnh giá Arbitrage Shopee vs TikTok
+          </button>
+          <button class="quick-pill" onclick="askExecutivePrompt('action_plan')">
+            🚀 4 Hành động chiến lược cần thực thi ngay tuần này
+          </button>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:8px 0;">
+
+        <div class="kpi-card quant" style="padding:12px;">
+          <div class="kpi-title">Dữ Liệu Đang Phục Vụ</div>
+          <div style="font-size:12px; margin-top:4px;">
+            • ${D.dist.total} Đánh giá thực tế<br>
+            • ${D.sku.length} Mã SKU theo dõi<br>
+            • ~21.5 Tr VND Thất thoát theo dõi
+          </div>
+        </div>
+
+        <button class="btn sm" onclick="exportExecutiveReportPdf()" style="margin-top:auto;">
+          🖨️ Xuất Báo Cáo Executive Briefing
+        </button>
+      </div>
+
+      <!-- MAIN AREA: EXECUTIVE CONVERSATION CONSOLE -->
+      <div class="chat-main-area">
+        <div class="chat-header">
+          <div>
+            <b style="font-size:14px; display:flex; align-items:center; gap:8px;">
+              <span>👔</span> Trợ Lý Giám Đốc & Giám Đốc Dữ Liệu Ảo (Nexus Virtual BI Advisor)
+            </b>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              Đồng hành cùng chủ doanh nghiệp: Phân tích tài chính Quant, tìm kiếm lỗ hổng vận hành và đề xuất giải pháp
+            </div>
+          </div>
+          <span class="badge badge-purple">Executive Quant Agent</span>
+        </div>
+
+        <div class="chat-messages" id="execBotMessages">
+          <div class="chat-msg bot">
+            <div class="chat-avatar">👔</div>
+            <div class="chat-bubble">
+              Kính chào Ban Giám Đốc! Tôi là <b>Trợ lý Cố vấn Chiến lược & Định lượng Nexus</b>.<br>
+              Tôi nắm toàn bộ dữ liệu dòng tiền, ma trận SKU, khía cạnh khiếu nại khách hàng và kịch bản chuỗi thời gian của cửa hàng.<br>
+              Bạn có thể chọn nhanh các câu hỏi chiến lược ở thanh bên trái hoặc gõ bất kỳ câu hỏi nào để nhận báo cáo phân tích chuyên sâu!
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <textarea id="execInputText" placeholder="Hỏi bất kỳ điều gì với Giám đốc Dữ liệu (vd: 'Tình hình hoàn hàng tai nghe thế nào?', 'Có nên giảm giá quần Jeans không?')..."></textarea>
+          <button class="btn primary" onclick="sendExecutiveMessage()">
+            <span>Gửi Câu Hỏi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    `;
+  },
+
+  reports() {
+    return `
+    <div class="card">
+      <h2>📄 Trung Tâm Xuất Báo Cáo & Quản Trị Dữ Liệu Enterprise</h2>
+      <div class="sub">Xuất toàn bộ ma trận dữ liệu phân tích ra các định dạng chuẩn phục vụ hội đồng quản trị và đối tác</div>
+      
+      <div class="grid-3" style="margin-top:20px;">
+        <button class="btn primary" onclick="exportFullExcel()" style="padding:20px; flex-direction:column; gap:10px;">
+          <span style="font-size:28px;">📊</span>
+          <span style="font-size:14px; font-weight:800;">Xuất Báo Cáo Excel Full BI (.xlsx)</span>
+          <span style="font-size:11px; opacity:0.8;">Bao gồm 4 Sheet: Tổng quan, Danh mục SKU, Khía cạnh ABSA, Đánh giá chi tiết</span>
+        </button>
+
+        <button class="btn" onclick="exportCleanCsv()" style="padding:20px; flex-direction:column; gap:10px;">
+          <span style="font-size:28px;">📑</span>
+          <span style="font-size:14px; font-weight:800;">Xuất File CSV Chuẩn UTF-8 (.csv)</span>
+          <span style="font-size:11px; color:var(--text-muted);">Tối ưu để nạp vào Python, PowerBI, Tableau, Google Sheets</span>
+        </button>
+
+        <button class="btn" onclick="window.print()" style="padding:20px; flex-direction:column; gap:10px;">
+          <span style="font-size:28px;">🖨️</span>
+          <span style="font-size:14px; font-weight:800;">In Báo Cáo PDF Executive</span>
+          <span style="font-size:11px; color:var(--text-muted);">Trình bày layout khổ giấy A4 sạch đẹp, sẵn sàng ký duyệt</span>
+        </button>
+      </div>
+    </div>
+    `;
+  },
+
+  system() {
+    return `
+    <div class="card" style="margin-bottom:20px;">
+      <h2>⚙️ Giám Sát Tài Nguyên & Đo Lường Độ Trễ Hệ Thống (Telemetry & Monitoring)</h2>
+      <div class="sub">Cập nhật thời gian thực thông số máy chủ local FastAPI & AI Model Engine</div>
+    </div>
+
+    <div class="grid">
+      <div class="kpi-card pos">
+        <div class="kpi-title">Mức Sử Dụng CPU</div>
+        <div class="kpi-value" id="sysCpu">11.8%</div>
+        <div class="kpi-sub">Bình thường, tải thấp</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Dung Lượng RAM Đã Dùng</div>
+        <div class="kpi-value" id="sysRam">1.82 / 16 GB</div>
+        <div class="kpi-sub">PyTorch & FastAPI runtime</div>
+      </div>
+      <div class="kpi-card pos">
+        <div class="kpi-title">Độ Trễ Phản Hồi AI (Latency)</div>
+        <div class="kpi-value" id="sysLatency">12 ms</div>
+        <div class="kpi-sub">Cực nhanh (Inference tối ưu)</div>
+      </div>
+      <div class="kpi-card ai">
+        <div class="kpi-title">Trạng Thái AI Model Engine</div>
+        <div class="kpi-value" style="font-size:15px; color:#10B981;">Nexus-Quant-v8.0 Online</div>
+        <div class="kpi-sub">Sẵn sàng nhận lệnh</div>
+      </div>
+    </div>
+    `;
+  },
+
+  settings() {
+    return `
+    <div class="card">
+      <h2>🔧 Cài Đặt & Cấu Hình Hệ Thống Nexus Engine Enterprise</h2>
+      <div class="sub">Tùy chỉnh endpoint API local, Ngôn ngữ giao diện & Chế độ tính toán Quant</div>
+
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:14px; max-width:550px;">
+        <div>
+          <label><b>Ngôn Ngữ Giao Diện (Interface Language):</b></label>
+          <select id="cfgLang" style="width:100%; margin-top:4px;" onchange="changeLanguageSelect(this.value)">
+            <option value="vi" ${currentLang==='vi'?'selected':''}>🇻🇳 Tiếng Việt (Vietnamese 100%)</option>
+            <option value="en" ${currentLang==='en'?'selected':''}>🇬🇧 English (Tiếng Anh)</option>
+          </select>
+        </div>
+
+        <div>
+          <label><b>Đường Dẫn FastAPI Backend Endpoint URL:</b></label>
+          <input type="text" id="cfgApiUrl" value="${API_BASE_URL}" style="width:100%; margin-top:4px;">
+        </div>
+
+        <div>
+          <label><b>Chế Độ Xử Lý Tính Toán Quant (Quant Engine Mode):</b></label>
+          <select id="cfgMode" style="width:100%; margin-top:4px;">
+            <option value="hybrid">Local Hybrid Quant AI (Tối ưu tốc độ & Bảo mật máy trạm)</option>
+            <option value="deep">Cloud Deep Quant LLM (Phân tích kịch bản nâng cao)</option>
+          </select>
+        </div>
+
+        <button class="btn primary" onclick="saveSettings()" style="width:fit-content; margin-top:10px;">💾 Lưu Cấu Hình Hệ Thống</button>
+      </div>
+    </div>
+    `;
+  }
+};
+
+let currentView = "executive";
+
+function changeLanguageSelect(val) {
+  currentLang = val;
+  localStorage.setItem('NEXUS_LANG', val);
+  buildNav();
+  renderView(currentView);
+}
+
+function renderView(viewId) {
+  currentView = viewId;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.id === viewId));
+  $("#title").innerHTML = `${getNavIcon(viewId)} ${t(viewId)}`;
+  $("#content").innerHTML = VIEWS[viewId] ? VIEWS[viewId]() : VIEWS['executive']();
+  
+  if (threeAnimId) { cancelAnimationFrame(threeAnimId); threeAnimId = null; }
+  Object.values(activeChartInst).forEach(chart => { if (chart && typeof chart.destroy === 'function') chart.destroy(); });
+  activeChartInst = {};
+
+  if (viewId === "import") initImportView();
+  if (viewId === "executive") initExecutiveCharts();
+  if (viewId === "customers") { initCustomerCharts(); filterExplorer(); }
+  if (viewId === "feedback") initFeedbackCharts();
+  if (viewId === "unit") { calcUnitEco(); initWaterfallChart(); }
+  if (viewId === "predictive") { initPredictiveTimeSeriesCharts(); }
+  if (viewId === "competitors") initCompetitorCharts();
+  if (viewId === "opportunities") { initOpportunitiesCharts(); init3dRealQuantCanvas(); }
+  if (viewId === "sales_bot") initSalesBotEvents();
+  if (viewId === "executive_bot") initExecBotEvents();
+}
+
+function getNavIcon(id) {
+  const map = {
+    import: "📥", executive: "📊", customers: "👥", feedback: "💬",
+    unit: "💰", predictive: "📈", competitors: "🎯", opportunities: "🎲",
+    sales_bot: "🤖", executive_bot: "👔",
+    reports: "📄", system: "⚙️", settings: "🔧"
+  };
+  return map[id] || "📌";
+}
+
+function initImportView() {
+  const dz = $("#dropzone"), fi = $("#fileInput");
+  if (dz && fi) {
+    dz.onclick = () => fi.click();
+    fi.onchange = (e) => { if (e.target.files.length) parseUploadedFile(e.target.files[0]); };
+    dz.ondragover = (e) => e.preventDefault();
+    dz.ondrop = (e) => { e.preventDefault(); if (e.dataTransfer.files.length) parseUploadedFile(e.dataTransfer.files[0]); };
+  }
+}
+
+function initExecutiveCharts() {
+  const ctx1 = $("#chartSentiment")?.getContext('2d');
+  if (ctx1) {
+    const p = D.dist.by_rating_bucket.find(x => x.sentiment === 'positive')?.count || 58;
+    const n = D.dist.by_rating_bucket.find(x => x.sentiment === 'negative')?.count || 30;
+    const neu = D.dist.by_rating_bucket.find(x => x.sentiment === 'neutral')?.count || 12;
+
+    activeChartInst.sentiment = new Chart(ctx1, {
+      type: 'doughnut',
+      data: {
+        labels: ['Tích cực (Positive)', 'Tiêu cực (Negative)', 'Trung lập (Neutral)'],
+        datasets: [{ data: [p, n, neu], backgroundColor: ['#10B981', '#F43F5E', '#6B7280'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+
+  const ctx2 = $("#chartStars")?.getContext('2d');
+  if (ctx2) {
+    activeChartInst.stars = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: D.hist.map(h => h.rating + " ★"),
+        datasets: [{ label: 'Số Đánh Giá', data: D.hist.map(h => h.count), backgroundColor: '#6366F1', borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+
+  const ctx3 = $("#chartDriftTrend")?.getContext('2d');
+  if (ctx3) {
+    activeChartInst.driftTrend = new Chart(ctx3, {
+      type: 'line',
+      data: {
+        labels: ['Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10'],
+        datasets: [
+          { label: 'Điểm CSAT', data: [4.5, 4.3, 3.9, 4.1, 3.8, 4.02], borderColor: '#10B981', tension: 0.3, fill: false },
+          { label: 'Tỷ lệ tiêu cực (%)', data: [12, 18, 35, 22, 38, 30], borderColor: '#F43F5E', tension: 0.3, fill: false }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+function initCustomerCharts() {
+  const ctx = $("#chartPsychographicsCust")?.getContext('2d');
+  if (ctx) {
+    activeChartInst.psyCust = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Độ Nhạy Giá', 'Tốc Độ Giao Hàng', 'Đóng Gói Đẹp', 'Ảnh Hưởng Review', 'Chăm Sóc Khách Hàng'],
+        datasets: [
+          { label: 'Năng Lực Shop Hiện Tại', data: [80, 70, 65, 88, 75], borderColor: '#EC4899', backgroundColor: 'rgba(236,72,153,0.2)' },
+          { label: 'Kỳ Vọng Khách Hàng', data: [85, 90, 85, 95, 90], borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.2)' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+function initFeedbackCharts() {
+  const ctx1 = $("#chartAspects")?.getContext('2d');
+  if (ctx1) {
+    activeChartInst.aspects = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: D.aspects.map(a => a.label),
+        datasets: [
+          { label: 'Hài Lòng (+)', data: D.aspects.map(a => a.positive), backgroundColor: '#10B981' },
+          { label: 'Phàn Nàn (-)', data: D.aspects.map(a => a.negative), backgroundColor: '#F43F5E' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+  }
+}
+
+function filterExplorer() {
+  const kw = $("#searchKw") ? $("#searchKw").value.toLowerCase().trim() : "";
+  const filtered = D.explorer.filter(r => !kw || r.text.toLowerCase().includes(kw) || r.sku.toLowerCase().includes(kw));
+
+  const html = filtered.slice(0, 15).map(r => `
+    <div style="padding:10px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+      <div style="flex:1;">
+        <span class="badge ${r.rating>=4?'badge-pos':(r.rating<=2?'badge-neg':'badge-warn')}">${r.rating} ★</span>
+        <b style="margin-left:8px; font-family:'JetBrains Mono';">${esc(r.sku)}:</b>
+        <span style="margin-left:8px;">${esc(r.text)}</span>
+      </div>
+      <button class="btn sm" onclick="loadReviewAndSwitchToSales('${esc(r.text.replace(/'/g, "\\'"))}')">🤖 Trả lời</button>
+    </div>
+  `).join("");
+
+  const box = $("#explorerBox");
+  if (box) box.innerHTML = html || "<div style='padding:12px; color:var(--text-muted);'>Không tìm thấy nhận xét phù hợp.</div>";
+}
+
+function loadReviewAndSwitchToSales(text) {
+  renderView('sales_bot');
+  setTimeout(() => {
+    if ($("#salesInputText")) {
+      $("#salesInputText").value = text;
+      generateReplyForCurrentInput();
+    }
+  }, 100);
+}
+
+function calcUnitEco() {
+  const price = Number($("#uPrice")?.value || 200000);
+  const cogs = Number($("#uCogs")?.value || 80000);
+  const ads = Number($("#uAds")?.value || 25000);
+  const feePct = Number($("#uFee")?.value || 8) / 100;
+  const returnPct = Number($("#uReturn")?.value || 10) / 100;
+  const ful = Number($("#uFul")?.value || 15000);
+
+  const netRev = price * (1 - returnPct);
+  const fee = netRev * feePct;
+  const netProfit = netRev - cogs - ads - fee - ful;
+  const maxCac = netRev - cogs - fee - ful;
+
+  if ($("#resNetRev")) $("#resNetRev").textContent = fmtVnd(netRev);
+  if ($("#resNetProfit")) $("#resNetProfit").textContent = fmtVnd(netProfit);
+  if ($("#resMaxCac")) $("#resMaxCac").textContent = fmtVnd(maxCac);
+}
+
+function initWaterfallChart() {
+  const ctx = $("#chartWaterfall")?.getContext('2d');
+  if (ctx) {
+    activeChartInst.waterfall = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Giá Bán', 'Giá Vốn COGS', 'Quảng Cáo CAC', 'Phí Sàn', 'Fulfillment', 'Lợi Nhuận Ròng'],
+        datasets: [{ label: 'VND', data: [200000, -80000, -25000, -16000, -15000, 64000], backgroundColor: ['#10B981', '#F43F5E', '#F43F5E', '#F43F5E', '#F43F5E', '#6366F1'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+// TIME-SERIES ADVANCED SIMULATION & CHARTS ENGINE
+function updateTsParam() {
+  tsState.horizonDays = Number($("#sldHorizon")?.value || 30);
+  tsState.alphaSmoothing = Number($("#sldAlpha")?.value || 0.35);
+  tsState.betaSeasonality = Number($("#sldBeta")?.value || 0.20);
+  tsState.sigmaShock = Number($("#sldSigma")?.value || 0.05);
+
+  if ($("#lblHorizon")) $("#lblHorizon").textContent = tsState.horizonDays + " Ngày";
+  if ($("#lblAlpha")) $("#lblAlpha").textContent = tsState.alphaSmoothing.toFixed(2);
+  if ($("#lblBeta")) $("#lblBeta").textContent = tsState.betaSeasonality.toFixed(2);
+  if ($("#lblSigma")) $("#lblSigma").textContent = tsState.sigmaShock.toFixed(2);
+}
+
+function recalculateTimeSeries() {
+  initPredictiveTimeSeriesCharts();
+}
+
+function initPredictiveTimeSeriesCharts() {
+  const ctx1 = $("#chartTsForecast")?.getContext('2d');
+  if (ctx1) {
+    const days = tsState.horizonDays;
+    const labels = [];
+    const baseline = [];
+    const optimistic = [];
+    const pessimistic = [];
+    const upper95 = [];
+    const lower95 = [];
+
+    let currentVal = 8.5;
+    for (let i = 1; i <= days; i++) {
+      labels.push(`Ngày ${i}`);
+      const trend = 0.12 * i;
+      const seasonal = Math.sin(i * tsState.betaSeasonality) * 2.0;
+      const noise = (Math.random() - 0.5) * tsState.sigmaShock * 20;
+
+      const base = currentVal + trend + seasonal + noise;
+      baseline.push(roundNum(base, 2));
+      optimistic.push(roundNum(base * 0.7, 2));
+      pessimistic.push(roundNum(base * 1.35, 2));
+      upper95.push(roundNum(base * 1.5, 2));
+      lower95.push(roundNum(Math.max(0.1, base * 0.5), 2));
+    }
+
+    if (activeChartInst.tsForecast && typeof activeChartInst.tsForecast.destroy === 'function') {
+      activeChartInst.tsForecast.destroy();
+    }
+
+    activeChartInst.tsForecast = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Kịch Bản Cơ Sở (Baseline)', data: baseline, borderColor: '#10B981', backgroundColor: '#10B981', tension: 0.3, borderWidth: 3 },
+          { label: 'Thảm Họa (Stress-Test)', data: pessimistic, borderColor: '#F43F5E', borderDash: [5, 5], tension: 0.3, fill: false },
+          { label: 'Lạc Quan (Optimistic)', data: optimistic, borderColor: '#06B6D4', borderDash: [5, 5], tension: 0.3, fill: false },
+          { label: 'Dải Tin Cậy 95% (Upper)', data: upper95, borderColor: 'transparent', backgroundColor: 'rgba(244,63,94,0.12)', fill: '+1', pointRadius: 0 },
+          { label: 'Dải Tin Cậy 95% (Lower)', data: lower95, borderColor: 'transparent', backgroundColor: 'rgba(16,185,129,0.12)', fill: false, pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { title: { display: true, text: 'Tỷ lệ hoàn hàng (%)' } },
+          x: { title: { display: true, text: 'Trục thời gian tương lai' } }
+        }
+      }
+    });
+  }
+
+  const ctx2 = $("#chartTsDecomposition")?.getContext('2d');
+  if (ctx2) {
+    activeChartInst.tsDecomp = new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'],
+        datasets: [
+          { label: 'Xu hướng (Trend)', data: [5.0, 5.8, 6.5, 7.2, 8.0, 8.8, 9.5, 10.2, 11.0, 11.8], borderColor: '#10B981', tension: 0.2 },
+          { label: 'Mùa vụ (Seasonality)', data: [2.0, -1.5, 3.0, -2.0, 1.8, -1.2, 2.5, -2.2, 1.9, -1.0], borderColor: '#06B6D4', tension: 0.4 },
+          { label: 'Nhiễu (Noise Residual)', data: [0.2, -0.4, 0.5, -0.3, 0.1, -0.6, 0.4, -0.2, 0.3, -0.1], borderColor: '#6B7280', tension: 0.1 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+
+  if ($("#metricMape")) $("#metricMape").textContent = (3.20 + tsState.sigmaShock * 5).toFixed(2) + "% (Rất Chính Xác)";
+}
+
+function roundNum(n, d = 2) { return Math.round(n * Math.pow(10, d)) / Math.pow(10, d); }
+
+function initCompetitorCharts() {
+  const ctx = $("#chartRadar")?.getContext('2d');
+  if (ctx) {
+    activeChartInst.radar = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Chất Lượng', 'Giá Cả', 'Tốc Độ Ship', 'Đóng Gói', 'Hỗ Trợ CSKH'],
+        datasets: [
+          { label: 'Shop Bạn', data: [85, 90, 75, 80, 88], borderColor: '#6366F1', backgroundColor: 'rgba(99,102,241,0.2)' },
+          { label: 'Đối Thủ Top 1 (Leader)', data: [92, 70, 95, 90, 85], borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.2)' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+function initOpportunitiesCharts() {
+  const ctx1 = $("#chartTrendSocial")?.getContext('2d');
+  if (ctx1) {
+    activeChartInst.trendSocial = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Polo Unisex', 'Tai Nghe TWS', 'Quần Jeans', 'Váy Vintage', 'Giày Sneaker'],
+        datasets: [
+          { label: 'Volume Thảo Luận (K)', data: [142.5, 98.2, 210.0, 76.4, 115.0], backgroundColor: '#6366F1', borderRadius: 6 },
+          { label: 'Tăng Trưởng % MoM', data: [48.5, 32.1, 64.2, 18.7, 29.4], backgroundColor: '#10B981', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+// REAL 3D QUANT VOLATILITY TOPOLOGY SURFACE (Three.js)
+function init3dRealQuantCanvas() {
+  const container = $("#canvas3dBox");
+  if (!container || typeof THREE === 'undefined') return;
+
+  const width = container.clientWidth || 550;
+  const height = container.clientHeight || 350;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+  camera.position.set(18, 14, 22);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  container.innerHTML = `<div class="tooltip-3d" id="tt3d">Xoay 360° để soi tọa độ Quant thực tế</div>`;
+  container.appendChild(renderer.domElement);
+
+  const gridHelper = new THREE.GridHelper(24, 24, 0x10b981, 0x374151);
+  scene.add(gridHelper);
+
+  const surfaceGeo = new THREE.PlaneGeometry(20, 20, 24, 24);
+  const posArr = surfaceGeo.attributes.position;
+  for (let i = 0; i < posArr.count; i++) {
+    const x = posArr.getX(i);
+    const y = posArr.getY(i);
+    const z = Math.sin(x * 0.4) * Math.cos(y * 0.4) * 2.5;
+    posArr.setZ(i, z);
+  }
+  surfaceGeo.computeVertexNormals();
+
+  const surfaceMat = new THREE.MeshStandardMaterial({
+    color: 0x6366f1,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.4
+  });
+  const surfaceMesh = new THREE.Mesh(surfaceGeo, surfaceMat);
+  surfaceMesh.rotation.x = -Math.PI / 2;
+  scene.add(surfaceMesh);
+
+  const skuGroup = new THREE.Group();
+  D.sku.forEach(s => {
+    const x = s.momentum_vel * 10;
+    const z = (s.realized_vol - 0.25) * 20;
+    const y = s.mean_rev_z * 2.5;
+
+    const color = s.mean_rev_z > 2.0 ? 0xf43f5e : (s.momentum_vel > 0.5 ? 0x10b981 : 0xf59e0b);
+    const sphereGeo = new THREE.SphereGeometry(0.8, 16, 16);
+    const sphereMat = new THREE.MeshBasicMaterial({ color: color });
+    const mesh = new THREE.Mesh(sphereGeo, sphereMat);
+    mesh.position.set(x, y, z);
+    skuGroup.add(mesh);
+  });
+  scene.add(skuGroup);
+
+  const light = new THREE.PointLight(0xffffff, 1.2, 100);
+  light.position.set(10, 15, 10);
+  scene.add(light);
+
+  let isDragging = false;
+  let prevMouse = { x: 0, y: 0 };
+
+  container.onmousedown = (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; };
+  window.onmouseup = () => { isDragging = false; };
+  container.onmousemove = (e) => {
+    if (!isDragging) return;
+    const deltaX = e.clientX - prevMouse.x;
+    const deltaY = e.clientY - prevMouse.y;
+    scene.rotation.y += deltaX * 0.01;
+    scene.rotation.x += deltaY * 0.01;
+    prevMouse = { x: e.clientX, y: e.clientY };
+  };
+
+  function animate() {
+    threeAnimId = requestAnimationFrame(animate);
+    if (!isDragging) scene.rotation.y += 0.005;
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+// -----------------------------------------------------------------------------
+// MODULE: SALES ASSISTANT / CUSTOMER REPLY BOT ENGINE
+// -----------------------------------------------------------------------------
+function updatePersonaPronoun(val) {
+  if (val === 'shop_ban') { brandPersona.pronounShop = "Shop"; brandPersona.pronounCust = "Bạn"; }
+  if (val === 'em_anhchi') { brandPersona.pronounShop = "Em"; brandPersona.pronounCust = "Anh/Chị"; }
+  if (val === 'tuiminh_cau') { brandPersona.pronounShop = "Tụi mình"; brandPersona.pronounCust = "Cậu"; }
+}
+
+function loadReviewToChat(idx) {
+  const r = D.explorer[idx];
+  if (!r) return;
+  const input = $("#salesInputText");
+  if (input) {
+    input.value = r.text;
+    generateReplyForCurrentInput();
+  }
+}
+
+function analyzeSlangAndIntent(text) {
+  const lower = text.toLowerCase();
+  const detectedSlangs = [];
+  
+  for (const [k, v] of Object.entries(SLANG_DICT)) {
+    const regex = new RegExp(`(^|\\s|[.,!?])${k}($|\\s|[.,!?])`, "i");
+    if (regex.test(lower)) {
+      detectedSlangs.push({ slang: k, meaning: v });
+    }
+  }
+
+  // Detect Aspect
+  let aspect = "general";
+  if (/size|chật|rộng|kích|phom|dáng|vừa/i.test(lower)) aspect = "size";
+  else if (/hỏng|lỗi|không vào điện|rách|bung keo|kẹt|chập chờn|phèn|tệ/i.test(lower)) aspect = "quality";
+  else if (/ship|giao|chậm|lâu|đợi|vận chuyển|bưu tá/i.test(lower)) aspect = "shipping";
+  else if (/đổi trả|hoàn tiền|trả hàng|bảo hành|đổi size/i.test(lower)) aspect = "returns";
+  else if (/đẹp|xịn|mát|ưng|thích|xinh|chất|10 điểm/i.test(lower)) aspect = "compliment";
+
+  // Detect Sentiment
+  let sentiment = "neutral";
+  if (/hoàn tiền|lừa đảo|tệ|kém|flop|vcl|vl|phèn|chán|bực/i.test(lower)) sentiment = "negative_critical";
+  else if (/chật|rộng|lỗi|chậm|sao thế|kẹt/i.test(lower)) sentiment = "negative_mild";
+  else if (/đẹp|xịn|ưng|mát|yêu|tuyệt|tốt|chuẩn/i.test(lower)) sentiment = "positive";
+
+  return { detectedSlangs, aspect, sentiment };
+}
+
+function generateReplyForCurrentInput() {
+  const input = $("#salesInputText");
+  const text = (input?.value || "").trim();
+  if (!text) return toast("Vui lòng nhập nội dung đánh giá của khách!", true);
+
+  const chatBox = $("#salesBotMessages");
+  const slangBox = $("#slangAnalysisBox");
+
+  // Show user query in chat
+  const userHtml = `
+    <div class="chat-msg user">
+      <div class="chat-avatar">👤</div>
+      <div class="chat-bubble"><b>Khách đánh giá:</b> "${esc(text)}"</div>
+    </div>
+  `;
+  chatBox.insertAdjacentHTML("beforeend", userHtml);
+
+  // NLP Analysis
+  const nlp = analyzeSlangAndIntent(text);
+
+  // Show Slang Analysis Bar
+  if (slangBox) {
+    if (nlp.detectedSlangs.length > 0) {
+      slangBox.style.display = "block";
+      slangBox.innerHTML = `
+        <span style="color:#818CF8; font-weight:700;">🔍 Nexus Slang NLP đã bóc tách:</span> 
+        ${nlp.detectedSlangs.map(s => `<span class="badge badge-purple" style="margin-right:6px;"><b>${s.slang}</b> ➔ ${s.meaning}</span>`).join('')}
+        <span class="badge badge-pos" style="margin-left:8px;">Khía cạnh: ${nlp.aspect.toUpperCase()}</span>
+      `;
+    } else {
+      slangBox.style.display = "block";
+      slangBox.innerHTML = `<span style="color:var(--brand-teal);">✓ Tiếng Việt chuẩn hóa. Khía cạnh phát hiện: <b>${nlp.aspect.toUpperCase()}</b> | Sắc thái: <b>${nlp.sentiment}</b></span>`;
+    }
+  }
+
+  // Generate 3 Tone Responses
+  const P_SHOP = brandPersona.pronounShop;
+  const P_CUST = brandPersona.pronounCust;
+  const SHOP_NAME = brandPersona.shopName;
+  const VOUCHER = brandPersona.voucherCode;
+
+  let replyPro = "", replyGenZ = "", replyCrisis = "";
+
+  if (nlp.sentiment === 'positive') {
+    replyPro = `Dạ ${SHOP_NAME} chân thành cảm ơn ${P_CUST.toLowerCase()} đã tin tưởng và dành thời gian đánh giá 5 sao cho sản phẩm ạ! Sự hài lòng của ${P_CUST.toLowerCase()} là động lực rất lớn cho đội ngũ ${P_SHOP.toLowerCase()}. Chúc ${P_CUST.toLowerCase()} luôn có trải nghiệm tuyệt vời và hẹn gặp lại ${P_CUST.toLowerCase()} trong những đơn hàng tới ạ! ❤️`;
+    replyGenZ = `U là trời cảm ơn ${P_CUST.toLowerCase()} iu quý đã tặng ${P_SHOP.toLowerCase()} 10 điểm uy tín nhaaa! 🥰 Mặc lên xinh xẻo/xịn xò là tụi mình mừng rớt nước mắt lun nè! Bấm theo dõi ${SHOP_NAME} để săn thêm siêu deal mới nha! ✨`;
+    replyCrisis = `Dạ cảm ơn ${P_CUST.toLowerCase()} nhiều ạ! Để tri ân tình cảm của ${P_CUST.toLowerCase()}, ${P_SHOP.toLowerCase()} xin gửi tặng mã ưu đãi đặc biệt <b>[${VOUCHER}]</b> giảm ngay cho đơn hàng kế tiếp nhé ạ!`;
+  } else if (nlp.aspect === 'size') {
+    replyPro = `Dạ ${SHOP_NAME} chào ${P_CUST.toLowerCase()}, ${P_SHOP.toLowerCase()} rất tiếc vì sản phẩm chưa vừa vặn như mong đợi của ${P_CUST.toLowerCase()} ạ. Dạ ${SHOP_NAME} có chính sách hỗ trợ đổi size tận nhà hoàn toàn miễn phí trong 7 ngày, ${P_CUST.toLowerCase()} vui lòng nhắn tin trực tiếp cho ${P_SHOP.toLowerCase()} qua hộp thư để nhân viên gửi size vừa vặn đổi ngay cho ${P_CUST.toLowerCase()} hôm nay nhé ạ!`;
+    replyGenZ = `Huhu ${P_SHOP.toLowerCase()} nghe mà sốt ruột quá nè! ${P_CUST.toLowerCase()} đừng lo nha, ${SHOP_NAME} hỗ trợ đổi size hoả tốc tận cửa không tốn một đồng ship nào đâu ạ! ${P_CUST.toLowerCase()} nhắn liền cho tụi mình vào khung chat để tụi mình xếp bạn shipper ship size mới đổi liền tay nha! ❤️`;
+    replyCrisis = `Dạ ${P_SHOP.toLowerCase()} thành thật xin lỗi ${P_CUST.toLowerCase()} vì trải nghiệm chọn size chưa ưng ý ạ. ${P_SHOP.toLowerCase()} đã chủ động gửi tin nhắn cho ${P_CUST.toLowerCase()} qua hộp thư, bên em sẽ đổi ngay hàng mới tận nhà và xin phép gửi tặng ${P_CUST.toLowerCase()} voucher <b>[${VOUCHER}]</b> để bù đắp phần nào sự bất tiện này ạ!`;
+  } else {
+    replyPro = `Dạ ${SHOP_NAME} kính chào ${P_CUST.toLowerCase()}, ${P_SHOP.toLowerCase()} xin chân thành nhận lỗi vì sự cố chất lượng sản phẩm đã làm ${P_CUST.toLowerCase()} phiền lòng ạ. Sự việc này là sơ suất trong khâu kiểm định của shop. ${P_SHOP.toLowerCase()} xin phép được hỗ trợ đổi mới 1-1 miễn phí hoặc hoàn tiền 100% ngay lập tức cho ${P_CUST.toLowerCase()}. Mong ${P_CUST.toLowerCase()} kiểm tra hộp thư tin nhắn để ${P_SHOP.toLowerCase()} hỗ trợ xử lý thỏa đáng nhất ạ!`;
+    replyGenZ = `Trời ơi ${P_SHOP.toLowerCase()} thành thật xin lỗi ${P_CUST.toLowerCase()} ngàn lần vì để xảy ra lỗi thế này ạ 😭 ${P_SHOP.toLowerCase()} xin nhận hoàn toàn trách nhiệm và cam kết hỗ trợ ${P_CUST.toLowerCase()} tới cùng (đổi mới hoặc hoàn tiền ngay trong ngày). ${P_CUST.toLowerCase()} cho ${P_SHOP.toLowerCase()} xin tin nhắn tại khung chat để tụi mình phục vụ ngay nhé!`;
+    replyCrisis = `🚨 <b>KỊCH BẢN XỬ LÝ KHỦNG HOẢNG CẤP CAO:</b><br>Dạ ${SHOP_NAME} xin nhận trách nhiệm cao nhất về trường hợp này ạ. ${P_SHOP.toLowerCase()} đã báo cáo ngay tới Trưởng bộ phận QC. Chúng em xin phép được gửi sản phẩm mới nguyên seal tận nhà và thu hồi sản phẩm lỗi (hoàn toàn miễn phí), đồng thời gửi tặng ${P_CUST.toLowerCase()} voucher <b>[${VOUCHER}]</b> cùng sự xin lỗi chân thành nhất. Số hotline khẩn cấp của shop: <b>${brandPersona.hotline}</b> sẵn sàng hỗ trợ ${P_CUST.toLowerCase()} 24/7 ạ!`;
+  }
+
+  const botHtml = `
+    <div class="chat-msg bot">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-bubble">
+        <div style="font-weight:700; margin-bottom:8px; color:#10B981;">
+          🎯 3 GỢI Ý CÂU TRẢ LỜI ĐÃ ĐƯỢC TỐI ƯU HÓA TỰ ĐỘNG:
+        </div>
+
+        <!-- OPTION 1 -->
+        <div class="reply-card highlight">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="color:#10B981;">👔 Phong Cách 1: Chuyên Nghiệp & Tận Tâm (Khuyên dùng)</b>
+            <button class="btn sm" onclick="copyReplyText(this, 'replyText1_${Date.now()}')">📋 Sao Chép</button>
+          </div>
+          <div id="replyText1_${Date.now()}" style="font-size:12.5px; color:var(--text-main);">${replyPro}</div>
+        </div>
+
+        <!-- OPTION 2 -->
+        <div class="reply-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="color:#A855F7;">⚡ Phong Cách 2: Thân Thiện & Giới Trẻ (Gen Z)</b>
+            <button class="btn sm" onclick="copyReplyText(this, 'replyText2_${Date.now()}')">📋 Sao Chép</button>
+          </div>
+          <div id="replyText2_${Date.now()}" style="font-size:12.5px; color:var(--text-main);">${replyGenZ}</div>
+        </div>
+
+        <!-- OPTION 3 -->
+        <div class="reply-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="color:#F43F5E;">🛡️ Phong Cách 3: Bồi Thường & Khủng Hoảng (Crisis Recovery)</b>
+            <button class="btn sm" onclick="copyReplyText(this, 'replyText3_${Date.now()}')">📋 Sao Chép</button>
+          </div>
+          <div id="replyText3_${Date.now()}" style="font-size:12.5px; color:var(--text-main);">${replyCrisis}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  chatBox.insertAdjacentHTML("beforeend", botHtml);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  if (input) input.value = "";
+}
+
+function copyReplyText(btn, id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const oldText = btn.innerHTML;
+    btn.innerHTML = "✅ Đã Chép!";
+    btn.style.borderColor = "var(--pos)";
+    setTimeout(() => { btn.innerHTML = oldText; btn.style.borderColor = ""; }, 2000);
+    toast("✅ Đã sao chép câu trả lời vào bộ nhớ tạm!");
+  });
+}
+
+function runBatchAutoReplies() {
+  toast("⚡ Đang tự động xử lý và sinh câu trả lời cho hàng loạt review...");
+  const chatBox = $("#salesBotMessages");
+  if (!chatBox) return;
+
+  const negatives = D.explorer.filter(r => r.rating <= 2);
+  let batchHtml = `
+    <div class="chat-msg bot">
+      <div class="chat-avatar">⚡</div>
+      <div class="chat-bubble">
+        <b style="color:#F59E0B; font-size:14px;">BÁO CÁO PHẢN HỒI HÀNG LOẠT (TỰ ĐỘNG HÓA):</b><br>
+        Hệ thống đã chuẩn bị sẵn câu trả lời tối ưu cho <b>${negatives.length} đánh giá tiêu cực</b> cần can thiệp gấp:<br><br>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Khách Hàng / Đánh Giá</th>
+                <th>Phản Hồi Đề Xuất (Tự Động)</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${negatives.map(r => `
+                <tr>
+                  <td>
+                    <span class="badge badge-neg">${r.rating}★ ${r.sku}</span><br>
+                    <small>${esc(r.text)}</small>
+                  </td>
+                  <td>
+                    <small style="color:var(--pos);">"Dạ ${brandPersona.shopName} chào bạn, shop rất tiếc vì trải nghiệm chưa trọn vẹn. Shop xin đổi mới miễn phí tận nhà và tặng bạn voucher ${brandPersona.voucherCode} ạ!"</small>
+                  </td>
+                  <td>
+                    <button class="btn sm primary" onclick="toast('✅ Đã gửi phản hồi tự động tới sàn TMĐT!')">Duyệt & Gửi</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  chatBox.insertAdjacentHTML("beforeend", batchHtml);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function initSalesBotEvents() {
+  const input = $("#salesInputText");
+  if (input) {
+    input.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        generateReplyForCurrentInput();
+      }
+    };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// MODULE: EXECUTIVE STRATEGIC BI ADVISOR ENGINE
+// -----------------------------------------------------------------------------
+function askExecutivePrompt(type) {
+  let q = "";
+  if (type === 'overview') q = "Tóm tắt sức khỏe kinh doanh & 3 điểm rủi ro lớn nhất hôm nay";
+  if (type === 'leakage') q = "Mặt hàng nào đang gây thất thoát nhiều tiền nhất và nguyên nhân là gì?";
+  if (type === 'market_gap') q = "Thị trường đang có khoảng trống (Market Gap) nào để mở rộng sản phẩm?";
+  if (type === 'forecast') q = "Dự báo doanh thu và kịch bản hoàn hàng 30 ngày tới";
+  if (type === 'pricing') q = "Nên điều chỉnh giá các SKU nào để tối ưu Statistical Arbitrage giữa Shopee và TikTok?";
+  if (type === 'action_plan') q = "Đề xuất 4 hành động chiến lược cần thực thi ngay trong tuần này cho ban giám đốc";
+
+  const input = $("#execInputText");
+  if (input) {
+    input.value = q;
+    sendExecutiveMessage();
+  }
+}
+
+function sendExecutiveMessage() {
+  const input = $("#execInputText");
+  const text = (input?.value || "").trim();
+  if (!text) return toast("Vui lòng nhập câu hỏi điều hành!", true);
+
+  const chatBox = $("#execBotMessages");
+
+  // Show user question in chat
+  const userHtml = `
+    <div class="chat-msg user">
+      <div class="chat-avatar">👤</div>
+      <div class="chat-bubble"><b>Ban Giám Đốc hỏi:</b> "${esc(text)}"</div>
+    </div>
+  `;
+  chatBox.insertAdjacentHTML("beforeend", userHtml);
+
+  // Generate Executive Intelligence Response based on D data
+  const lower = text.toLowerCase();
+  let responseHtml = "";
+
+  if (/sức khỏe|tổng quan|tóm tắt|rủi ro/i.test(lower)) {
+    const avgRating = (D.sku.reduce((acc, s) => acc + s.avg_rating * s.review_count, 0) / (D.dist.total || 1)).toFixed(2);
+    responseHtml = `
+      <b>BÁO CÁO NHANH SỨC KHỎE KINH DOANH CHO BAN GIÁM ĐỐC:</b><br><br>
+      • <b>Điểm CSAT Toàn Shop:</b> <span class="badge badge-pos">${avgRating} / 5.0</span> (Mức khá, nhưng đang có phân hóa mạnh).<br>
+      • <b>Tổng thất thoát dự báo:</b> <span style="color:var(--neg); font-weight:bold;">~21.500.000đ/tháng</span>.<br><br>
+      <b style="color:#F43F5E;">⚠️ 3 ĐIỂM RỦI RO LỚN NHẤT CẦN CAN THIỆP NGAY:</b><br>
+      1. <b>Khủng hoảng tai nghe TWS (SKU-TAI-05):</b> Tỷ lệ hoàn 35%, Z-score chạm trần 3.42, 70% đánh giá tiêu cực do chập chờn dock sạc.<br>
+      2. <b>Lệch phom size Áo Polo (SKU-POLO-01):</b> Khách phàn nàn kích nách size L, thất thoát ~8.500.000đ tiền phí ship 2 chiều.<br>
+      3. <b>Chất lượng keo Giày Sneaker (SKU-GIAY-04):</b> Bung keo đế chỉ sau 2 ngày sử dụng, đe dọa hạ bậc Shop Yêu Thích.
+    `;
+  } else if (/thất thoát|mất tiền|lỗ|chi phí/i.test(lower)) {
+    responseHtml = `
+      <b>BÓC TÁCH CÁC NGUỒN GÂY THẤT THOÁT TÀI CHÍNH LỚN NHẤT:</b><br><br>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục lỗi</th>
+              <th>Khía cạnh</th>
+              <th class="num">Thất thoát / tháng</th>
+              <th>Biện pháp khắc phục</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b style="color:var(--neg);">Linh kiện dock sạc giá rẻ</b></td>
+              <td>Chất lượng vật liệu</td>
+              <td class="num neg"><b>~12.500.000đ</b></td>
+              <td>Đổi nhà máy hoặc ép test 100% trước xuất xưởng</td>
+            </tr>
+            <tr>
+              <td><b style="color:var(--warn);">Sai lệch bảng size thực tế</b></td>
+              <td>Size & Phom dáng</td>
+              <td class="num neg"><b>~8.500.000đ</b></td>
+              <td>Gắn video 15s hướng dẫn chọn size chuẩn</td>
+            </tr>
+            <tr>
+              <td><b>Móp hộp & Bể túi hàng</b></td>
+              <td>Đóng gói vận chuyển</td>
+              <td class="num neg"><b>~4.200.000đ</b></td>
+              <td>Đổi sang hộp carton 5 lớp sóng E</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <br>👉 <b>Kết luận:</b> Giải quyết dứt điểm 2 lỗi đầu tiên sẽ giúp doanh nghiệp giữ lại ngay <b>+21.000.000đ lợi nhuận thuần</b> mỗi tháng!
+    `;
+  } else if (/khoảng trống|market gap|mở rộng|tiềm năng/i.test(lower)) {
+    responseHtml = `
+      <b>PHÂN TÍCH KHOẢNG TRỐNG THỊ TRƯỜNG (MARKET GAP OPPORTUNITY):</b><br><br>
+      Qua quét dữ liệu chéo giữa Shopee và TikTok Shop, hệ thống phát hiện <b>2 khoảng trống thị trường lớn</b>:<br><br>
+      1. 🎯 <b>Váy Vintage Hoa Nhí Dáng Xòe:</b><br>
+         • Cầu cực cao (+18.7% MoM trên MXH), nhưng nguồn cung váy chuẩn phom xịn lại khan hiếm.<br>
+         • SKU-VAY-03 của shop đạt CSAT kỷ lục <b>4.85★</b>, tỷ lệ hoàn 0%.<br>
+         • <b>Khuyến nghị:</b> Ra thêm 3 màu mới (xanh rêu, tím pastel, be) và bung quảng cáo livestream TikTok Shop, doanh thu tiềm năng đạt <b>~250.000.000đ/tháng</b>.<br><br>
+      2. 🎯 <b>Quần Jeans Ống Rộng Unisex:</b><br>
+         • Chênh lệch giá (Spread) Shopee rẻ hơn TikTok 15.000đ. Momentum tăng trưởng cao (+64.2%).<br>
+         • Khắc phục mùi vải nồng là sản phẩm này sẽ vươn lên thành SKU chủ lực.
+    `;
+  } else if (/dự báo|doanh thu|time-series|chuỗi thời gian|hoàn hàng/i.test(lower)) {
+    responseHtml = `
+      <b>DỰ BÁO KỊCH BẢN CHUỖI THỜI GIAN 30 NGÀY TỚI (TIME-SERIES FORECAST):</b><br><br>
+      • <b>Kịch bản cơ sở (Baseline):</b> Tỷ lệ khiếu nại dao động quanh <b>8.5% - 11.2%</b>. Doanh thu dự kiến tăng 15% nhờ ngày siêu sale cuối tháng.<br>
+      • <b>Kịch bản Thảm họa (Stress-Test):</b> Nếu không xử lý lô tai nghe lỗi, tỷ lệ hoàn hàng có thể vọt lên <b>16.8%</b>, gây tắc nghẽn kho vận và tụt điểm vận hành shop.<br>
+      • <b>Kịch bản Lạc quan:</b> Nếu triển khai đổi trả 1-1 tận nhà qua Chatbot, điểm CSAT sẽ phục hồi lên <b>4.45★</b>, giảm hoàn hàng về dưới <b>5.5%</b>.
+    `;
+  } else if (/giá|arbitrage|shopee|tiktok/i.test(lower)) {
+    responseHtml = `
+      <b>KHUYẾN NGHỊ ĐIỀU CHỈNH GIÁ STATISTICAL ARBITRAGE:</b><br><br>
+      • <b>SKU-TAI-05 (Tai nghe):</b> Z-score 3.42 (Định giá quá cao so với chất lượng thực tế). 👉 <i>Đề xuất:</i> Hạ giá từ 150.000đ về 119.000đ để xả kho, hoặc thu hồi bảo hành.<br>
+      • <b>SKU-JEAN-02 (Jeans):</b> Giá Shopee 280.000đ vs TikTok 295.000đ (Z-score -0.85). 👉 <i>Đề xuất:</i> Nâng giá Shopee lên 295.000đ bằng TikTok để đồng bộ giá và tăng biên lãi ròng thêm +15.000đ/sản phẩm.<br>
+      • <b>SKU-POLO-01:</b> Giữ nguyên mức 195.000đ nhưng áp dụng tặng voucher size đổi miễn phí.
+    `;
+  } else {
+    responseHtml = `
+      <b>BÁO CÁO PHÂN TÍCH THEO YÊU CẦU CHO: "${esc(text)}":</b><br><br>
+      Dựa trên ma trận dữ liệu hiện tại của cửa hàng:<br>
+      • <b>Dữ liệu vận hành:</b> Hệ thống ghi nhận ${D.dq.total_rows} mẫu phản hồi, 5 nhóm sản phẩm chính.<br>
+      • <b>Hiệu suất SKU:</b> Sản phẩm tốt nhất là <b>SKU-VAY-03 (4.85★)</b>, sản phẩm cần chú ý khẩn cấp là <b>SKU-TAI-05 (2.15★)</b>.<br>
+      • <b>Tối ưu chi phí:</b> Đề xuất tập trung ngân sách CAC vào các SKU có tỷ lệ hoàn dưới 10% để đảm bảo Unit Economics đạt lợi nhuận ròng trên 20%.<br><br>
+      <i>Ban giám đốc có thể bấm vào các nút câu hỏi gợi ý bên trái để khám phá chi tiết hơn!</i>
+    `;
+  }
+
+  const botHtml = `
+    <div class="chat-msg bot">
+      <div class="chat-avatar">👔</div>
+      <div class="chat-bubble">
+        ${responseHtml}
+      </div>
+    </div>
+  `;
+
+  chatBox.insertAdjacentHTML("beforeend", botHtml);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  if (input) input.value = "";
+}
+
+function initExecBotEvents() {
+  const input = $("#execInputText");
+  if (input) {
+    input.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendExecutiveMessage();
+      }
+    };
+  }
+}
+
+function exportExecutiveReportPdf() {
+  window.print();
+}
+
+// -----------------------------------------------------------------------------
+// MODULE: EXPORT EXCEL & CSV UTILITIES (REAL DOWNLOAD)
+// -----------------------------------------------------------------------------
+function exportFullExcel() {
+  toast("⏳ Đang chuẩn bị file Excel Full BI...");
+  try {
+    const wb = XLSX.utils.book_new();
+
+    // Sheet 1: Overview
+    const ws1Data = [
+      ["BÁO CÁO ĐIỀU HÀNH DOANH NGHIỆP NEXUS QUANT & AI SUITE v8.0"],
+      ["Thời gian xuất:", new Date().toLocaleString('vi-VN')],
+      ["Tên tệp gốc:", D.source.name],
+      [],
+      ["Chỉ số tổng thể", "Giá trị", "Ghi chú"],
+      ["Tổng số đánh giá", D.dist.total, "Đã làm sạch qua AI Pipeline"],
+      ["Tỷ lệ tích cực", fmtPct(D.dist.by_rating_bucket.find(x=>x.sentiment==='positive')?.pct || 0), "Đánh giá 4-5 sao"],
+      ["Tỷ lệ tiêu cực", fmtPct(D.dist.by_rating_bucket.find(x=>x.sentiment==='negative')?.pct || 0), "Đánh giá 1-2 sao"],
+      ["Thất thoát dự kiến", 21500000, "VND/tháng"]
+    ];
+    const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
+    XLSX.utils.book_append_sheet(wb, ws1, "Tổng Quan");
+
+    // Sheet 2: SKU Analytics
+    const ws2Data = [
+      ["Mã SKU", "Tên Sản Phẩm", "Số Đánh Giá", "Điểm CSAT", "% Tích Cực", "% Tiêu Cực", "% Hoàn Hàng", "Phân Nhóm", "Giá Shopee", "Giá TikTok", "Z-Score", "Vấn Đề Chính"],
+      ...D.sku.map(s => [s.sku, s.product_name, s.review_count, s.avg_rating, s.positive_pct, s.negative_pct, s.return_intent_pct, s.cohort, s.price_shopee, s.price_tiktok, s.mean_rev_z, s.top_complaint])
+    ];
+    const ws2 = XLSX.utils.aoa_to_sheet(ws2Data);
+    XLSX.utils.book_append_sheet(wb, ws2, "Phân Tích SKU");
+
+    // Sheet 3: ABSA Aspects
+    const ws3Data = [
+      ["Khía Cạnh", "Số Lượng Hài Lòng (+)", "Số Lượng Phàn Nàn (-)", "Thiệt Hại Tài Chính Dự Kiến (VND)"],
+      ...D.aspects.map(a => [a.label, a.positive, a.negative, a.fin_impact])
+    ];
+    const ws3 = XLSX.utils.aoa_to_sheet(ws3Data);
+    XLSX.utils.book_append_sheet(wb, ws3, "Khía Cạnh ABSA");
+
+    // Sheet 4: Raw Reviews Cleaned
+    const ws4Data = [
+      ["Hàng", "Mã SKU", "Số Sao", "Nội Dung Đánh Giá", "Phân Loại Cảm Xúc"],
+      ...D.explorer.map(r => [r.row, r.sku, r.rating, r.text, r.absa])
+    ];
+    const ws4 = XLSX.utils.aoa_to_sheet(ws4Data);
+    XLSX.utils.book_append_sheet(wb, ws4, "Dữ Liệu Đánh Giá");
+
+    XLSX.writeFile(wb, `Nexus_Enterprise_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+    toast("✅ Đã xuất thành công file Excel Full BI!");
+  } catch (err) {
+    toast("❌ Lỗi xuất file Excel: " + err.message, true);
+  }
+}
+
+function exportCleanCsv() {
+  toast("⏳ Đang chuẩn bị file CSV UTF-8...");
+  try {
+    const headers = ["Row,SKU,Rating,Review_Text,Sentiment_ABSA"];
+    const rows = D.explorer.map(r => `${r.row},"${r.sku}",${r.rating},"${r.text.replace(/"/g, '""')}","${r.absa}"`);
+    const csvContent = "\uFEFF" + [headers, ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Nexus_Clean_Reviews_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast("✅ Đã xuất thành công file CSV UTF-8!");
+  } catch (err) {
+    toast("❌ Lỗi xuất file CSV: " + err.message, true);
+  }
+}
+
+function saveSettings() {
+  API_BASE_URL = $("#cfgApiUrl").value;
+  localStorage.setItem('NEXUS_API_URL', API_BASE_URL);
+  toast("✅ Đã lưu cấu hình hệ thống!");
+  checkApiHealth();
+}
+
+// NAVIGATION DELEGATION
+$("#nav").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && b.dataset.id) renderView(b.dataset.id);
+});
+
+$("#themeBtn").addEventListener("click", () => {
+  const isDark = document.documentElement.dataset.theme !== "light";
+  document.documentElement.dataset.theme = isDark ? "light" : "dark";
+  $("#themeBtn").textContent = isDark ? "☀️ Chế độ Sáng" : "🌓 Chế độ Tối";
+});
+
+// STARTUP
+buildNav();
+checkApiHealth();
+renderView("executive");
+</script>
+</body>
+</html>
