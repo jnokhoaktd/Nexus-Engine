@@ -1,0 +1,79 @@
+:root {
+  /* Architectural Paper & Financial Ink (Light Theme - Default) */
+  --bg-paper: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #EFECE4;
+  --bg-control: rgba(255, 255, 255, 0.94);
+
+  --grid-line: rgba(17, 19, 24, 0.06);
+  --border-crisp: #DCDAD3;
+  --border-strong: #BFC0B8;
+
+  --ink-primary: #111318;
+  --ink-secondary: #4B5563;
+  --ink-muted: #6B7280;
+
+  /* Quantitative Accents */
+  --cobalt: #0F4C81;
+  --cobalt-soft: rgba(15, 76, 129, 0.10);
+  --cobalt-mid: rgba(15, 76, 129, 0.22);
+
+  --vermilion: #D9480F;
+  --vermilion-soft: rgba(217, 72, 15, 0.10);
+  --vermilion-mid: rgba(217, 72, 15, 0.24);
+
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.10);
+  --emerald-mid: rgba(5, 150, 105, 0.24);
+
+  --amber: #B45309;
+  --amber-soft: rgba(180, 83, 9, 0.10);
+
+  --shadow-card: 0 8px 24px rgba(17, 19, 24, 0.05);
+  --shadow-elevated: 0 18px 42px rgba(17, 19, 24, 0.09);
+
+  /* Typography */
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Strict Editorial Sizing (1920x1080 Virtual Stage) */
+  --fs-cover: 74px;
+  --fs-slide-title: 41px;
+  --fs-card-title: 25px;
+  --fs-body: 21px;
+  --fs-body-sm: 20px;
+  --fs-body-lg: 23px;
+}
+
+html[data-theme='dark'] {
+  --bg-paper: #0B0D11;
+  --bg-surface: #13161D;
+  --bg-surface-muted: #1A1E27;
+  --bg-control: rgba(19, 22, 29, 0.94);
+
+  --grid-line: rgba(243, 244, 246, 0.05);
+  --border-crisp: #222630;
+  --border-strong: #323846;
+
+  --ink-primary: #F3F4F6;
+  --ink-secondary: #D1D5DB;
+  --ink-muted: #9CA3AF;
+
+  --cobalt: #4D8FD6;
+  --cobalt-soft: rgba(77, 143, 214, 0.15);
+  --cobalt-mid: rgba(77, 143, 214, 0.30);
+
+  --vermilion: #F06A35;
+  --vermilion-soft: rgba(240, 106, 53, 0.15);
+  --vermilion-mid: rgba(240, 106, 53, 0.30);
+
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.15);
+  --emerald-mid: rgba(16, 185, 129, 0.30);
+
+  --amber: #F59E0B;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 18px 42px rgba(0, 0, 0, 0.5);
+}

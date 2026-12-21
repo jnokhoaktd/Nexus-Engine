@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS ENGINE — NCKH Sinh viên HUB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <canvas id="scene-3d" aria-hidden="true"></canvas>
+      <div class="paper-grid-overlay" aria-hidden="true"></div>
+
+      <main id="viewport" class="deck-viewport">
+        <div id="stage" class="deck-stage" role="region" aria-label="Bản trình chiếu Nexus Engine">
+          <!-- Slide sections injected dynamically -->
+        </div>
+      </main>
+
+      <!-- Auto-hiding Minimal Control Bar -->
+      <nav id="control-bar" class="control-bar" aria-label="Điều khiển trình chiếu">
+        <div class="control-group">
+          <button id="btn-prev" class="ctrl-btn" title="Slide trước (ArrowLeft)">
+            <span class="ctrl-icon">←</span>
+            <span>Trước</span>
+          </button>
+          <div id="progress-dots" class="progress-dots" aria-label="Tiến độ slide"></div>
+          <span id="slide-counter" class="slide-counter">01 / 08</span>
+          <button id="btn-next" class="ctrl-btn" title="Slide sau (ArrowRight / Space)">
+            <span>Sau</span>
+            <span class="ctrl-icon">→</span>
+          </button>
+        </div>
+
+        <div class="control-divider"></div>
+
+        <div class="control-group">
+          <button id="btn-grid" class="ctrl-btn" title="Lưới tổng quan 8 slide (G)">
+            <span>⊞ Lưới (G)</span>
+          </button>
+          <button id="btn-notes" class="ctrl-btn" title="Ghi chú thuyết trình (N)">
+            <span>✎ Ghi chú (N)</span>
+          </button>
+          <button id="btn-fullscreen" class="ctrl-btn" title="Toàn màn hình (F)">
+            <span>⛶ Toàn màn hình (F)</span>
+          </button>
+          <button id="btn-theme" class="ctrl-btn" title="Đổi giao diện Sáng / Tối">
+            <span id="theme-label">◐ Tối</span>
+          </button>
+        </div>
+
+        <div class="control-divider"></div>
+
+        <div class="control-group">
+          <button id="btn-export-pdf" class="ctrl-btn ctrl-btn-accent" title="Xuất file PDF 1280x720">
+            <span>↓ Xuất PDF</span>
+          </button>
+          <button id="btn-export-pptx" class="ctrl-btn ctrl-btn-emerald" title="Xuất file PowerPoint chỉnh sửa được">
+            <span>↓ Xuất PPTX</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Slide Overview Grid Modal (G) -->
+      <div id="overview-modal" class="overview-modal" hidden aria-modal="true" role="dialog" aria-label="Tổng quan 8 Slide">
+        <div class="overview-header">
+          <div class="overview-title-block">
+            <span class="mono-tag">TỔNG QUAN BẢN TRÌNH CHIẾU</span>
+            <h2>NEXUS ENGINE — 08 SLIDES</h2>
+          </div>
+          <button id="btn-close-grid" class="ctrl-btn">✕ Đóng (Esc / G)</button>
+        </div>
+        <div id="overview-grid" class="overview-grid"></div>
+      </div>
+
+      <!-- Speaker Notes Drawer (N) -->
+      <aside id="notes-drawer" class="notes-drawer" hidden aria-label="Ghi chú thuyết trình">
+        <div class="notes-header">
+          <div>
+            <span class="mono-tag">SPEAKER NOTES</span>
+            <h3 id="notes-slide-title">Slide 01</h3>
+          </div>
+          <button id="btn-close-notes" class="ctrl-btn">✕</button>
+        </div>
+        <div id="notes-body" class="notes-body"></div>
+      </aside>
+
+      <!-- Export Progress Toast -->
+      <div id="export-toast" class="export-toast" hidden role="status" aria-live="polite">
+        <span class="toast-spinner"></span>
+        <span id="export-toast-text">Đang khởi tạo file...</span>
+      </div>
+
+      <!-- Clean 1280x720 Offscreen Print Stage for PDF Export -->
+      <div id="pdf-print-stage" class="pdf-print-stage" aria-hidden="true"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
