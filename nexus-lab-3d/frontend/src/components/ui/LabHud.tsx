@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  BarChart3,
   Compass,
-  ExternalLink,
+  FlaskConical,
   MessageSquare,
   Send,
   Sparkles,
@@ -21,13 +22,19 @@ interface LabHudProps {
 }
 
 const QUICK_ACTIONS: { action: AvatarAction; targetStation?: (typeof LAB_STATIONS)[number]['id'] }[] = [
-  { action: 'sit_laptop', targetStation: 'dev' },
+  { action: 'sit_laptop', targetStation: 'datacenter' },
+  { action: 'experiment', targetStation: 'quant' },
   { action: 'read_paper', targetStation: 'library' },
   { action: 'write_paper', targetStation: 'drive' },
-  { action: 'experiment', targetStation: 'quant' },
   { action: 'meeting', targetStation: 'meet' },
   { action: 'idle' },
 ];
+
+interface MiniTicker {
+  label: string;
+  price: string;
+  pct: number;
+}
 
 export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) => {
   const displayName = useLabStore((s) => s.displayName);
@@ -47,7 +54,39 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
+  const [tickers, setTickers] = useState<MiniTicker[]>([
+    { label: 'BTC', price: '96,420', pct: 2.41 },
+    { label: 'ETH', price: '3,485', pct: 1.85 },
+    { label: 'GOLD', price: '2,668', pct: 0.74 },
+    { label: 'SOL', price: '214.8', pct: 4.12 },
+  ]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const loadTopTape = async () => {
+      try {
+        const syms = ['BTCUSDT', 'ETHUSDT', 'PAXGUSDT', 'SOLUSDT'];
+        const resp = await fetch(
+          `https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`
+        );
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const names: Record<string, string> = { BTCUSDT: 'BTC', ETHUSDT: 'ETH', PAXGUSDT: 'GOLD', SOLUSDT: 'SOL' };
+        setTickers(
+          (data || []).map((d: any) => ({
+            label: names[d.symbol] || d.symbol,
+            price: Number(d.lastPrice).toLocaleString('en-US', { maximumFractionDigits: 1 }),
+            pct: Number(d.priceChangePercent),
+          }))
+        );
+      } catch {
+        // keep initial snapshot
+      }
+    };
+    loadTopTape();
+    const t = window.setInterval(loadTopTape, 30000);
+    return () => window.clearInterval(t);
+  }, []);
 
   const nearbyConfig = LAB_STATIONS.find((s) => s.id === nearbyStation);
 
@@ -74,10 +113,7 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
     if (targetStationId) {
       const st = LAB_STATIONS.find((s) => s.id === targetStationId);
       if (st) {
-        commandWalkTo(st.seatPosition, {
-          action,
-          rotationY: st.seatRotationY,
-        });
+        commandWalkTo(st.seatPosition, { action, rotationY: st.seatRotationY });
         return;
       }
     }
@@ -96,85 +132,103 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        {/* Left: Brand & Team */}
-        <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/92 px-4 py-2.5 shadow-sm backdrop-blur-md">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C81] font-mono text-sm font-extrabold text-white">
-            NX
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-extrabold tracking-tight text-slate-900">NEXUS LAB 3D</h1>
-              <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
-                Full 6-Station Lab
-              </span>
-              <a
-                href="../"
-                className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-[#0F4C81] hover:bg-sky-100"
-              >
-                Slide 8 Trang
-                <ExternalLink className="h-3 w-3" />
-              </a>
+      {/* Top Bar + Bloomberg Tape */}
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          {/* Left: AI & Quant Trading Brand */}
+          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/95 px-4 py-2 text-white shadow-lg backdrop-blur-md">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 font-mono text-sm font-black text-slate-950">
+              NX
             </div>
-            <p className="text-xs text-slate-600">
-              {displayName} ({role}) • GVHD: PGS.TS. Đinh Nguyễn Duy Hải (HUB)
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Status & Avatar GLB */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/92 px-3.5 py-2 shadow-sm backdrop-blur-md">
-          <button
-            type="button"
-            onClick={onRefreshHealth}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
-              backendOnline
-                ? 'bg-emerald-50 text-emerald-700'
-                : IS_PUBLIC_HTTPS
-                ? 'bg-sky-50 text-sky-800'
-                : 'bg-amber-50 text-amber-800'
-            }`}
-          >
-            <Activity className="h-3.5 w-3.5" />
-            {backendOnline
-              ? 'Backend Local: Online'
-              : IS_PUBLIC_HTTPS
-              ? 'Web Online (API Mở LIVE)'
-              : 'Chế độ Trình duyệt'}
-          </button>
-
-          <div
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
-              wsConnected ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-700'
-            }`}
-          >
-            {wsConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-            Room {roomCode}
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-extrabold tracking-wide text-white">NEXUS AI &amp; QUANT LAB 3D</h1>
+                <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-400">
+                  QUANT FLOOR
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-300">
+                {displayName} ({role}) • Phòng {roomCode}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-            <Users className="h-3.5 w-3.5" />
-            {4 + remotePlayers.length} nhà nghiên cứu
+          {/* Center: Live Bloomberg Mini Tape + Quick Bloomberg/Backtest Launchers */}
+          <div className="pointer-events-auto hidden items-center gap-2 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/92 px-3 py-1.5 font-mono text-[11px] text-white shadow-lg backdrop-blur-md xl:flex">
+            <span className="font-extrabold text-amber-400">BLOOMBERG LIVE:</span>
+            {tickers.map((tk) => (
+              <button
+                key={tk.label}
+                type="button"
+                onClick={() => goAndOpenStation('datacenter')}
+                className="flex items-center gap-1 rounded-lg bg-slate-900 px-2 py-1 hover:bg-slate-800"
+              >
+                <span className="font-bold text-slate-200">{tk.label}</span>
+                <span className="text-white">{tk.price}</span>
+                <span className={tk.pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                  {tk.pct >= 0 ? '+' : ''}{tk.pct.toFixed(1)}%
+                </span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => goAndOpenStation('datacenter')}
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-400"
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              Bloomberg
+            </button>
+            <button
+              type="button"
+              onClick={() => goAndOpenStation('quant')}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-emerald-400"
+            >
+              <FlaskConical className="h-3.5 w-3.5" />
+              Backtest
+            </button>
           </div>
 
-          <input ref={fileInputRef} type="file" accept=".glb,.gltf" className="hidden" onChange={handleUploadGlb} />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Tải Avatar .GLB
-          </button>
+          {/* Right: Status & Avatar GLB */}
+          <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/92 px-3.5 py-2 shadow-sm backdrop-blur-md">
+            <button
+              type="button"
+              onClick={onRefreshHealth}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                backendOnline
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : IS_PUBLIC_HTTPS
+                  ? 'bg-sky-50 text-sky-800'
+                  : 'bg-amber-50 text-amber-800'
+              }`}
+            >
+              <Activity className="h-3.5 w-3.5" />
+              {backendOnline ? 'Local Engine: Online' : 'Web Live (Market API)'}
+            </button>
+
+            <div className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${wsConnected ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-700'}`}>
+              {wsConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+              <Users className="ml-1 h-3.5 w-3.5" />
+              {4 + remotePlayers.length}
+            </div>
+
+            <input ref={fileInputRef} type="file" accept=".glb,.gltf" className="hidden" onChange={handleUploadGlb} />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-amber-500 hover:text-amber-700"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Avatar .GLB
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Left Floating Game Action Wheel (Live Character Gestures!) */}
+      {/* Left Floating Game Action Panel */}
       <div className="pointer-events-auto my-auto flex flex-col gap-1.5 self-start rounded-2xl border border-slate-200/90 bg-white/92 p-2 shadow-md backdrop-blur-md">
         <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-          <Sparkles className="h-3.5 w-3.5 text-[#0F4C81]" />
-          Cử chỉ Nhân vật 3D
+          <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+          Hành động 3D
         </div>
         {QUICK_ACTIONS.map((item) => {
           const meta = ACTION_META[item.action];
@@ -186,8 +240,8 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
               onClick={() => triggerAction(item.action, item.targetStation)}
               className={`flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition ${
                 active
-                  ? 'bg-[#0F4C81] text-white shadow-sm'
-                  : 'bg-slate-50 text-slate-700 hover:bg-sky-50 hover:text-[#0F4C81]'
+                  ? 'bg-slate-900 text-amber-400 shadow-sm'
+                  : 'bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-900'
               }`}
             >
               <span className="text-base leading-none">{meta.emoji}</span>
@@ -197,35 +251,29 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
         })}
       </div>
 
-      {/* Center Proximity Prompt */}
+      {/* Proximity Prompt */}
       {nearbyConfig && !activeDrawer && (
-        <div className="pointer-events-auto mx-auto mb-2 flex items-center gap-3 rounded-2xl border border-sky-200 bg-white/95 px-5 py-2.5 shadow-lg backdrop-blur-md">
+        <div className="pointer-events-auto mx-auto mb-2 flex items-center gap-3 rounded-2xl border border-amber-300 bg-[#0A0E17]/95 px-5 py-2.5 text-white shadow-xl backdrop-blur-md">
           <span className="h-3 w-3 rounded-full" style={{ backgroundColor: nearbyConfig.color }} />
-          <div className="text-sm">
-            <span className="font-bold text-slate-900">{nearbyConfig.name}</span>
-          </div>
+          <div className="text-sm font-bold">{nearbyConfig.name}</div>
           <button
             type="button"
             onClick={() => goAndOpenStation(nearbyConfig.id)}
-            className="rounded-xl bg-[#0F4C81] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-sky-800"
+            className="rounded-xl bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
           >
             Nhấn [E] • {nearbyConfig.actionLabel}
           </button>
         </div>
       )}
 
-      {/* Bottom Dock: Chat + 6 Real Stations */}
+      {/* Bottom Dock */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="pointer-events-auto flex flex-col gap-2">
           {chatOpen && (
             <div className="w-80 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
               <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-1.5">
-                <span className="text-xs font-bold text-slate-800">Trò chuyện phòng {roomCode}</span>
-                <button
-                  type="button"
-                  onClick={() => setChatOpen(false)}
-                  className="text-xs font-semibold text-slate-400 hover:text-slate-700"
-                >
+                <span className="text-xs font-bold text-slate-800">Trading Desk Chat ({roomCode})</span>
+                <button type="button" onClick={() => setChatOpen(false)} className="text-xs font-semibold text-slate-400 hover:text-slate-700">
                   Thu gọn
                 </button>
               </div>
@@ -245,13 +293,10 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Nhắn tin với cộng sự..."
-                  className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500"
+                  placeholder="Nhắn tin với Quant Desk..."
+                  className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-amber-500"
                 />
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[#0F4C81] px-2.5 py-1.5 text-white hover:bg-sky-800"
-                >
+                <button type="submit" className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-amber-400 hover:bg-slate-800">
                   <Send className="h-3.5 w-3.5" />
                 </button>
               </form>
@@ -262,24 +307,24 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
             <button
               type="button"
               onClick={() => setChatOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-sky-400"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-amber-500"
             >
-              <MessageSquare className="h-4 w-4 text-[#0F4C81]" />
-              Chat Lab ({chatMessages.length})
+              <MessageSquare className="h-4 w-4 text-amber-600" />
+              Desk Chat ({chatMessages.length})
             </button>
             <div className="hidden rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs text-slate-600 shadow-sm lg:block">
               <span className="font-bold text-slate-800">Click sàn / WASD:</span> Đi lại •{' '}
               <span className="font-bold text-slate-800">Kéo chuột:</span> Xoay 360° •{' '}
-              <span className="font-bold text-slate-800">Click trạm / E:</span> Ngồi làm việc
+              <span className="font-bold text-slate-800">Click trạm / E:</span> Mở Terminal
             </div>
           </div>
         </div>
 
-        {/* 6 Stations Quick Travel & Open */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur-md">
-          <div className="flex items-center gap-1 px-2 text-xs font-bold text-slate-500">
+        {/* 6 Stations Dock */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/92 p-1.5 shadow-lg backdrop-blur-md">
+          <div className="flex items-center gap-1 px-2 text-xs font-bold text-amber-400">
             <Compass className="h-3.5 w-3.5" />
-            Đi tới 6 Trạm:
+            6 Trạm:
           </div>
           {LAB_STATIONS.map((st) => {
             const active = activeDrawer === st.id;
@@ -290,8 +335,8 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
                 onClick={() => goAndOpenStation(st.id)}
                 className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                   active
-                    ? 'bg-[#0F4C81] text-white shadow-sm'
-                    : 'bg-slate-50 text-slate-700 hover:bg-sky-50 hover:text-[#0F4C81]'
+                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                    : 'bg-slate-800/90 text-slate-200 hover:bg-slate-700 hover:text-white'
                 }`}
               >
                 {st.name}

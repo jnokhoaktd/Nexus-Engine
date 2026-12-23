@@ -17,8 +17,8 @@ export interface ActivityLog {
 
 const initialRoomFromUrl =
   typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('room') || 'HUB-NCKH-01'
-    : 'HUB-NCKH-01';
+    ? new URLSearchParams(window.location.search).get('room') || 'QUANT-LAB-01'
+    : 'QUANT-LAB-01';
 
 interface LabStore {
   displayName: string;
@@ -67,8 +67,8 @@ interface LabStore {
 }
 
 export const useLabStore = create<LabStore>((set) => ({
-  displayName: 'Trần Đăng Khoa',
-  role: 'Chủ nhiệm',
+  displayName: 'Quant Trader',
+  role: 'Quant Researcher',
   roomCode: initialRoomFromUrl,
   customAvatarUrl: null,
 
@@ -89,8 +89,8 @@ export const useLabStore = create<LabStore>((set) => ({
   chatMessages: [
     {
       id: 'welcome-1',
-      sender: 'Hệ thống Nexus Lab 3D',
-      text: 'Chào mừng vào Phòng Lab 3D! Click xuống sàn hoặc dùng WASD để di chuyển, chọn hành động (Ngồi mở Laptop, Đọc báo, Viết bài, Thí nghiệm) hoặc mở 6 trạm thật bên dưới.',
+      sender: 'Nexus Quant Desk',
+      text: 'Chào mừng vào Nexus AI & Quant Trading Lab 3D! Click xuống sàn hoặc dùng WASD để di chuyển, mở Bảng Bloomberg hoặc Trạm Backtest ngay.',
       timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
     },
   ],
@@ -98,8 +98,8 @@ export const useLabStore = create<LabStore>((set) => ({
     {
       id: 'log-0',
       time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-      station: 'Hệ thống',
-      text: 'Khởi tạo Nexus Lab 3D (HUB NCKH 2026–2027) sẵn sàng 6 trạm tương tác.',
+      station: 'System',
+      text: 'Khởi tạo Nexus AI & Quant Trading Lab 3D — Bloomberg Feed & Backtest Engine sẵn sàng.',
     },
   ],
 

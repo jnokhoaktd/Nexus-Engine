@@ -34,7 +34,7 @@ function buildApa7(authors: string[], year: number | null, title: string, venue:
 
 export const LibraryPanel: React.FC = () => {
   const addActivityLog = useLabStore((s) => s.addActivityLog);
-  const [query, setQuery] = useState('aspect based sentiment analysis e-commerce return risk');
+  const [query, setQuery] = useState('quantitative trading reinforcement learning transformer volatility');
   const [source, setSource] = useState<'openalex' | 'crossref'>('openalex');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

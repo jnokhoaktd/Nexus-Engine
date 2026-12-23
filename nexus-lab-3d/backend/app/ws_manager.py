@@ -15,8 +15,8 @@ class RoomManager:
         room_code: str,
         client_id: str,
         websocket: WebSocket,
-        display_name: str = "Thành viên HUB",
-        role: UserRole = UserRole.GUEST,
+        display_name: str = "Quant Trader",
+        role: UserRole = UserRole.TRADER,
     ) -> PlayerState:
         await websocket.accept()
         room = self.rooms.setdefault(room_code, {})

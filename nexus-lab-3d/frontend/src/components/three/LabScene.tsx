@@ -12,48 +12,49 @@ interface LabSceneProps {
   onTransformSync: (pos: [number, number, number], rotY: number) => void;
 }
 
-const CentralArchitecture: React.FC = () => {
+const CentralQuantArchitecture: React.FC = () => {
   const coreSpinRef = useRef<THREE.Mesh>(null);
   const ringSpinRef = useRef<THREE.Mesh>(null);
+  const openDrawer = useLabStore((s) => s.openDrawer);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (coreSpinRef.current) {
-      coreSpinRef.current.rotation.y = t * 0.45;
-      coreSpinRef.current.rotation.x = Math.sin(t * 0.5) * 0.2;
-      coreSpinRef.current.position.y = 1.65 + Math.sin(t * 1.8) * 0.08;
+      coreSpinRef.current.rotation.y = t * 0.5;
+      coreSpinRef.current.rotation.x = Math.sin(t * 0.55) * 0.2;
+      coreSpinRef.current.position.y = 1.65 + Math.sin(t * 1.9) * 0.08;
     }
     if (ringSpinRef.current) {
-      ringSpinRef.current.rotation.z = t * 0.55;
+      ringSpinRef.current.rotation.z = t * 0.6;
     }
   });
 
   return (
     <group position={[0, 0, -0.5]}>
-      {/* Central Research Plinth + Floating Nexus Crystal */}
+      {/* Central AI & Quant Compute Core Plinth */}
       <mesh position={[0, 0.09, 0]} receiveShadow>
         <cylinderGeometry args={[2.1, 2.35, 0.18, 48]} />
-        <meshStandardMaterial color="#E2E8F0" roughness={0.45} />
+        <meshStandardMaterial color="#CBD5E1" roughness={0.4} metalness={0.15} />
       </mesh>
       <mesh position={[0, 0.2, 0]}>
         <cylinderGeometry args={[1.45, 1.45, 0.06, 48]} />
-        <meshStandardMaterial color="#0F4C81" roughness={0.3} />
+        <meshStandardMaterial color="#0F172A" roughness={0.3} />
       </mesh>
       <mesh ref={coreSpinRef} position={[0, 1.65, 0]} castShadow>
         <octahedronGeometry args={[0.52, 0]} />
         <meshStandardMaterial
-          color="#0F4C81"
-          emissive="#0284C7"
-          emissiveIntensity={0.45}
+          color="#F59E0B"
+          emissive="#D97706"
+          emissiveIntensity={0.55}
           wireframe
         />
       </mesh>
       <mesh ref={ringSpinRef} position={[0, 1.65, 0]} rotation={[Math.PI / 2.2, 0.2, 0]}>
-        <torusGeometry args={[0.88, 0.02, 12, 48]} />
-        <meshStandardMaterial color="#059669" emissive="#10B981" emissiveIntensity={0.5} />
+        <torusGeometry args={[0.92, 0.02, 12, 48]} />
+        <meshStandardMaterial color="#10B981" emissive="#059669" emissiveIntensity={0.6} />
       </mesh>
 
-      {/* Cozy Potted Lab Plants in 4 Corners */}
+      {/* Lab Corner GPU Pillars + Warm Greenery */}
       {[
         [-11.2, 0, -8.2],
         [11.2, 0, -8.2],
@@ -63,34 +64,106 @@ const CentralArchitecture: React.FC = () => {
         <group key={idx} position={[x, y, z]}>
           <mesh position={[0, 0.35, 0]} castShadow>
             <cylinderGeometry args={[0.38, 0.28, 0.7, 16]} />
-            <meshStandardMaterial color="#F8FAFC" roughness={0.5} />
+            <meshStandardMaterial color="#1E293B" roughness={0.4} />
           </mesh>
           <mesh position={[0, 1.05, 0]} castShadow>
             <dodecahedronGeometry args={[0.55, 0]} />
-            <meshStandardMaterial color="#059669" roughness={0.65} />
+            <meshStandardMaterial color="#059669" roughness={0.6} />
           </mesh>
-          <mesh position={[0.25, 1.45, 0.12]} castShadow>
-            <dodecahedronGeometry args={[0.34, 0]} />
-            <meshStandardMaterial color="#10B981" roughness={0.65} />
+          <mesh position={[0.24, 1.45, 0.1]} castShadow>
+            <dodecahedronGeometry args={[0.32, 0]} />
+            <meshStandardMaterial color="#10B981" roughness={0.6} />
           </mesh>
         </group>
       ))}
 
-      {/* Back Architectural Wall & Warm Skylight Frame */}
-      <RoundedBox args={[24, 4.6, 0.26]} radius={0.05} position={[0, 2.3, -9.2]} receiveShadow>
-        <meshStandardMaterial color="#F1F5F9" roughness={0.65} />
+      {/* Back Architectural Trading Wall with Giant Bloomberg & Backtest Display */}
+      <RoundedBox args={[24, 4.9, 0.26]} radius={0.05} position={[0, 2.45, -9.2]} receiveShadow>
+        <meshStandardMaterial color="#E2E8F0" roughness={0.6} />
       </RoundedBox>
-      <mesh position={[0, 3.15, -9.04]}>
-        <planeGeometry args={[10.4, 1.42]} />
-        <meshStandardMaterial color="#0F4C81" roughness={0.4} />
-      </mesh>
-      <Html position={[0, 3.15, -8.98]} center transform distanceFactor={14}>
-        <div className="pointer-events-none select-none rounded-lg bg-white/95 px-6 py-2 text-center shadow-sm">
-          <div className="text-sm font-extrabold tracking-wide text-[#0F4C81]">
-            NEXUS LAB 3D • ĐẠI HỌC NGÂN HÀNG TP.HCM (HUB)
+
+      {/* Giant Wall Screen Bezel (Bloomberg Terminal + Backtest Wall) */}
+      <RoundedBox args={[14.2, 2.65, 0.14]} radius={0.05} position={[0, 3.05, -9.02]} castShadow>
+        <meshStandardMaterial color="#090D16" roughness={0.25} metalness={0.35} />
+      </RoundedBox>
+
+      <Html position={[0, 3.05, -8.92]} center transform distanceFactor={13.5}>
+        <div
+          onClick={() => openDrawer('datacenter')}
+          className="w-[700px] cursor-pointer select-none overflow-hidden rounded-lg border border-amber-500/40 bg-[#0A0E17] p-3 text-white shadow-2xl transition hover:border-amber-400"
+        >
+          <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 font-mono text-[11px]">
+            <span className="font-extrabold tracking-wider text-amber-400">
+              NEXUS AI &amp; QUANT TRADING LAB • BLOOMBERG &amp; BACKTEST WALL
+            </span>
+            <span className="rounded bg-emerald-500/20 px-2 py-0.5 font-bold text-emerald-400">
+              ● MARKET FEED &amp; GPU CLUSTER ONLINE
+            </span>
           </div>
-          <div className="text-[11px] font-semibold text-slate-600">
-            Phòng Thí Nghiệm Nghiên Cứu Định Lượng &amp; AI Lai • NCKH 2026–2027
+
+          <div className="mt-2 grid grid-cols-3 gap-2 font-mono text-[10px]">
+            <div className="rounded border border-slate-800 bg-slate-900/90 p-2">
+              <div className="text-amber-400 font-bold">MARKET SNAPSHOT</div>
+              <div className="mt-1 flex justify-between">
+                <span>BTC/USD</span>
+                <span className="text-emerald-400">+2.41%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>XAU/USD</span>
+                <span className="text-emerald-400">+0.86%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>NVDA</span>
+                <span className="text-emerald-400">+3.15%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>VIX</span>
+                <span className="text-rose-400">-4.12%</span>
+              </div>
+            </div>
+
+            <div className="rounded border border-slate-800 bg-slate-900/90 p-2">
+              <div className="text-sky-400 font-bold">BACKTEST EQUITY CURVE</div>
+              <svg viewBox="0 0 180 54" className="mt-1 h-12 w-full">
+                <polyline
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth="2.5"
+                  points="4,46 28,41 52,44 78,30 104,33 132,18 156,14 176,6"
+                />
+                <polyline
+                  fill="none"
+                  stroke="#64748B"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                  points="4,46 42,40 88,36 136,29 176,24"
+                />
+              </svg>
+              <div className="flex justify-between text-[9px] text-slate-400">
+                <span>SHARPE 2.18</span>
+                <span className="text-emerald-400">ALPHA +18.4%</span>
+              </div>
+            </div>
+
+            <div className="rounded border border-slate-800 bg-slate-900/90 p-2">
+              <div className="text-orange-400 font-bold">AI &amp; RISK TELEMETRY</div>
+              <div className="mt-1 flex justify-between">
+                <span>VaR (95%)</span>
+                <span className="text-amber-300">-1.82%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Max DD</span>
+                <span className="text-rose-400">-6.40%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>LLM Mode</span>
+                <span className="text-sky-300">4-Bit Local</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Math Core</span>
+                <span className="text-emerald-400">Isolated</span>
+              </div>
+            </div>
           </div>
         </div>
       </Html>
@@ -105,13 +178,13 @@ export const LabScene: React.FC<LabSceneProps> = ({ onTransformSync }) => {
   const openDrawer = useLabStore((s) => s.openDrawer);
 
   return (
-    <div className="h-full w-full bg-gradient-to-b from-sky-100 via-slate-50 to-slate-100">
+    <div className="h-full w-full bg-gradient-to-b from-slate-200 via-slate-100 to-slate-200">
       <Canvas shadows camera={{ position: [0, 8.6, 14.2], fov: 46 }} dpr={[1, 1.75]}>
-        <color attach="background" args={['#EDF4FB']} />
-        <fog attach="fog" args={['#EDF4FB', 24, 52]} />
+        <color attach="background" args={['#EBF1F8']} />
+        <fog attach="fog" args={['#EBF1F8', 24, 52]} />
 
-        {/* Cozy Bright Daylight University Lighting */}
-        <ambientLight intensity={0.88} />
+        {/* Crisp Modern Quant Trading Lab Daylight */}
+        <ambientLight intensity={0.86} />
         <hemisphereLight args={['#FFFFFF', '#CBD5E1', 0.65]} />
         <directionalLight
           position={[11, 17, 11]}
@@ -125,10 +198,9 @@ export const LabScene: React.FC<LabSceneProps> = ({ onTransformSync }) => {
           shadow-camera-bottom={-15}
         />
 
-        {/* Subtle Ambient Light Motes */}
-        <Sparkles count={45} scale={[22, 5, 16]} size={2.2} speed={0.25} opacity={0.35} color="#0284C7" position={[0, 2.5, 0]} />
+        <Sparkles count={45} scale={[22, 5, 16]} size={2.1} speed={0.25} opacity={0.32} color="#D97706" position={[0, 2.6, 0]} />
 
-        {/* Clickable Lab Floor (Click-to-Walk!) */}
+        {/* Clickable Floor (Click-to-Walk) */}
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
           position={[0, 0, 0]}
@@ -142,14 +214,13 @@ export const LabScene: React.FC<LabSceneProps> = ({ onTransformSync }) => {
           }}
         >
           <planeGeometry args={[28, 22]} />
-          <meshStandardMaterial color="#F8FAFC" roughness={0.85} />
+          <meshStandardMaterial color="#F8FAFC" roughness={0.82} />
         </mesh>
 
-        {/* Walk Target Indicator Ring */}
         {moveTarget && (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[moveTarget[0], 0.03, moveTarget[2]]}>
             <ringGeometry args={[0.28, 0.42, 24]} />
-            <meshBasicMaterial color="#0284C7" transparent opacity={0.8} />
+            <meshBasicMaterial color="#D97706" transparent opacity={0.85} />
           </mesh>
         )}
 
@@ -167,53 +238,51 @@ export const LabScene: React.FC<LabSceneProps> = ({ onTransformSync }) => {
 
         <ContactShadows position={[0, 0.01, 0]} opacity={0.24} scale={26} blur={1.8} far={6} />
 
-        <CentralArchitecture />
+        <CentralQuantArchitecture />
 
         {LAB_STATIONS.map((station) => (
           <LabStation key={station.id} station={station} />
         ))}
 
-        {/* Living Research Team NPCs performing active Lab behaviors */}
+        {/* Living AI & Quant Trading Team NPCs */}
         <LowPolyAvatar
           position={[-6.15, 0, -3.55]}
           rotationY={Math.PI}
-          color="#059669"
-          hairColor="#3B1D0E"
-          label="Trần Kim Mỹ Duyên"
-          role="Đồng tác giả"
+          color="#0F4C81"
+          hairColor="#1E293B"
+          label="Alex"
+          role="AI Researcher"
           action="read_paper"
-          statusText="📖 Đang đọc bài báo ABSA & CLV"
+          statusText="📖 Đang đọc paper Alpha & RL"
           onClick={() => openDrawer('library')}
         />
 
         <LowPolyAvatar
           position={[-5.95, 0, 4.45]}
           rotationY={-2.3}
-          color="#334155"
-          hairColor="#1E293B"
-          label="PGS.TS. Đinh Nguyễn Duy Hải"
-          role="GVHD • HUB"
+          color="#D9480F"
+          hairColor="#3B1D0E"
+          label="Maya"
+          role="Quant Engineer"
           action="experiment"
-          statusText="🧪 Giám sát mô phỏng RaR & DM"
+          statusText="🧪 Đang chạy Backtest & VaR"
           onClick={() => openDrawer('quant')}
         />
 
         <LowPolyAvatar
-          position={[1.55, 0, 6.2]}
-          rotationY={-Math.PI / 2}
-          color="#0D9488"
-          hairColor="#1E293B"
-          label="Cộng sự HUB [Bot]"
-          role="Khách mời"
-          action="meeting"
-          statusText="🤝 Sẵn sàng họp nhóm Meet"
-          onClick={() => openDrawer('meet')}
+          position={[6.05, 0, -3.55]}
+          rotationY={Math.PI}
+          color="#D97706"
+          hairColor="#0F172A"
+          label="Leo"
+          role="Portfolio Trader"
+          action="sit_laptop"
+          statusText="📊 Theo dõi bảng Bloomberg"
+          onClick={() => openDrawer('datacenter')}
         />
 
-        {/* Local Player Controller */}
         <PlayerController onTransformSync={onTransformSync} />
 
-        {/* Live WebSocket Remote Players */}
         {remotePlayers.map((rp) => (
           <LowPolyAvatar
             key={rp.client_id}

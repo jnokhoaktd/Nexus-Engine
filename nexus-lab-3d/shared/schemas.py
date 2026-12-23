@@ -22,10 +22,10 @@ class StationId(str, Enum):
 
 
 class UserRole(str, Enum):
-    LEAD = "Chủ nhiệm"
-    CO_AUTHOR = "Đồng tác giả"
-    ADVISOR = "GVHD"
-    GUEST = "Khách mời"
+    RESEARCHER = "Quant Researcher"
+    AI_ENG = "AI Engineer"
+    PM = "Portfolio Manager"
+    TRADER = "Trader"
 
 
 class IntegrationStatus(BaseModel):
@@ -53,7 +53,7 @@ class HealthResponse(BaseModel):
 class PlayerState(BaseModel):
     client_id: str
     display_name: str
-    role: UserRole = UserRole.GUEST
+    role: UserRole = UserRole.TRADER
     position: tuple[float, float, float] = (0.0, 0.0, 6.5)
     rotation_y: float = 0.0
     active_station: StationId | None = None

@@ -179,8 +179,8 @@ async def run_quant_engine(req: QuantRunRequest) -> QuantRunResult:
 async def websocket_room(
     websocket: WebSocket,
     room_code: str,
-    name: str = "Trần Đăng Khoa",
-    role: UserRole = UserRole.LEAD,
+    name: str = "Quant Trader",
+    role: UserRole = UserRole.RESEARCHER,
 ) -> None:
     client_id = str(uuid.uuid4())[:8]
     await room_manager.connect(

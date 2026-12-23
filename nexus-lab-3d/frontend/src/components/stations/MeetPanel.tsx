@@ -11,9 +11,9 @@ interface FriendItem {
 }
 
 const DEFAULT_FRIENDS: FriendItem[] = [
-  { id: 'f-1', name: 'Trần Kim Mỹ Duyên (DH42TM01)', role: 'Đồng tác giả', status: 'accepted' },
-  { id: 'f-2', name: 'PGS.TS. Đinh Nguyễn Duy Hải', role: 'GVHD', status: 'accepted' },
-  { id: 'f-3', name: 'Sinh viên phản biện HUB', role: 'Khách mời', status: 'pending' },
+  { id: 'f-1', name: 'Alex (AI Signal Researcher)', role: 'AI Engineer', status: 'accepted' },
+  { id: 'f-2', name: 'Maya (Backtest & Risk Lead)', role: 'Quant Researcher', status: 'accepted' },
+  { id: 'f-3', name: 'Leo (Multi-Asset Trader)', role: 'Portfolio Manager', status: 'pending' },
 ];
 
 export const MeetPanel: React.FC = () => {
@@ -27,16 +27,16 @@ export const MeetPanel: React.FC = () => {
   const [nameInput, setNameInput] = useState(displayName);
   const [roleInput, setRoleInput] = useState<UserRole>(role);
   const [meetLink, setMeetLink] = useState(
-    () => localStorage.getItem('nexus_lab_meet_url') || 'https://meet.google.com/new'
+    () => localStorage.getItem('nexus_quant_meet_url') || 'https://meet.google.com/new'
   );
   const [whiteboard, setWhiteboard] = useState(
     () =>
-      localStorage.getItem('nexus_lab_whiteboard') ||
-      '- Mục tiêu tuần này: Hoàn thiện bộ quy tắc gán nhãn ABSA đạt Cohen Kappa >= 0.80.\n- Chuẩn bị dữ liệu 3 ngành Shopee & TikTok Shop và đối chứng MetaTrader 5.'
+      localStorage.getItem('nexus_quant_whiteboard') ||
+      '- Theo dõi biến động BTC/USDT và XAU/USD phiên Mỹ.\n- Đánh giá lại Sharpe Ratio và Max Drawdown của chiến lược Volatility Targeting AI.'
   );
   const [friends, setFriends] = useState<FriendItem[]>(() => {
     try {
-      const raw = localStorage.getItem('nexus_lab_friends_v1');
+      const raw = localStorage.getItem('nexus_quant_friends_v2');
       return raw ? (JSON.parse(raw) as FriendItem[]) : DEFAULT_FRIENDS;
     } catch {
       return DEFAULT_FRIENDS;
@@ -47,9 +47,9 @@ export const MeetPanel: React.FC = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem('nexus_lab_friends_v1', JSON.stringify(friends));
-      localStorage.setItem('nexus_lab_meet_url', meetLink);
-      localStorage.setItem('nexus_lab_whiteboard', whiteboard);
+      localStorage.setItem('nexus_quant_friends_v2', JSON.stringify(friends));
+      localStorage.setItem('nexus_quant_meet_url', meetLink);
+      localStorage.setItem('nexus_quant_whiteboard', whiteboard);
     } catch {
       // ignore
     }
@@ -65,7 +65,7 @@ export const MeetPanel: React.FC = () => {
       await navigator.clipboard.writeText(inviteUrl);
       setCopiedInvite(true);
       setTimeout(() => setCopiedInvite(false), 1800);
-      addActivityLog('Phòng Họp', `Đã sao chép link mời phòng ${roomCode}.`);
+      addActivityLog('Trading Lounge', `Đã sao chép link mời phòng ${roomCode}.`);
     } catch {
       // ignore
     }
@@ -75,18 +75,18 @@ export const MeetPanel: React.FC = () => {
     e.preventDefault();
     if (!nameInput.trim()) return;
     setIdentity(nameInput.trim(), roleInput);
-    addActivityLog('Phòng Họp', `Cập nhật hồ sơ nhân vật: ${nameInput.trim()} (${roleInput}).`);
+    addActivityLog('Trading Lounge', `Cập nhật nhân vật 3D: ${nameInput.trim()} (${roleInput}).`);
   };
 
   const addFriend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFriendName.trim()) return;
     setFriends((prev) => [
-      { id: `f-${Date.now()}`, name: newFriendName.trim(), role: 'Khách mời', status: 'pending' },
+      { id: `f-${Date.now()}`, name: newFriendName.trim(), role: 'Trader', status: 'pending' },
       ...prev,
     ]);
     setNewFriendName('');
-    addActivityLog('Phòng Họp', `Đã gửi lời mời kết bạn nghiên cứu tới ${newFriendName.trim()}.`);
+    addActivityLog('Trading Lounge', `Đã gửi lời mời kết nối tới ${newFriendName.trim()}.`);
   };
 
   const acceptFriend = (id: string) => {
@@ -94,21 +94,20 @@ export const MeetPanel: React.FC = () => {
   };
 
   const downloadMinutes = () => {
-    const content = `# BIÊN BẢN HỌP NHÓM NCKH NEXUS ENGINE (${roomCode})\n- Chủ trì / Thành viên: ${displayName} (${role})\n- Link Google Meet: ${meetLink}\n\n## Nội dung bảng trắng:\n${whiteboard}\n`;
+    const content = `# TRADING DESK NOTES (${roomCode})\n- Thành viên: ${displayName} (${role})\n- Link Google Meet: ${meetLink}\n\n## Nhận định & Kế hoạch giao dịch:\n${whiteboard}\n`;
     const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Bien_Ban_Hop_${roomCode}.md`;
+    a.download = `Trading_Desk_Notes_${roomCode}.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="space-y-4 text-xs">
-      {/* Player Identity & Room Invite */}
       <form onSubmit={applyIdentity} className="space-y-2 rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
-        <div className="font-bold text-teal-950">Hồ sơ nhân vật 3D &amp; Mã phòng</div>
+        <div className="font-bold text-teal-950">Hồ sơ nhân vật 3D &amp; Phòng Trading</div>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="text"
@@ -122,10 +121,10 @@ export const MeetPanel: React.FC = () => {
             onChange={(e) => setRoleInput(e.target.value as UserRole)}
             className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold"
           >
-            <option value="Chủ nhiệm">Chủ nhiệm</option>
-            <option value="Đồng tác giả">Đồng tác giả</option>
-            <option value="GVHD">GVHD</option>
-            <option value="Khách mời">Khách mời</option>
+            <option value="Quant Researcher">Quant Researcher</option>
+            <option value="AI Engineer">AI Engineer</option>
+            <option value="Portfolio Manager">Portfolio Manager</option>
+            <option value="Trader">Trader</option>
           </select>
         </div>
         <div className="flex gap-2">
@@ -135,10 +134,7 @@ export const MeetPanel: React.FC = () => {
             onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
             className="w-36 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono font-bold"
           />
-          <button
-            type="submit"
-            className="rounded-lg bg-teal-700 px-3 py-1.5 font-bold text-white hover:bg-teal-800"
-          >
+          <button type="submit" className="rounded-lg bg-teal-700 px-3 py-1.5 font-bold text-white hover:bg-teal-800">
             Lưu hồ sơ
           </button>
           <button
@@ -152,11 +148,10 @@ export const MeetPanel: React.FC = () => {
         </div>
       </form>
 
-      {/* Google Meet Integration */}
       <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
         <div className="flex items-center gap-1.5 font-bold text-slate-900">
           <Video className="h-4 w-4 text-teal-600" />
-          Phòng họp trực tuyến Google Meet
+          Họp nhóm trực tuyến Google Meet
         </div>
         <div className="flex gap-2">
           <input
@@ -178,23 +173,19 @@ export const MeetPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* Friends & Collaborators */}
       <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
-        <div className="font-bold text-slate-900">Bạn bè &amp; Cộng sự nghiên cứu</div>
+        <div className="font-bold text-slate-900">Cộng sự Quant &amp; AI Lab</div>
         <form onSubmit={addFriend} className="flex gap-1.5">
           <input
             type="text"
             value={newFriendName}
             onChange={(e) => setNewFriendName(e.target.value)}
-            placeholder="Nhập tên / email cộng sự để kết bạn..."
+            placeholder="Nhập tên / handle cộng sự..."
             className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5"
           />
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1 rounded-lg bg-[#0F4C81] px-2.5 py-1.5 font-bold text-white"
-          >
+          <button type="submit" className="inline-flex items-center gap-1 rounded-lg bg-[#0F4C81] px-2.5 py-1.5 font-bold text-white">
             <UserPlus className="h-3.5 w-3.5" />
-            Mời
+            Kết bạn
           </button>
         </form>
         <div className="space-y-1.5">
@@ -207,7 +198,7 @@ export const MeetPanel: React.FC = () => {
               {f.status === 'accepted' ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                   <UserCheck className="h-3 w-3" />
-                  Bạn bè
+                  Đang kết nối
                 </span>
               ) : (
                 <button
@@ -223,17 +214,16 @@ export const MeetPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* Shared Whiteboard & Meeting Minutes */}
       <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
         <div className="flex items-center justify-between">
-          <span className="font-bold text-slate-900">Bảng trắng &amp; Biên bản họp</span>
+          <span className="font-bold text-slate-900">Bảng trắng nhận định thị trường</span>
           <button
             type="button"
             onClick={downloadMinutes}
             className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-slate-900"
           >
             <Download className="h-3 w-3" />
-            Xuất Biên bản .MD
+            Xuất Note .MD
           </button>
         </div>
         <textarea

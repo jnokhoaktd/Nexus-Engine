@@ -56,7 +56,7 @@ def init_db() -> bool:
         cur.execute(
             """
             INSERT OR IGNORE INTO lab_rooms (room_code, title, whiteboard_notes)
-            VALUES ('HUB-NCKH-01', 'Phòng Lab Chính Nexus Engine', 'Lộ trình 10 tháng (11/2026 - 08/2027) • Nhóm Khoa & Duyên • GVHD PGS.TS. Đinh Nguyễn Duy Hải')
+            VALUES ('QUANT-LAB-01', 'Nexus AI & Quant Trading Floor', 'Theo dõi Bloomberg Feed, chạy Backtest chiến lược và đánh giá rủi ro Monte Carlo.')
             """
         )
         conn.commit()
