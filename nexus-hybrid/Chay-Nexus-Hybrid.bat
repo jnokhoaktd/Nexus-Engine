@@ -24,8 +24,7 @@ echo [1/2] Dang khoi dong FastAPI Hybrid Server...
 start /b "" "%PY_BIN%" -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 timeout /t 3 /nobreak >nul
 
-echo [2/2] Dang mo Nexus Hybrid Hub & Dashboard tren trinh duyet...
-start http://127.0.0.1:8000/hybrid
+echo [2/2] Dang mo Nexus 1-Cham v8.5 Unified Web App tren trinh duyet...
 start http://127.0.0.1:8000/nexus
 
 echo.

@@ -46,13 +46,13 @@ jobs:
           npm ci
           npm run build
 
-      - name: Assemble combined Pages site (/, /lab/, /nexus/, /hybrid/)
+      - name: Assemble combined Pages site (/, /lab/, /nexus/)
         run: |
           mkdir -p _site/lab _site/nexus _site/hybrid
           cp -r web-thuyet-trinh/dist/* _site/
           cp -r nexus-lab-3d/frontend/dist/* _site/lab/
           if [ -f "Nexus-1-cham.html" ]; then cp "Nexus-1-cham.html" _site/nexus/index.html; fi
-          if [ -f "nexus-hybrid/backend/app/hybrid_console.html" ]; then cp "nexus-hybrid/backend/app/hybrid_console.html" _site/hybrid/index.html; fi
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../nexus/#hybrid_hub"><script>location.replace("../nexus/#hybrid_hub");</script>' > _site/hybrid/index.html
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

@@ -81,13 +81,17 @@
       <label>URL Máy Chủ Nexus Hybrid Backend:</label>
       <input id="cfgApiBase" value="http://127.0.0.1:8000" />
     </div>
+    <div class="field">
+      <label>Khóa Bảo Mật API (X-Nexus-Api-Key — để trống nếu chạy Local):</label>
+      <input id="cfgApiKey" type="password" placeholder="Nhập NEXUS_API_KEY khi kết nối server Cloud..." />
+    </div>
     <button class="btn primary" id="btnSaveCfg">💾 Lưu & Kiểm Tra Kết Nối</button>
 
     <div class="card">
       <div style="font-weight:700; margin-bottom:8px;">🔗 Lối Tắt Nhanh:</div>
       <div style="display:flex; flex-direction:column; gap:7px;">
-        <button class="btn" id="btnOpenHybrid">⚡ Mở Nexus Hybrid Hub (/hybrid)</button>
-        <button class="btn" id="btnOpenNexus">📊 Mở Nexus Quant Dashboard (/nexus)</button>
+        <button class="btn primary" id="btnOpenNexus">📊 Mở Nexus 1-Chạm v8 (Gộp Hybrid)</button>
+        <button class="btn" id="btnOpenHybrid">🔌 Mở thẳng tab Hybrid API & Watchlist</button>
       </div>
     </div>
     <div id="cfgStatus" class="status-msg"></div>

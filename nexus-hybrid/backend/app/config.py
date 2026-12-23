@@ -16,6 +16,18 @@ class Settings:
     BASE_DIR: Path = Path(__file__).resolve().parent.parent
     DB_PATH: Path = Path(os.getenv("NEXUS_DB_PATH", str(BASE_DIR / "nexus_hybrid.db")))
 
+    # Web Security Settings
+    API_KEY: str = os.getenv("NEXUS_API_KEY", "").strip()
+    ALLOWED_ORIGINS: list = [
+        o.strip()
+        for o in os.getenv(
+            "NEXUS_ALLOWED_ORIGINS",
+            "https://jnokhoaktd.github.io,http://127.0.0.1:8000,http://localhost:8000",
+        ).split(",")
+        if o.strip()
+    ]
+    RATE_LIMIT_PER_MIN: int = int(os.getenv("NEXUS_RATE_LIMIT_PER_MIN", "120"))
+
     # Shopee Open Platform
     SHOPEE_ENV: str = os.getenv("SHOPEE_ENV", "sandbox")
     SHOPEE_PARTNER_ID: str = os.getenv("SHOPEE_PARTNER_ID", "").strip()
@@ -88,6 +100,14 @@ class Settings:
                 "provider": self.LLM_PROVIDER,
                 "cloud_key_present": bool(self.GEMINI_API_KEY or self.DEEPSEEK_API_KEY or self.OPENAI_API_KEY),
                 "mode": "LOCAL_VIETNAMESE_SLANG_NLP" if self.LLM_PROVIDER == "local" else f"HYBRID_{self.LLM_PROVIDER.upper()}"
+            },
+            "web_security": {
+                "api_key_enforced": bool(self.API_KEY),
+                "cors_strict_allowlist": True,
+                "allowed_origins_count": len(self.ALLOWED_ORIGINS),
+                "rate_limit_per_min": self.RATE_LIMIT_PER_MIN,
+                "pii_sha256_masking": True,
+                "mode": "LOCKED_API_KEY" if self.API_KEY else "LOCAL_TRUSTED_CORS_LOCKED"
             }
         }
 

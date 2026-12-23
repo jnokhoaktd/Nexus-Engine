@@ -1,20 +1,25 @@
 // Nexus Companion Service Worker — Proxy gọi tới Nexus Hybrid Backend (tránh lỗi Mixed-Content)
 const DEFAULT_API_BASE = "http://127.0.0.1:8000";
 
-async function getApiBase() {
-  const res = await chrome.storage.local.get(["nexusApiBase"]);
-  return (res.nexusApiBase || DEFAULT_API_BASE).replace(/\/+$/, "");
+async function getConfig() {
+  const res = await chrome.storage.local.get(["nexusApiBase", "nexusApiKey"]);
+  return {
+    base: (res.nexusApiBase || DEFAULT_API_BASE).replace(/\/+$/, ""),
+    apiKey: (res.nexusApiKey || "").trim()
+  };
 }
 
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
   if (request.type === "NEXUS_API_CALL") {
     (async () => {
       try {
-        const base = await getApiBase();
+        const { base, apiKey } = await getConfig();
         const url = `${base}${request.path}`;
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) headers["X-Nexus-Api-Key"] = apiKey;
         const options = {
           method: request.method || "GET",
-          headers: { "Content-Type": "application/json" }
+          headers
         };
         if (request.body) {
           options.body = JSON.stringify(request.body);

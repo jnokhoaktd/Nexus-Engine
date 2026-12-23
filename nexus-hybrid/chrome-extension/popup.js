@@ -178,15 +178,16 @@ document.getElementById("btnGenReply").onclick = generateReplies;
 
 document.getElementById("btnSaveCfg").onclick = async () => {
   const val = document.getElementById("cfgApiBase").value.trim().replace(/\/+$/, "");
-  await chrome.storage.local.set({ nexusApiBase: val });
-  showMsg("cfgStatus", "✅ Đã lưu URL Backend: " + val);
+  const keyVal = document.getElementById("cfgApiKey").value.trim();
+  await chrome.storage.local.set({ nexusApiBase: val, nexusApiKey: keyVal });
+  showMsg("cfgStatus", "✅ Đã lưu cấu hình bảo mật & URL Backend!");
   checkHealth();
 };
 
 document.getElementById("btnOpenHybrid").onclick = async () => {
   const res = await chrome.storage.local.get(["nexusApiBase"]);
   const base = (res.nexusApiBase || "http://127.0.0.1:8000").replace(/\/+$/, "");
-  chrome.tabs.create({ url: base + "/hybrid" });
+  chrome.tabs.create({ url: base + "/nexus#hybrid_hub" });
 };
 
 document.getElementById("btnOpenNexus").onclick = async () => {
@@ -197,8 +198,9 @@ document.getElementById("btnOpenNexus").onclick = async () => {
 
 // Startup
 (async () => {
-  const res = await chrome.storage.local.get(["nexusApiBase"]);
+  const res = await chrome.storage.local.get(["nexusApiBase", "nexusApiKey"]);
   if (res.nexusApiBase) document.getElementById("cfgApiBase").value = res.nexusApiBase;
+  if (res.nexusApiKey) document.getElementById("cfgApiKey").value = res.nexusApiKey;
   checkHealth();
   scanActivePage();
 })();

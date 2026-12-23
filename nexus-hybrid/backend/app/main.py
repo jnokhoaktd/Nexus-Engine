@@ -1,10 +1,13 @@
+import hmac
 import os
+import time
+from collections import defaultdict, deque
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Deque, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from .config import settings
@@ -37,11 +40,52 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_origin_regex=r"^chrome-extension://.*$",
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Nexus-Api-Key", "Authorization"],
 )
+
+_rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)
+
+
+@app.middleware("http")
+async def security_and_rate_limit_middleware(request: Request, call_next):
+    # Per-IP Sliding Window Rate Limiter (chống spam/DDoS khi đưa lên Web)
+    client_ip = (request.client.host if request.client else "unknown")
+    now = time.time()
+    bucket = _rate_buckets[client_ip]
+    while bucket and (now - bucket[0]) > 60.0:
+        bucket.popleft()
+    if len(bucket) >= settings.RATE_LIMIT_PER_MIN:
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Quá nhiều yêu cầu (Rate limit). Vui lòng thử lại sau ít giây."},
+        )
+    bucket.append(now)
+
+    response = await call_next(request)
+    # Security Response Headers
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+
+def verify_api_key(x_nexus_api_key: Optional[str] = Header(default=None)) -> None:
+    """
+    Bảo vệ các API nhạy cảm bằng X-Nexus-Api-Key (timing-attack safe).
+    Nếu NEXUS_API_KEY được cấu hình trong .env (khi deploy Cloud), bắt buộc khớp khóa.
+    """
+    if not settings.API_KEY:
+        return
+    if not x_nexus_api_key or not hmac.compare_digest(x_nexus_api_key.strip(), settings.API_KEY):
+        raise HTTPException(
+            status_code=401,
+            detail="Sai hoặc thiếu X-Nexus-Api-Key. Hãy nhập khóa bảo mật trong mục Cài Đặt / Hybrid Hub.",
+        )
 
 
 @app.on_event("startup")
@@ -139,12 +183,14 @@ async def get_telemetry():
     }
 
 
-@app.get("/hybrid", response_class=HTMLResponse)
-async def serve_hybrid_hub():
-    hub_path = Path(__file__).resolve().parent / "hybrid_console.html"
-    if hub_path.exists():
-        return HTMLResponse(content=hub_path.read_text(encoding="utf-8"))
-    raise HTTPException(status_code=404, detail="Không tìm thấy hybrid_console.html")
+@app.get("/", response_class=HTMLResponse)
+async def serve_root_unified():
+    return await serve_nexus_dashboard()
+
+
+@app.get("/hybrid")
+async def redirect_hybrid_to_unified():
+    return RedirectResponse(url="/nexus#hybrid_hub")
 
 
 @app.get("/nexus", response_class=HTMLResponse)
@@ -164,8 +210,8 @@ async def serve_nexus_dashboard():
 # ------------------------------------------------------------------------------
 # LUỒNG 2: WATCHLIST ĐỐI THỦ & QUANT ENGINE REAL-TIME (CHROME EXTENSION / MANUAL)
 # ------------------------------------------------------------------------------
-@app.post("/api/v1/watchlist/capture")
-@app.post("/api/v1/extension/capture-product")
+@app.post("/api/v1/watchlist/capture", dependencies=[Depends(verify_api_key)])
+@app.post("/api/v1/extension/capture-product", dependencies=[Depends(verify_api_key)])
 async def capture_watchlist_product(req: WatchlistCaptureRequest):
     saved = upsert_watchlist_product(req.model_dump())
 
@@ -209,14 +255,14 @@ async def capture_watchlist_product(req: WatchlistCaptureRequest):
     }
 
 
-@app.get("/api/v1/watchlist")
+@app.get("/api/v1/watchlist", dependencies=[Depends(verify_api_key)])
 async def get_watchlist():
     items = list_watchlist_products()
     quant = compute_watchlist_quant_matrix(items)
     return {"items": items, "quant": quant}
 
 
-@app.delete("/api/v1/watchlist/{product_id}")
+@app.delete("/api/v1/watchlist/{product_id}", dependencies=[Depends(verify_api_key)])
 async def remove_watchlist_item(product_id: int):
     deleted = delete_watchlist_product(product_id)
     if not deleted:
@@ -283,7 +329,7 @@ async def customer_reply_endpoint(req: CustomerReplyRequest):
     )
 
 
-@app.post("/api/v1/inbox/ingest")
+@app.post("/api/v1/inbox/ingest", dependencies=[Depends(verify_api_key)])
 async def ingest_customer_message(req: InboxIngestRequest):
     ai_res = await generate_smart_replies(
         text=req.message_text,
@@ -317,12 +363,12 @@ async def ingest_customer_message(req: InboxIngestRequest):
     return {"status": "ok", "message": saved, "nlp": ai_res}
 
 
-@app.get("/api/v1/inbox")
+@app.get("/api/v1/inbox", dependencies=[Depends(verify_api_key)])
 async def get_inbox(status: str = "all", limit: int = 100):
     return {"items": list_inbox_messages(status=status, limit=limit)}
 
 
-@app.post("/api/v1/inbox/{msg_id}/reply")
+@app.post("/api/v1/inbox/{msg_id}/reply", dependencies=[Depends(verify_api_key)])
 async def send_or_approve_reply(msg_id: int, req: ReplyActionRequest):
     updated = mark_inbox_replied(msg_id, req.reply_text, status="replied")
     if not updated:
@@ -357,7 +403,7 @@ async def send_or_approve_reply(msg_id: int, req: ReplyActionRequest):
 # ------------------------------------------------------------------------------
 # LUỒNG 1: OFFICIAL OAUTH & WEBHOOK ENDPOINTS (SHOPEE / TIKTOK / META / ZALO)
 # ------------------------------------------------------------------------------
-@app.get("/api/v1/connectors/status")
+@app.get("/api/v1/connectors/status", dependencies=[Depends(verify_api_key)])
 async def get_connectors_status():
     return {
         "integrations": settings.integration_status(),
@@ -509,7 +555,7 @@ async def zalo_webhook_receive(request: Request):
 # ------------------------------------------------------------------------------
 # UNIFIED LIVE DASHBOARD SYNC (Cho cả /hybrid và Nexus-1-cham.html)
 # ------------------------------------------------------------------------------
-@app.get("/api/v1/hybrid/dashboard-sync")
+@app.get("/api/v1/hybrid/dashboard-sync", dependencies=[Depends(verify_api_key)])
 async def get_hybrid_dashboard_sync():
     watchlist = list_watchlist_products()
     quant = compute_watchlist_quant_matrix(watchlist)
