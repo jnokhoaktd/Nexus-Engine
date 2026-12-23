@@ -316,23 +316,20 @@ export const LabStation: React.FC<LabStationProps> = ({ station }) => {
 
       <StationFurniture station={station} active={isNear || isOpen} />
 
-      {/* Glowing Nameplate Label */}
-      <Html position={[0, 2.55, 0]} center distanceFactor={14}>
+      {/* Minimal 1-Line Nameplate (low zIndexRange so it NEVER covers HUD or panels) */}
+      <Html position={[0, 2.42, 0]} center distanceFactor={15} zIndexRange={[6, 0]}>
         <button
           type="button"
           onClick={handleInteract}
-          className={`flex flex-col items-center rounded-xl border px-3.5 py-1.5 shadow-md transition-all ${
+          className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-bold shadow-sm transition-all ${
             isNear || isOpen
-              ? 'scale-105 border-sky-500 bg-white ring-2 ring-sky-400/50'
-              : 'border-slate-200/90 bg-white/92 hover:scale-105 hover:border-sky-400'
+              ? 'scale-105 border-amber-500 bg-slate-950 text-white'
+              : 'border-slate-300/80 bg-white/92 text-slate-800 hover:border-slate-500'
           }`}
         >
-          <span className="text-xs font-extrabold tracking-tight" style={{ color: station.color }}>
-            {station.name}
-          </span>
-          <span className="font-mono text-[10px] font-semibold text-slate-500">
-            {isNear ? `Bấm [E] • ${station.actionLabel}` : `${station.actionLabel} • Click`}
-          </span>
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: station.color }} />
+          <span>{station.name}</span>
+          {isNear && <span className="rounded bg-amber-500 px-1.5 py-0.2 font-mono text-[10px] text-slate-950">E</span>}
         </button>
       </Html>
     </group>

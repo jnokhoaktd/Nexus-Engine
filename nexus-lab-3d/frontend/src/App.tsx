@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { LabScene } from './components/three/LabScene';
-import { LabHud } from './components/ui/LabHud';
+import { BottomControlDock, TopHeaderBar } from './components/ui/LabHud';
 import { StationDrawer } from './components/ui/StationDrawer';
 import { LiveStageOverlay } from './components/ui/LiveStageOverlay';
 import { connectLabRoom, fetchHealth, WsRoomClient } from './services/api';
 import { useLabStore } from './store/useLabStore';
-import { PlayerState } from './types/lab';
+import { LAB_STATIONS, PlayerState } from './types/lab';
 
 export function App() {
   const displayName = useLabStore((s) => s.displayName);
   const role = useLabStore((s) => s.role);
   const roomCode = useLabStore((s) => s.roomCode);
   const activeDrawer = useLabStore((s) => s.activeDrawer);
+  const nearbyStation = useLabStore((s) => s.nearbyStation);
+  const chartStageOpen = useLabStore((s) => s.chartStageOpen);
+  const screenStageOpen = useLabStore((s) => s.screenStageOpen);
   const setHealth = useLabStore((s) => s.setHealth);
   const setWsConnected = useLabStore((s) => s.setWsConnected);
   const setRemotePlayers = useLabStore((s) => s.setRemotePlayers);
@@ -20,6 +23,7 @@ export function App() {
   const selectTvSymbol = useLabStore((s) => s.selectTvSymbol);
   const setScreenShare = useLabStore((s) => s.setScreenShare);
   const setAvatarAction = useLabStore((s) => s.setAvatarAction);
+  const commandWalkTo = useLabStore((s) => s.commandWalkTo);
 
   const wsRef = useRef<WsRoomClient | null>(null);
   const myClientIdRef = useRef<string | null>(null);
@@ -127,7 +131,7 @@ export function App() {
       });
       setScreenShare(stream, displayName);
       setAvatarAction('meeting');
-      addActivityLog('Screen Share', `${displayName} bắt đầu Share Màn Hình trực tiếp lên tường 3D (Discord Mode).`);
+      addActivityLog('Screen Share', `${displayName} bắt đầu Share Màn Hình trực tiếp lên tường 3D.`);
     } catch {
       // User cancelled share prompt
     }
@@ -147,7 +151,7 @@ export function App() {
       } else {
         addChatMessage({
           id: `${Date.now()}-${Math.random()}`,
-          sender: `${displayName} [Phòng ${roomCode}]`,
+          sender: `${displayName}`,
           text,
           timestamp: new Date().toLocaleTimeString('vi-VN', {
             hour: '2-digit',
@@ -156,30 +160,65 @@ export function App() {
         });
       }
     },
-    [addChatMessage, displayName, roomCode]
+    [addChatMessage, displayName]
   );
 
+  const nearbyCfg = LAB_STATIONS.find((s) => s.id === nearbyStation);
+
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-slate-950">
-      <LabScene onTransformSync={handleTransformSync} />
-      <LabHud
-        onSendChat={handleSendChat}
-        onRefreshHealth={loadHealth}
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#0B0F19]">
+      {/* 1. Fixed Single-Row Top Bar (Never Overlaps 3D or Panels) */}
+      <TopHeaderBar
         onBroadcastSymbol={handleBroadcastSymbol}
         onStartScreenShare={handleStartScreenShare}
         onStopScreenShare={handleStopScreenShare}
       />
-      <StationDrawer
-        onBroadcastSymbol={handleBroadcastSymbol}
-        onStartScreenShare={handleStartScreenShare}
-        onStopScreenShare={handleStopScreenShare}
-      />
-      <LiveStageOverlay
-        onBroadcastSymbol={handleBroadcastSymbol}
-        onStartScreenShare={handleStartScreenShare}
-        onStopScreenShare={handleStopScreenShare}
-      />
-    </main>
+
+      {/* 2. Main Split Area: 3D Viewport + Side Drawer (True Flex Siblings, Zero Overlap) */}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        <div className="relative h-full min-w-0 flex-1">
+          <LabScene onTransformSync={handleTransformSync} />
+
+          {/* Clean Single Proximity Pill only when no Stage/Drawer is active */}
+          {nearbyCfg && !activeDrawer && !chartStageOpen && !screenStageOpen && (
+            <div className="pointer-events-auto absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-slate-700 bg-[#0B0F19]/95 px-4 py-2 text-xs text-white shadow-xl">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: nearbyCfg.color }} />
+              <span className="font-bold">{nearbyCfg.name}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  commandWalkTo(nearbyCfg.seatPosition, {
+                    action: nearbyCfg.defaultAction,
+                    rotationY: nearbyCfg.seatRotationY,
+                    openStation: nearbyCfg.id,
+                  })
+                }
+                className="rounded-full bg-amber-500 px-3 py-1 font-extrabold text-slate-950 hover:bg-amber-400"
+              >
+                Nhấn [E] Mở
+              </button>
+            </div>
+          )}
+
+          {/* Mutually-Exclusive Live TradingView / Discord Screen Share Stage */}
+          <LiveStageOverlay
+            onBroadcastSymbol={handleBroadcastSymbol}
+            onStartScreenShare={handleStartScreenShare}
+            onStopScreenShare={handleStopScreenShare}
+          />
+        </div>
+
+        {/* Flex-Docked Right Station Panel (pushes 3D canvas cleanly instead of overlapping it!) */}
+        <StationDrawer
+          onBroadcastSymbol={handleBroadcastSymbol}
+          onStartScreenShare={handleStartScreenShare}
+          onStopScreenShare={handleStopScreenShare}
+        />
+      </div>
+
+      {/* 3. Fixed Single-Row Bottom Dock (Never Overlaps Panels) */}
+      <BottomControlDock onSendChat={handleSendChat} />
+    </div>
   );
 }
 

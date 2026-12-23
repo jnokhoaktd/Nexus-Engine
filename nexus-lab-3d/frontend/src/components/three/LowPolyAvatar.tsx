@@ -24,7 +24,6 @@ export const LowPolyAvatar: React.FC<LowPolyAvatarProps> = ({
   label,
   role,
   action = 'idle',
-  statusText,
   onClick,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
@@ -169,7 +168,7 @@ export const LowPolyAvatar: React.FC<LowPolyAvatarProps> = ({
     }
   });
 
-  const badgeText = statusText || `${ACTION_META[action].emoji} ${ACTION_META[action].label}`;
+  const actionEmoji = ACTION_META[action].emoji;
 
   return (
     <group
@@ -390,16 +389,11 @@ export const LowPolyAvatar: React.FC<LowPolyAvatarProps> = ({
         )}
       </group>
 
-      {/* Floating Nametag + Live Action Bubble */}
-      <Html position={[0, isSeated ? 2.02 : 2.28, 0]} center distanceFactor={13}>
-        <div className="pointer-events-none select-none flex flex-col items-center gap-0.5 whitespace-nowrap">
-          <div className="rounded-full border border-sky-200 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-sky-800 shadow-sm">
-            {badgeText}
-          </div>
-          <div className="rounded-full border border-slate-200 bg-white/95 px-3 py-0.5 text-center shadow-sm">
-            <span className="text-xs font-extrabold text-slate-900">{label}</span>
-            <span className="ml-1.5 text-[10px] font-semibold text-slate-500">• {role}</span>
-          </div>
+      {/* Clean Single-Line Minimal Nametag (stays behind HUD via zIndexRange) */}
+      <Html position={[0, isSeated ? 1.92 : 2.18, 0]} center distanceFactor={15} zIndexRange={[5, 0]}>
+        <div className="pointer-events-none select-none whitespace-nowrap rounded-full border border-slate-300/80 bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-slate-800 shadow-sm">
+          <span>{actionEmoji}</span> <span className="text-slate-950">{label}</span>{' '}
+          <span className="font-medium text-slate-500">· {role}</span>
         </div>
       </Html>
     </group>

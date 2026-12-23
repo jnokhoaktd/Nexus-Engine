@@ -148,21 +148,40 @@ export const useLabStore = create<LabStore>((set) => ({
     set((state) => ({
       activeTvSymbol,
       chartStageOpen: openStage ? true : state.chartStageOpen,
+      screenStageOpen: openStage ? false : state.screenStageOpen,
+      activeDrawer: openStage ? null : state.activeDrawer,
     })),
-  setChartStageOpen: (chartStageOpen) => set({ chartStageOpen }),
+  setChartStageOpen: (chartStageOpen) =>
+    set((state) => ({
+      chartStageOpen,
+      screenStageOpen: chartStageOpen ? false : state.screenStageOpen,
+      activeDrawer: chartStageOpen ? null : state.activeDrawer,
+    })),
 
   setScreenShare: (screenStream, sharerName = null) =>
     set({
       screenStream,
       screenSharerName: sharerName,
       screenStageOpen: Boolean(screenStream),
+      chartStageOpen: false,
+      activeDrawer: null,
     }),
-  setScreenStageOpen: (screenStageOpen) => set({ screenStageOpen }),
+  setScreenStageOpen: (screenStageOpen) =>
+    set((state) => ({
+      screenStageOpen,
+      chartStageOpen: screenStageOpen ? false : state.chartStageOpen,
+      activeDrawer: screenStageOpen ? null : state.activeDrawer,
+    })),
 
   setHealth: (health, backendOnline) => set({ health, backendOnline }),
   setWsConnected: (wsConnected) => set({ wsConnected }),
   setNearbyStation: (nearbyStation) => set({ nearbyStation }),
-  openDrawer: (activeDrawer) => set({ activeDrawer }),
+  openDrawer: (activeDrawer) =>
+    set((state) => ({
+      activeDrawer,
+      chartStageOpen: activeDrawer ? false : state.chartStageOpen,
+      screenStageOpen: activeDrawer ? false : state.screenStageOpen,
+    })),
   setLocalTransform: (localPosition, localRotationY) =>
     set({
       localPosition,
