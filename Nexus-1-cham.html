@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Nexus Engine v8.5 — Unified Web Quant, 3D Topology & Hybrid AI Suite</title>
+<title>NEXUS OS v9.0 — Luminous Prism Quant & E-Commerce AI Suite</title>
 
 <!-- External CDN Dependencies -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,145 +16,265 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg-main: #070B19;
-    --bg-surface: #0D1426;
-    --bg-card: rgba(19, 29, 53, 0.88);
-    --bg-hover: rgba(39, 56, 94, 0.65);
-    --border: rgba(99, 125, 178, 0.25);
-    --border-accent: rgba(16, 185, 129, 0.45);
+    /* SIGNATURE COSMIC VELVET PRISM PALETTE (Multi-color, Luminous, Zero Clutter) */
+    --bg-main: #08061A;
+    --bg-surface: rgba(15, 13, 38, 0.86);
+    --bg-card: rgba(23, 20, 56, 0.72);
+    --bg-card-solid: #171438;
+    --bg-hover: rgba(99, 102, 241, 0.16);
+    --border: rgba(165, 180, 252, 0.18);
+    --border-top: rgba(255, 255, 255, 0.16);
+    --border-accent: rgba(139, 92, 246, 0.55);
     --text-main: #F8FAFC;
-    --text-muted: #94A3B8;
-    --primary: #10B981;
-    --primary-gradient: linear-gradient(135deg, #10B981 0%, #06B6D4 100%);
-    --ai-gradient: linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #3B82F6 100%);
-    --quant-gradient: linear-gradient(135deg, #10B981 0%, #06B6D4 50%, #6366F1 100%);
-    --chat-gradient: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%);
-    --brand-teal: #10B981;
+    --text-muted: #A5B4CF;
+    --primary: #8B5CF6;
+    --primary-gradient: linear-gradient(135deg, #7C3AED 0%, #EC4899 52%, #F59E0B 100%);
+    --ai-gradient: linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #06B6D4 100%);
+    --quant-gradient: linear-gradient(135deg, #0EA5E9 0%, #6366F1 50%, #A855F7 100%);
+    --chat-gradient: linear-gradient(135deg, #F43F5E 0%, #A855F7 50%, #3B82F6 100%);
+    --brand-teal: #38BDF8;
     --pos: #10B981;
-    --pos-bg: rgba(16, 185, 129, 0.14);
+    --pos-bg: rgba(16, 185, 129, 0.15);
     --neu: #64748B;
-    --neg: #F43F5E;
-    --neg-bg: rgba(244, 63, 94, 0.14);
-    --warn: #F59E0B;
-    --warn-bg: rgba(245, 158, 11, 0.14);
-    --shadow-glow: 0 0 22px rgba(16, 185, 129, 0.28);
-    --ai-glow: 0 0 28px rgba(236, 72, 153, 0.35);
-    --quant-glow: 0 0 28px rgba(6, 182, 212, 0.32);
+    --neg: #FB7185;
+    --neg-bg: rgba(244, 63, 94, 0.16);
+    --warn: #FBBF24;
+    --warn-bg: rgba(245, 158, 11, 0.16);
+    --shadow-glow: 0 8px 28px rgba(124, 58, 237, 0.34);
+    --ai-glow: 0 8px 32px rgba(236, 72, 153, 0.32);
+    --quant-glow: 0 8px 32px rgba(14, 165, 233, 0.30);
+    --orb1: rgba(124, 58, 237, 0.28);
+    --orb2: rgba(236, 72, 153, 0.22);
+    --orb3: rgba(6, 182, 212, 0.20);
   }
 
-  :root[data-theme="light"] {
+  :root[data-skin="sunset"] {
+    color-scheme: dark;
+    --bg-main: #140914;
+    --bg-surface: rgba(31, 14, 30, 0.88);
+    --bg-card: rgba(44, 20, 42, 0.74);
+    --bg-card-solid: #2C142A;
+    --bg-hover: rgba(245, 158, 11, 0.15);
+    --border: rgba(251, 191, 36, 0.20);
+    --border-accent: rgba(245, 158, 11, 0.55);
+    --primary: #F59E0B;
+    --brand-teal: #FB923C;
+    --primary-gradient: linear-gradient(135deg, #F59E0B 0%, #F43F5E 55%, #A855F7 100%);
+    --quant-gradient: linear-gradient(135deg, #FB923C 0%, #EC4899 50%, #8B5CF6 100%);
+    --orb1: rgba(245, 158, 11, 0.26);
+    --orb2: rgba(244, 63, 94, 0.24);
+    --orb3: rgba(168, 85, 247, 0.20);
+  }
+
+  :root[data-skin="sapphire"] {
+    color-scheme: dark;
+    --bg-main: #041021;
+    --bg-surface: rgba(8, 24, 48, 0.88);
+    --bg-card: rgba(13, 36, 68, 0.74);
+    --bg-card-solid: #0D2444;
+    --bg-hover: rgba(56, 189, 248, 0.16);
+    --border: rgba(56, 189, 248, 0.22);
+    --border-accent: rgba(6, 182, 212, 0.55);
+    --primary: #0EA5E9;
+    --brand-teal: #22D3EE;
+    --primary-gradient: linear-gradient(135deg, #06B6D4 0%, #3B82F6 55%, #6366F1 100%);
+    --orb1: rgba(6, 182, 212, 0.26);
+    --orb2: rgba(59, 130, 246, 0.24);
+    --orb3: rgba(16, 185, 129, 0.18);
+  }
+
+  :root[data-skin="pearl"], :root[data-theme="light"] {
     color-scheme: light;
-    --bg-main: #F1F5F9;
-    --bg-surface: #FFFFFF;
-    --bg-card: #FFFFFF;
-    --bg-hover: #E2E8F0;
-    --border: #CBD5E1;
-    --border-accent: rgba(16, 185, 129, 0.35);
+    --bg-main: #F4F5FB;
+    --bg-surface: rgba(255, 255, 255, 0.90);
+    --bg-card: rgba(255, 255, 255, 0.86);
+    --bg-card-solid: #FFFFFF;
+    --bg-hover: rgba(99, 102, 241, 0.09);
+    --border: rgba(99, 102, 241, 0.16);
+    --border-top: rgba(255, 255, 255, 0.95);
+    --border-accent: rgba(124, 58, 237, 0.45);
     --text-main: #0F172A;
     --text-muted: #475569;
-    --shadow-glow: 0 4px 12px rgba(16, 185, 129, 0.18);
-    --ai-glow: 0 4px 16px rgba(236, 72, 153, 0.15);
+    --primary: #7C3AED;
+    --brand-teal: #0284C7;
+    --shadow-glow: 0 6px 20px rgba(124, 58, 237, 0.18);
+    --ai-glow: 0 6px 22px rgba(236, 72, 153, 0.16);
+    --quant-glow: 0 6px 22px rgba(14, 165, 233, 0.16);
+    --orb1: rgba(124, 58, 237, 0.11);
+    --orb2: rgba(236, 72, 153, 0.09);
+    --orb3: rgba(14, 165, 233, 0.10);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, border-color 0.2s; }
+  * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease; }
   html, body { height: 100%; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 13px; overflow: hidden; }
   .mono { font-family: 'JetBrains Mono', monospace; }
 
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 16px rgba(16, 185, 129, 0.8); } }
-  @keyframes aiPulse { 0%, 100% { border-color: rgba(16, 185, 129, 0.4); box-shadow: var(--quant-glow); } 50% { border-color: rgba(6, 182, 212, 0.8); box-shadow: 0 0 35px rgba(6, 182, 212, 0.5); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); } 50% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.9); } }
+  @keyframes orbDrift { 0%, 100% { transform: translate(0px, 0px) scale(1); } 50% { transform: translate(28px, -18px) scale(1.08); } }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  @keyframes aiPulse { 0%, 100% { border-color: rgba(139, 92, 246, 0.45); box-shadow: var(--shadow-glow); } 50% { border-color: rgba(236, 72, 153, 0.75); box-shadow: var(--ai-glow); } }
 
-  .animated-fade { animation: fadeIn 0.35s ease-out forwards; }
+  .animated-fade { animation: fadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  /* AMBIENT LIVING MESH ORBS (Depth without clutter) */
+  .ambient-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .ambient-orb { position: absolute; border-radius: 50%; filter: blur(95px); animation: orbDrift 14s ease-in-out infinite; }
+  .ambient-orb.o1 { width: 460px; height: 460px; top: -120px; left: 18%; background: var(--orb1); }
+  .ambient-orb.o2 { width: 420px; height: 420px; top: 8%; right: -80px; background: var(--orb2); animation-delay: -5s; }
+  .ambient-orb.o3 { width: 400px; height: 400px; bottom: -140px; left: 48%; background: var(--orb3); animation-delay: -9s; }
 
   body { display: flex; height: 100vh; position: relative; }
-  aside { width: 260px; flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
+  aside {
+    width: 268px; flex-shrink: 0; background: var(--bg-surface);
+    backdrop-filter: blur(20px) saturate(150%);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10;
+  }
   
-  .brand { padding: 20px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-  .brand-logo-icon { width: 38px; height: 38px; background: var(--quant-gradient); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: var(--quant-glow); }
+  .brand { padding: 18px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .brand-logo-icon {
+    width: 40px; height: 40px; background: var(--primary-gradient); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-glow);
+  }
   .brand-logo-icon svg { width: 22px; height: 22px; fill: white; }
   .brand-text { display: flex; flex-direction: column; }
   .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main); }
-  .brand-title span { background: var(--quant-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .brand-sub { font-size: 10px; font-weight: 700; color: #10B981; letter-spacing: 0.8px; text-transform: uppercase; }
+  .brand-title span { background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand-sub { font-size: 10px; font-weight: 800; color: var(--brand-teal); letter-spacing: 0.9px; text-transform: uppercase; }
 
   nav { padding: 12px 10px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 3px; }
-  .nav-group-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 10px 12px 4px; }
-  nav button { width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; position: relative; }
-  nav button:hover { background: var(--bg-hover); color: var(--text-main); }
-  nav button.active { background: rgba(16, 185, 129, 0.12); color: var(--brand-teal); font-weight: 700; }
-  nav button.active::before { content: ''; position: absolute; left: 0; top: 15%; bottom: 15%; width: 3px; background: var(--brand-teal); border-radius: 0 4px 4px 0; }
-  nav button .nav-icon { font-size: 15px; width: 20px; display: inline-flex; justify-content: center; }
-  nav button.highlight { background: rgba(99, 102, 241, 0.12); color: #818CF8; border: 1px dashed rgba(99, 102, 241, 0.4); }
-  nav button.highlight.active { background: rgba(99, 102, 241, 0.22); color: #A5B4FC; border-style: solid; }
-
-  .main {
-    flex: 1; display: flex; flex-direction: column; overflow: hidden;
-    background:
-      radial-gradient(ellipse at 18% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
-      radial-gradient(ellipse at 85% 10%, rgba(99, 102, 241, 0.14) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 100%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
-      var(--bg-main);
+  .nav-group-title { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 11px 12px 4px; opacity: 0.85; }
+  nav button { width: 100%; text-align: left; padding: 9.5px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; position: relative; }
+  nav button:hover { background: var(--bg-hover); color: var(--text-main); transform: translateX(2px); }
+  nav button.active {
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.22) 0%, rgba(236, 72, 153, 0.10) 100%);
+    color: var(--text-main); font-weight: 700; border-color: rgba(139, 92, 246, 0.35);
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.15);
   }
-  :root[data-theme="light"] .main {
-    background:
-      radial-gradient(ellipse at 18% 0%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
-      radial-gradient(ellipse at 85% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
-      var(--bg-main);
-  }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
-  header h1 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; letter-spacing: -0.3px; }
-  .header-actions { display: flex; align-items: center; gap: 10px; }
+  nav button.active::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3.5px; background: var(--primary-gradient); border-radius: 0 4px 4px 0; }
+  nav button .nav-icon { font-size: 15px; width: 22px; display: inline-flex; justify-content: center; }
+  nav button.highlight { background: rgba(236, 72, 153, 0.10); color: #F472B6; border: 1px dashed rgba(236, 72, 153, 0.35); }
+  :root[data-skin="pearl"] nav button.highlight { color: #BE185D; }
+  nav button.highlight.active { background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(124, 58, 237, 0.18)); color: var(--text-main); border-style: solid; }
 
-  .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 20px; background: var(--pos-bg); color: var(--pos); font-size: 11.5px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: transparent; position: relative; z-index: 2; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; padding: 13px 26px;
+    background: var(--bg-surface); backdrop-filter: blur(20px) saturate(150%);
+    border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { font-size: 17.5px; font-weight: 800; display: flex; align-items: center; gap: 10px; letter-spacing: -0.3px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .skin-bar { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border); }
+  .skin-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  .skin-dot:hover { transform: scale(1.12); }
+  .skin-dot.active { border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.45); }
+
+  .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 20px; background: var(--pos-bg); color: var(--pos); font-size: 11.5px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.35); }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pos); animation: pulseGlow 2s infinite; }
 
-  .ai-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; background: rgba(16, 185, 129, 0.12); color: #10B981; font-size: 11.5px; font-weight: 800; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .ai-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(236,72,153,0.18)); color: #E879F9; font-size: 11.5px; font-weight: 800; border: 1px solid rgba(232, 121, 249, 0.35); }
+  :root[data-skin="pearl"] .ai-pill { color: #7C3AED; }
 
-  main { padding: 24px; overflow-y: auto; flex: 1; padding-bottom: 70px; }
+  main { padding: 22px 26px; overflow-y: auto; flex: 1; padding-bottom: 80px; }
 
-  .banner-info { border: 1px solid var(--border-accent); background: rgba(16, 185, 129, 0.08); border-radius: 10px; padding: 12px 16px; font-size: 12.5px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 20px; }
+  /* PRISMATIC HERO BANNER (1-Billion-Dollar Visual Centerpiece) */
+  .hero-prism {
+    position: relative; overflow: hidden; border-radius: 18px; padding: 24px 26px; margin-bottom: 20px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.22) 0%, rgba(236, 72, 153, 0.15) 48%, rgba(14, 165, 233, 0.18) 100%), var(--bg-card);
+    border: 1px solid var(--border); border-top: 1px solid var(--border-top);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.22);
+    display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 22px; align-items: center;
+  }
+  @media (max-width: 980px) { .hero-prism { grid-template-columns: 1fr; } }
+  .hero-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); color: #FDE68A; margin-bottom: 10px; }
+  :root[data-skin="pearl"] .hero-tag { background: rgba(124,58,237,0.10); color: #6D28D9; border-color: rgba(124,58,237,0.22); }
+  .hero-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.28; margin-bottom: 8px; }
+  .hero-title .grad { background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; max-width: 650px; margin-bottom: 14px; }
+  .hero-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .hero-step {
+    padding: 10px 12px; border-radius: 11px; background: rgba(0,0,0,0.20); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 9px; font-size: 11.5px; line-height: 1.35;
+  }
+  :root[data-skin="pearl"] .hero-step { background: rgba(255,255,255,0.75); }
+  .hero-step-num { width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 11.5px; }
+  .hero-visual { display: flex; justify-content: center; align-items: center; animation: floatY 5s ease-in-out infinite; }
+
+  /* PLAIN-VIETNAMESE EXPLAINER STRIP (Giúp người không chuyên hiểu ngay trong 5 giây) */
+  .explain-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    padding: 14px 16px; border-radius: 14px; margin-bottom: 18px;
+    background: linear-gradient(90deg, rgba(14,165,233,0.10), rgba(139,92,246,0.10), rgba(236,72,153,0.08));
+    border: 1px solid var(--border); backdrop-filter: blur(12px);
+  }
+  .explain-item { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.45; }
+  .explain-icon { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+
+  .banner-info { border: 1px solid var(--border-accent); background: linear-gradient(90deg, rgba(124, 58, 237, 0.12), rgba(14, 165, 233, 0.10)); border-radius: 12px; padding: 12px 16px; font-size: 12.5px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; backdrop-filter: blur(12px); }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-bottom: 20px; }
   .grid-2 { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; margin-bottom: 20px; }
   .grid-3 { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; }
   .grid-4 { display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr); margin-bottom: 20px; }
+  @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
 
-  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-  .card:hover { border-color: var(--border-accent); }
-  .card h2 { font-size: 14px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
-  .card .sub { color: var(--text-muted); font-size: 11.5px; margin-bottom: 14px; }
+  /* GLASSMORPHISM 2.0 CARDS */
+  .card {
+    background: var(--bg-card); backdrop-filter: blur(16px) saturate(145%);
+    border: 1px solid var(--border); border-top: 1px solid var(--border-top);
+    border-radius: 16px; padding: 20px; position: relative;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+  }
+  .card:hover { border-color: var(--border-accent); box-shadow: 0 12px 32px rgba(124, 58, 237, 0.14); }
+  .card h2 { font-size: 14.5px; font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; letter-spacing: -0.2px; }
+  .card .sub { color: var(--text-muted); font-size: 11.8px; margin-bottom: 14px; line-height: 1.45; }
 
-  .ai-card { border: 1px solid rgba(236, 72, 153, 0.4); animation: aiPulse 4s infinite ease-in-out; background: linear-gradient(135deg, rgba(31, 41, 55, 0.9) 0%, rgba(17, 24, 39, 0.95) 100%); }
-  .quant-card { border: 1px solid rgba(16, 185, 129, 0.4); background: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(11, 15, 23, 0.98) 100%); }
+  .ai-card { border: 1px solid rgba(236, 72, 153, 0.45); animation: aiPulse 4.5s infinite ease-in-out; background: linear-gradient(135deg, rgba(124, 58, 237, 0.18) 0%, rgba(236, 72, 153, 0.10) 100%), var(--bg-card); }
+  .quant-card { border: 1px solid rgba(56, 189, 248, 0.42); background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(99, 102, 241, 0.12) 100%), var(--bg-card); }
 
-  .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; position: relative; overflow: hidden; }
-  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--primary); }
-  .kpi-card.pos::before { background: var(--pos); }
-  .kpi-card.neg::before { background: var(--neg); }
-  .kpi-card.warn::before { background: var(--warn); }
-  .kpi-card.quant::before { background: linear-gradient(90deg, #10B981, #06B6D4); }
+  /* VIBRANT MULTI-COLOR BENTO KPI CARDS */
+  .kpi-card {
+    background: var(--bg-card); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-top: 1px solid var(--border-top);
+    border-radius: 16px; padding: 18px; position: relative; overflow: hidden;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+  }
+  .kpi-card:hover { transform: translateY(-3px); border-color: var(--border-accent); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3.5px; background: var(--primary-gradient); }
+  .kpi-card.pos::before { background: linear-gradient(90deg, #10B981, #34D399, #06B6D4); }
+  .kpi-card.neg::before { background: linear-gradient(90deg, #F43F5E, #FB7185, #F97316); }
+  .kpi-card.warn::before { background: linear-gradient(90deg, #F59E0B, #FBBF24, #FB923C); }
+  .kpi-card.quant::before { background: var(--quant-gradient); }
+  .kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .kpi-icon-badge { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
   .kpi-title { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.5px; font-family: 'JetBrains Mono', monospace; }
-  .kpi-sub { font-size: 11.5px; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+  .kpi-value { font-size: 25px; font-weight: 800; margin-top: 8px; letter-spacing: -0.6px; font-family: 'JetBrains Mono', monospace; }
+  .kpi-sub { font-size: 11.5px; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; line-height: 1.4; }
+  .kpi-spark { width: 100%; height: 28px; margin-top: 8px; opacity: 0.85; }
 
-  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
-  .badge-pos { background: var(--pos-bg); color: var(--pos); border: 1px solid rgba(16, 185, 129, 0.3); }
-  .badge-neg { background: var(--neg-bg); color: var(--neg); border: 1px solid rgba(244, 63, 94, 0.3); }
-  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.3); }
-  .badge-purple { background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
-  .badge-tiktok { background: rgba(0, 0, 0, 0.4); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.4); }
-  .badge-fb { background: rgba(24, 119, 242, 0.15); color: #1877F2; border: 1px solid rgba(24, 119, 242, 0.4); }
-  .badge-x { background: rgba(255, 255, 255, 0.1); color: #FFF; border: 1px solid rgba(255, 255, 255, 0.3); }
-  .badge-shopee { background: rgba(238, 77, 45, 0.15); color: #EE4D2D; border: 1px solid rgba(238, 77, 45, 0.4); }
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .badge-pos { background: var(--pos-bg); color: var(--pos); border: 1px solid rgba(16, 185, 129, 0.35); }
+  .badge-neg { background: var(--neg-bg); color: var(--neg); border: 1px solid rgba(244, 63, 94, 0.35); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); }
+  .badge-purple { background: rgba(168, 85, 247, 0.16); color: #D8B4FE; border: 1px solid rgba(168, 85, 247, 0.38); }
+  :root[data-skin="pearl"] .badge-purple { color: #7C3AED; }
+  .badge-tiktok { background: rgba(6, 182, 212, 0.16); color: #22D3EE; border: 1px solid rgba(6, 182, 212, 0.4); }
+  .badge-fb { background: rgba(59, 130, 246, 0.16); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.4); }
+  .badge-x { background: rgba(148, 163, 184, 0.16); color: var(--text-main); border: 1px solid var(--border); }
+  .badge-shopee { background: rgba(249, 115, 22, 0.16); color: #FB923C; border: 1px solid rgba(249, 115, 22, 0.4); }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main); transition: all 0.2s; }
-  .btn:hover { background: var(--bg-hover); transform: translateY(-1px); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); backdrop-filter: blur(8px); }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-accent); transform: translateY(-1px); }
   .btn.primary { background: var(--primary-gradient); border: none; color: #fff; box-shadow: var(--shadow-glow); }
-  .btn.primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn.primary:hover { opacity: 0.94; transform: translateY(-2px); }
   .btn.quant { background: var(--quant-gradient); border: none; color: #fff; box-shadow: var(--quant-glow); }
-  .btn.quant:hover { opacity: 0.92; transform: translateY(-1px); }
-  .btn.chat { background: var(--chat-gradient); border: none; color: #fff; box-shadow: 0 0 20px rgba(168, 85, 247, 0.35); }
-  .btn.chat:hover { opacity: 0.92; transform: translateY(-1px); }
-  .btn.sm { padding: 5px 10px; font-size: 11.5px; border-radius: 6px; }
+  .btn.quant:hover { opacity: 0.94; transform: translateY(-2px); }
+  .btn.chat { background: var(--chat-gradient); border: none; color: #fff; box-shadow: var(--ai-glow); }
+  .btn.chat:hover { opacity: 0.94; transform: translateY(-2px); }
+  .btn.sm { padding: 5.5px 11px; font-size: 11.5px; border-radius: 8px; }
   
   input, select, textarea { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-family: inherit; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
@@ -256,6 +376,12 @@
 </head>
 <body>
 
+<div class="ambient-orbs" aria-hidden="true">
+  <div class="ambient-orb o1"></div>
+  <div class="ambient-orb o2"></div>
+  <div class="ambient-orb o3"></div>
+</div>
+
 <aside>
   <div class="brand">
     <div class="brand-logo-icon">
@@ -264,8 +390,8 @@
       </svg>
     </div>
     <div class="brand-text">
-      <div class="brand-title">NEXUS <span>ENGINE</span></div>
-      <div class="brand-sub">Quant & Time-Series v8.0</div>
+      <div class="brand-title">NEXUS <span>OS v9.0</span></div>
+      <div class="brand-sub">Luminous Prism AI Suite</div>
     </div>
   </div>
 
@@ -276,15 +402,20 @@
   <header>
     <h1 id="title"></h1>
     <div class="header-actions">
-      <span class="ai-pill">🛡️ Nexus v8.5 Unified Web</span>
+      <span class="ai-pill">✨ Nexus OS v9.0 Prism</span>
       <span class="status-pill" id="apiStatusPill">
         <span class="status-dot"></span>
         <span id="apiStatusText">Máy chủ FastAPI Hoạt động</span>
       </span>
-      <button class="btn primary" id="hybridSyncBtn" onclick="syncHybridLiveData()" title="Kéo dữ liệu Watchlist đối thủ & Hộp thư Review thật từ Nexus Hybrid Backend">🔄 Đồng Bộ Live</button>
-      <button class="btn" onclick="renderView('hybrid_hub')" title="Mở trung tâm API Shopee/TikTok/Watchlist tích hợp ngay trong app">🔌 Hybrid Hub</button>
-      <button class="btn" id="langBtn" onclick="toggleLanguage()">🌐 Tiếng Việt | English</button>
-      <button class="btn" id="themeBtn">🌓 Chế độ Tối</button>
+      <div class="skin-bar" title="Đổi bảng màu giao diện toàn hệ thống">
+        <button class="skin-dot active" id="skinCosmic" onclick="setAppSkin('cosmic')" style="background:linear-gradient(135deg,#7C3AED,#EC4899);" title="🌌 Cosmic Velvet (Tím Hồng Cực Quang)"></button>
+        <button class="skin-dot" id="skinSunset" onclick="setAppSkin('sunset')" style="background:linear-gradient(135deg,#F59E0B,#F43F5E);" title="🌅 Sunset Ember (Vàng Cam Hoàng Hôn)"></button>
+        <button class="skin-dot" id="skinSapphire" onclick="setAppSkin('sapphire')" style="background:linear-gradient(135deg,#06B6D4,#3B82F6);" title="🌊 Deep Sapphire (Xanh Lam Đại Dương)"></button>
+        <button class="skin-dot" id="skinPearl" onclick="setAppSkin('pearl')" style="background:linear-gradient(135deg,#F8FAFC,#E0E7FF); color:#0F172A;" title="☀️ Pearl Silk (Sáng Thanh Lịch)">☀</button>
+      </div>
+      <button class="btn primary sm" id="hybridSyncBtn" onclick="syncHybridLiveData()" title="Kéo dữ liệu Watchlist đối thủ & Hộp thư Review thật từ Nexus Hybrid Backend">🔄 Đồng Bộ Live</button>
+      <button class="btn sm" onclick="renderView('hybrid_hub')" title="Mở trung tâm API Shopee/TikTok/Watchlist tích hợp ngay trong app">🔌 Hybrid Hub</button>
+      <button class="btn sm" id="langBtn" onclick="toggleLanguage()">🌐 VI | EN</button>
     </div>
   </header>
 
@@ -890,27 +1021,123 @@ const VIEWS = {
     `;
 
     return `
-    <!-- EXECUTIVE HIGH-LEVEL KPIS -->
+    <!-- PRISMATIC HERO COMMAND CENTER (Trực quan, dễ hiểu trong 3 giây cho chủ shop & người không chuyên) -->
+    <div class="hero-prism">
+      <div>
+        <div class="hero-tag">✨ NEXUS OS v9.0 • TRỢ LÝ BÁN HÀNG & ĐỊNH LƯỢNG THÔNG MINH</div>
+        <div class="hero-title">
+          ${hasData
+            ? `Cửa hàng đang có <span class="grad">${fmtNum(avgRating)} / 5.0 sao</span> từ <span class="grad">${D.dist.total} đánh giá</span>`
+            : `Biến mọi đánh giá & giá bán thành <span class="grad">Quyết Định Kiếm Tiền</span>`}
+        </div>
+        <div class="hero-desc">
+          ${hasData
+            ? `Hệ thống vừa tự đọc xong <b>${D.dist.total}</b> phản hồi của <b>${D.sku.length}</b> sản phẩm (${fmtPct(pos.pct)} khách khen hài lòng). ${D.estimatedLeakageVnd > 0 ? 'Ước tính nguy cơ thất thoát khoảng <b>' + fmtVnd(D.estimatedLeakageVnd) + '</b> do đơn lỗi/hoàn.' : 'Nạp thêm cột giá để hệ thống tự quy đổi thiệt hại thành tiền VND.'}`
+            : `Bạn không cần biết code hay tài chính phức tạp. Chỉ cần kéo thả file Excel Shopee/TikTok hoặc bật đồng bộ Live — Nexus tự đọc tiếng Việt & tiếng lóng, chỉ rõ sản phẩm nào đang làm bạn mất tiền và tự viết câu trả lời cho khách!`}
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn primary" onclick="renderView('import')">📥 Nạp File Excel / CSV</button>
+          <button class="btn quant" onclick="renderView('opportunities')">🌐 Mở Bản Đồ 3D Quant</button>
+          <button class="btn chat" onclick="renderView('sales_bot')">🤖 Mở Chatbot Trả Lời Khách</button>
+          ${!hasData ? `<button class="btn" onclick="loadDemoDataset()">🧪 Thử Ngay Với Bộ Mẫu [DEMO]</button>` : ''}
+        </div>
+
+        <div class="hero-steps">
+          <div class="hero-step">
+            <span class="hero-step-num" style="background:linear-gradient(135deg,#7C3AED,#EC4899);">1</span>
+            <div><b>Nạp Dữ Liệu Thật</b><br><span style="color:var(--text-muted);">File Excel sàn hoặc Chrome Extension</span></div>
+          </div>
+          <div class="hero-step">
+            <span class="hero-step-num" style="background:linear-gradient(135deg,#0EA5E9,#6366F1);">2</span>
+            <div><b>AI Đọc Hiểu & Tính Toán</b><br><span style="color:var(--text-muted);">Bắt tiếng lóng, tìm lỗi & lệch giá</span></div>
+          </div>
+          <div class="hero-step">
+            <span class="hero-step-num" style="background:linear-gradient(135deg,#10B981,#06B6D4);">3</span>
+            <div><b>Hành Động Ngay</b><br><span style="color:var(--text-muted);">Sửa lỗi bán hàng & Auto-Reply</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATED VECTOR PRISM ILLUSTRATION (Sống động, sắc nét 4K, tải tức thì) -->
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 260 210" width="250" height="200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gPrism1" x1="0" y1="0" x2="260" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B5CF6"/>
+              <stop offset="50%" stop-color="#EC4899"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+            <linearGradient id="gPrism2" x1="260" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#06B6D4"/>
+              <stop offset="100%" stop-color="#6366F1"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="130" cy="110" rx="108" ry="44" stroke="url(#gPrism2)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.55">
+            <animateTransform attributeName="transform" type="rotate" from="0 130 110" to="360 130 110" dur="22s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="130" cy="110" rx="82" ry="30" stroke="url(#gPrism1)" stroke-width="2" opacity="0.7">
+            <animateTransform attributeName="transform" type="rotate" from="360 130 110" to="0 130 110" dur="14s" repeatCount="indefinite"/>
+          </ellipse>
+          <!-- Isometric 3D Data Bars -->
+          <rect x="64" y="96" width="22" height="54" rx="6" fill="url(#gPrism2)" opacity="0.88"/>
+          <rect x="98" y="66" width="22" height="84" rx="6" fill="url(#gPrism1)" opacity="0.95"/>
+          <rect x="132" y="42" width="22" height="108" rx="6" fill="#10B981" opacity="0.92"/>
+          <rect x="166" y="78" width="22" height="72" rx="6" fill="#F59E0B" opacity="0.9"/>
+          <!-- Glowing Trend Curve -->
+          <path d="M46 132 C 80 115, 102 68, 142 50 C 176 36, 198 62, 222 36" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <circle cx="142" cy="50" r="6" fill="#fff" stroke="#EC4899" stroke-width="3">
+            <animate attributeName="r" values="5;8;5" dur="2.2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="222" cy="36" r="5" fill="#10B981">
+            <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="52" cy="70" r="3.5" fill="#FBBF24"/>
+          <circle cx="208" cy="148" r="4" fill="#A855F7"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE HIGH-LEVEL COLORFUL BENTO KPIS WITH SPARKLINES -->
     <div class="grid-4" style="margin-bottom:20px;">
-      <div class="kpi-card">
-        <div class="kpi-title">Mẫu Phản Hồi Toàn Hệ Thống</div>
+      <div class="kpi-card quant">
+        <div class="kpi-head">
+          <div class="kpi-title">Tổng Phản Hồi Đã Đọc</div>
+          <div class="kpi-icon-badge" style="background:rgba(139,92,246,0.2); color:#C4B5FD;">💬</div>
+        </div>
         <div class="kpi-value">${D.dist.total}</div>
-        <div class="kpi-sub">${hasData ? '100% Đã làm sạch qua AI Pipeline' : 'Chưa nạp dữ liệu'}</div>
+        <div class="kpi-sub">${hasData ? '100% Đã làm sạch & phân loại xong' : 'Sẵn sàng nhận file Excel/CSV'}</div>
+        <svg class="kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none"><path d="M0 22 Q 25 18, 45 12 T 90 9 T 120 4" stroke="#8B5CF6" stroke-width="2.5" fill="none"/></svg>
       </div>
+
       <div class="kpi-card pos">
-        <div class="kpi-title">Chỉ Số CSAT Score Toàn Shop</div>
+        <div class="kpi-head">
+          <div class="kpi-title">Điểm Hài Lòng (CSAT)</div>
+          <div class="kpi-icon-badge" style="background:rgba(16,185,129,0.2); color:#34D399;">⭐</div>
+        </div>
         <div class="kpi-value" style="color:var(--pos);">${hasData ? fmtNum(avgRating) + ' / 5.0' : '—'}</div>
-        <div class="kpi-sub">Điểm hài lòng trung bình trọng số</div>
+        <div class="kpi-sub">Càng gần 5.0 khách càng yêu thích shop</div>
+        <svg class="kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none"><path d="M0 18 Q 30 22, 55 11 T 95 7 T 120 5" stroke="#10B981" stroke-width="2.5" fill="none"/></svg>
       </div>
-      <div class="kpi-card pos">
-        <div class="kpi-title">Tỷ Lệ Tích Cực Tăng Trưởng (%)</div>
-        <div class="kpi-value" style="color:var(--pos);">${hasData ? fmtPct(pos.pct) : '—'}</div>
-        <div class="kpi-sub">${pos.count} Đánh giá 4-5 sao</div>
+
+      <div class="kpi-card warn">
+        <div class="kpi-head">
+          <div class="kpi-title">Tỷ Lệ Khách Khen (4-5★)</div>
+          <div class="kpi-icon-badge" style="background:rgba(245,158,11,0.2); color:#FBBF24;">🔥</div>
+        </div>
+        <div class="kpi-value" style="color:var(--warn);">${hasData ? fmtPct(pos.pct) : '—'}</div>
+        <div class="kpi-sub">${pos.count} khách hài lòng sẵn sàng mua lại</div>
+        <svg class="kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none"><path d="M0 20 Q 28 14, 60 15 T 98 6 T 120 3" stroke="#F59E0B" stroke-width="2.5" fill="none"/></svg>
       </div>
+
       <div class="kpi-card neg">
-        <div class="kpi-title">Thất Thoát Doanh Thu Dự Báo</div>
+        <div class="kpi-head">
+          <div class="kpi-title">Nguy Cơ Mất Tiền (Đổi/Trả)</div>
+          <div class="kpi-icon-badge" style="background:rgba(244,63,94,0.2); color:#FB7185;">💸</div>
+        </div>
         <div class="kpi-value" style="color:var(--neg);">${D.estimatedLeakageVnd > 0 ? '~' + fmtVnd(D.estimatedLeakageVnd) : (hasData ? 'Chưa có cột giá' : '—')}</div>
-        <div class="kpi-sub" style="color:var(--neg);">${D.estimatedLeakageVnd > 0 ? 'Tính từ phản hồi 1-2 sao × đơn giá thật' : 'Nạp dữ liệu có giá sản phẩm để định lượng'}</div>
+        <div class="kpi-sub" style="color:var(--neg);">${D.estimatedLeakageVnd > 0 ? 'Tiền thất thoát nếu không xử lý đơn 1-2★' : 'Nạp thêm cột giá bán để tự tính ra tiền'}</div>
+        <svg class="kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none"><path d="M0 8 Q 30 12, 58 18 T 96 14 T 120 22" stroke="#FB7185" stroke-width="2.5" fill="none"/></svg>
       </div>
     </div>
 
@@ -1073,6 +1300,21 @@ const VIEWS = {
     }).join("") : `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có dữ liệu đánh giá để phân rã khía cạnh ABSA.</td></tr>`;
 
     return `
+    <div class="explain-strip">
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(244,63,94,0.2); color:#FB7185;">🔍</div>
+        <div><b>ABSA là gì?</b><br><span style="color:var(--text-muted);">Thay vì chỉ đếm khen/chê chung chung, AI bóc tách rõ khách chê <b>Vải, Size, Ship hay CSKH</b>.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(139,92,246,0.2); color:#C4B5FD;">🧠</div>
+        <div><b>Chữ tô đỏ đậm:</b><br><span style="color:var(--text-muted);">Là đúng cụm từ "độc hại" khiến khách quyết định bấm hoàn hàng.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(245,158,11,0.2); color:#FBBF24;">💸</div>
+        <div><b>Quy đổi ra tiền mặt:</b><br><span style="color:var(--text-muted);">Biết lỗi nào đang làm mất nhiều tiền nhất để ưu tiên sửa trước!</span></div>
+      </div>
+    </div>
+
     <!-- SECTION 1: DEEP LEARNING TRANSFORMER ATTENTION WEIGHTS -->
     <div class="card quant-card" style="margin-bottom:20px;">
       <h2>🧠 Ma Trận Trọng Số Chú Ý Transformer (Bi-LSTM + Attention Weights α_i)</h2>
@@ -1124,6 +1366,17 @@ const VIEWS = {
 
   unit() {
     return `
+    <div class="explain-strip">
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(16,185,129,0.2); color:#34D399;">💰</div>
+        <div><b>Lợi Nhuận Ròng:</b><br><span style="color:var(--text-muted);">Tiền thật còn bỏ túi trên 1 đơn sau khi trừ hết giá vốn, phí sàn, ads & hoàn hàng.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(245,158,11,0.2); color:#FBBF24;">🚦</div>
+        <div><b>Ngưỡng CAC Tối Đa:</b><br><span style="color:var(--text-muted);">Tiền quảng cáo tối đa được chạy cho 1 đơn — chi vượt mức này là bị lỗ!</span></div>
+      </div>
+    </div>
+
     <div class="card" style="margin-bottom:20px;">
       <h2>💰 Mô Phỏng Định Lượng Tài Chính Đơn Hàng (Unit Economics Model)</h2>
       <div class="sub">Nhập thông số tài chính thực tế sản phẩm của bạn để tính Lợi nhuận ròng, Điểm hòa vốn & Ngưỡng CAC tối đa</div>
@@ -1181,6 +1434,21 @@ const VIEWS = {
 
   predictive() {
     return `
+    <div class="explain-strip">
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(16,185,129,0.2); color:#34D399;">📈</div>
+        <div><b>Đường Xanh Lá (Cơ Sở):</b><br><span style="color:var(--text-muted);">Kịch bản có khả năng xảy ra cao nhất trong 7–90 ngày tới.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(244,63,94,0.2); color:#FB7185;">🚨</div>
+        <div><b>Đường Đỏ Đứt Nét (Stress-Test):</b><br><span style="color:var(--text-muted);">Kịch bản xấu nhất nếu hàng bị lỗi hàng loạt — giúp bạn chuẩn bị trước.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(14,165,233,0.2); color:#38BDF8;">🎛️</div>
+        <div><b>Kéo 4 Thanh Trượt:</b><br><span style="color:var(--text-muted);">Thử thay đổi số ngày dự báo hoặc cú sốc thị trường để xem biểu đồ biến đổi ngay.</span></div>
+      </div>
+    </div>
+
     <!-- SECTION 0: INTERACTIVE TIME-SERIES HYPERPARAMETER CONTROLLER (v7) -->
     <div class="card quant-card" style="margin-bottom:20px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -1399,6 +1667,22 @@ const VIEWS = {
     }).join('') : `<tr><td colspan="5" style="text-align:center; padding:18px; color:var(--text-muted);">Chưa có điểm đau nào được phát hiện (hãy nạp dữ liệu đánh giá để AI tự sinh ma trận Vấn đề – Giải pháp).</td></tr>`;
 
     return `
+    <!-- PLAIN-VIETNAMESE VISUAL DECODER FOR NON-TECHNICAL SHOP OWNERS -->
+    <div class="explain-strip">
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(14,165,233,0.2); color:#38BDF8;">🌊</div>
+        <div><b>Vùng Xanh Biển (Đáy Sâu):</b><br><span style="color:var(--text-muted);">Giá bán đang hời hơn đối thủ, tiềm năng đẩy mạnh bán chạy.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(16,185,129,0.2); color:#34D399;">🟢</div>
+        <div><b>Vùng Đồng Bằng (Xanh Lá):</b><br><span style="color:var(--text-muted);">Giá và chất lượng cân bằng, vận hành ổn định, ít hoàn hàng.</span></div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-icon" style="background:rgba(244,63,94,0.2); color:#FB7185;">🌋</div>
+        <div><b>Đỉnh Núi Đỏ Cam (Cảnh Báo):</b><br><span style="color:var(--text-muted);">Giá đang quá cao so với chất lượng hoặc nhiều lỗi ➔ dễ nổ hoàn đơn!</span></div>
+      </div>
+    </div>
+
     <!-- SECTION 0: INTERACTIVE LLM AUDIT CONTROLLER -->
     <div class="card quant-card" style="margin-bottom:20px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -2368,10 +2652,10 @@ function getTopographicColor(h, minH = -3.0, maxH = 3.5) {
 // live Raycaster hover tooltips & 4 switchable studio backdrops.
 // -----------------------------------------------------------------------------
 const BACKDROPS_3D = {
-  aurora:   { bg: "radial-gradient(ellipse at 50% 20%, #15264f 0%, #091128 58%, #040713 100%)", fog: 0x091128, grid1: 0x10b981, grid2: 0x243b6b, particle: 0x38bdf8 },
-  oceanic:  { bg: "radial-gradient(ellipse at 50% 15%, #0a3a52 0%, #061d30 58%, #020c17 100%)", fog: 0x061d30, grid1: 0x06b6d4, grid2: 0x164e63, particle: 0x22d3ee },
-  obsidian: { bg: "radial-gradient(ellipse at 50% 20%, #2a133d 0%, #13091f 58%, #07030d 100%)", fog: 0x13091f, grid1: 0xa855f7, grid2: 0x3b1d5a, particle: 0xe879f9 },
-  arctic:   { bg: "radial-gradient(ellipse at 50% 20%, #e0f2fe 0%, #cbd5e1 65%, #94a3b8 100%)", fog: 0xcbd5e1, grid1: 0x0284c7, grid2: 0x64748b, particle: 0x0f172a }
+  aurora:   { bg: "radial-gradient(ellipse at 50% 18%, #2e1065 0%, #110c2e 55%, #060414 100%)", fog: 0x110c2e, grid1: 0xa855f7, grid2: 0x312e81, particle: 0x38bdf8 },
+  oceanic:  { bg: "radial-gradient(ellipse at 50% 15%, #0c4a6e 0%, #071f36 58%, #020b16 100%)", fog: 0x071f36, grid1: 0x06b6d4, grid2: 0x164e63, particle: 0x22d3ee },
+  obsidian: { bg: "radial-gradient(ellipse at 50% 20%, #4c1d24 0%, #1c0b1e 58%, #09030d 100%)", fog: 0x1c0b1e, grid1: 0xf59e0b, grid2: 0x581c87, particle: 0xfb7185 },
+  arctic:   { bg: "radial-gradient(ellipse at 50% 20%, #eef2ff 0%, #dbeafe 60%, #cbd5e1 100%)", fog: 0xdbeafe, grid1: 0x6366f1, grid2: 0x94a3b8, particle: 0x7c3aed }
 };
 
 function set3dBackdrop(themeKey) {
@@ -3500,13 +3784,28 @@ $("#nav").addEventListener("click", e => {
   }
 });
 
-$("#themeBtn").addEventListener("click", () => {
-  const isDark = document.documentElement.dataset.theme !== "light";
-  document.documentElement.dataset.theme = isDark ? "light" : "dark";
-  $("#themeBtn").textContent = isDark ? "☀️ Chế độ Sáng" : "🌓 Chế độ Tối";
-});
+// SIGNATURE MULTI-SKIN THEME ENGINE (Cosmic / Sunset / Sapphire / Pearl Light)
+function setAppSkin(skin) {
+  const valid = ['cosmic', 'sunset', 'sapphire', 'pearl'];
+  const chosen = valid.includes(skin) ? skin : 'cosmic';
+  document.documentElement.dataset.skin = chosen;
+  document.documentElement.dataset.theme = chosen === 'pearl' ? 'light' : 'dark';
+  localStorage.setItem('NEXUS_APP_SKIN', chosen);
+  valid.forEach(s => {
+    const el = document.getElementById('skin' + s.charAt(0).toUpperCase() + s.slice(1));
+    if (el) el.classList.toggle('active', s === chosen);
+  });
+  // Harmonize 3D backdrop automatically when skin changes
+  const map3d = { cosmic: 'aurora', sunset: 'obsidian', sapphire: 'oceanic', pearl: 'arctic' };
+  scene3dTheme = map3d[chosen] || 'aurora';
+  if (currentView === 'opportunities') {
+    if (threeAnimId) { cancelAnimationFrame(threeAnimId); threeAnimId = null; }
+    init3dRealQuantCanvas();
+  }
+}
 
 // INITIAL BOOTSTRAP (Hỗ trợ deep-link #hybrid_hub, #opportunities...)
+setAppSkin(localStorage.getItem('NEXUS_APP_SKIN') || 'cosmic');
 buildNav();
 checkApiHealth();
 const initialHash = (location.hash || "").replace("#", "");
