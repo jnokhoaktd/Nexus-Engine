@@ -18,6 +18,8 @@ if str(MONOREPO_ROOT) not in sys.path:
 from shared.schemas import (  # noqa: E402
     HealthResponse,
     IntegrationStatus,
+    QuantRunRequest,
+    QuantRunResult,
     UserRole,
     WsClientEvent,
 )
@@ -139,6 +141,37 @@ async def health() -> HealthResponse:
         timestamp=datetime.now(timezone.utc),
         sqlite_ready=sqlite_ok,
         integrations=integrations,
+    )
+
+
+@app.post("/api/quant/run", response_model=QuantRunResult)
+async def run_quant_engine(req: QuantRunRequest) -> QuantRunResult:
+    """Deterministic Python Quant Engine (strictly separated from LLM)."""
+    price_k = float(req.params.get("price_k", 320.0))
+    complaint_p = float(req.params.get("complaint_p", 0.14))
+    demand_30d = float(req.params.get("demand_30d", 4200.0))
+    r_hw = 0.085
+    expected_r = min(0.45, r_hw + 0.62 * complaint_p)
+    cm_i = price_k - (price_k * 0.74 + expected_r * 42.0 * 2.1)
+    z_score = 0.78 - (complaint_p - 0.10) * 4.4 - (price_k - 320.0) / 280.0
+    rar_m = (demand_30d * (price_k / 1000.0) * expected_r) / 100.0
+    survival = max(0.25, 0.86 - complaint_p * 1.15)
+    clv_k = cm_i * 6.5 * survival - 85.0
+
+    return QuantRunResult(
+        model_type=req.model_type,
+        is_demo=req.dataset_name.startswith("demo"),
+        summary={
+            "expected_return_rate": round(expected_r, 4),
+            "cm_i_k": round(cm_i, 2),
+            "z_score": round(z_score, 3),
+            "rar_30d_million": round(rar_m, 2),
+            "clv_k": round(clv_k, 1),
+        },
+        diagnostics={
+            "llm_touching_math": False,
+            "compliance": "Luật BVDLCN 91/2025/QH15",
+        },
     )
 
 
