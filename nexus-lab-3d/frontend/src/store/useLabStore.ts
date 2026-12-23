@@ -1,5 +1,13 @@
 import { create } from 'zustand';
-import { AvatarAction, HealthResponse, PlayerState, StationId, UserRole } from '../types/lab';
+import {
+  AvatarAction,
+  HealthResponse,
+  PlayerState,
+  PRIORITY_SYMBOLS,
+  RoomZone,
+  StationId,
+  UserRole,
+} from '../types/lab';
 
 export interface ChatMessage {
   id: string;
@@ -15,16 +23,28 @@ export interface ActivityLog {
   text: string;
 }
 
-const initialRoomFromUrl =
-  typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('room') || 'QUANT-LAB-01'
-    : 'QUANT-LAB-01';
+const urlParams =
+  typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+
+const initialRoomFromUrl = urlParams?.get('room') || 'NEXUS-OPEN-01';
+const initialSymbolFromUrl = urlParams?.get('symbol') || PRIORITY_SYMBOLS[0].tvSymbol;
+const initialZoneFromUrl: RoomZone = urlParams?.get('zone') === 'ai' ? 'ai' : 'quant';
 
 interface LabStore {
   displayName: string;
   role: UserRole;
   roomCode: string;
+  activeZone: RoomZone;
   customAvatarUrl: string | null;
+
+  // Shared TradingView Chart Stage (visible to everyone in meeting!)
+  activeTvSymbol: string;
+  chartStageOpen: boolean;
+
+  // Discord-style Screen Share (real MediaStream via getDisplayMedia!)
+  screenStream: MediaStream | null;
+  screenStageOpen: boolean;
+  screenSharerName: string | null;
 
   health: HealthResponse | null;
   backendOnline: boolean;
@@ -49,7 +69,15 @@ interface LabStore {
 
   setIdentity: (name: string, role: UserRole) => void;
   setRoomCode: (code: string) => void;
+  setActiveZone: (zone: RoomZone) => void;
   setCustomAvatarUrl: (url: string | null) => void;
+
+  selectTvSymbol: (tvSymbol: string, openStage?: boolean) => void;
+  setChartStageOpen: (open: boolean) => void;
+
+  setScreenShare: (stream: MediaStream | null, sharerName?: string | null) => void;
+  setScreenStageOpen: (open: boolean) => void;
+
   setHealth: (health: HealthResponse | null, online: boolean) => void;
   setWsConnected: (connected: boolean) => void;
   setNearbyStation: (station: StationId | null) => void;
@@ -67,10 +95,18 @@ interface LabStore {
 }
 
 export const useLabStore = create<LabStore>((set) => ({
-  displayName: 'Quant Trader',
+  displayName: 'Quant & AI Builder',
   role: 'Quant Researcher',
   roomCode: initialRoomFromUrl,
+  activeZone: initialZoneFromUrl,
   customAvatarUrl: null,
+
+  activeTvSymbol: initialSymbolFromUrl,
+  chartStageOpen: false,
+
+  screenStream: null,
+  screenStageOpen: false,
+  screenSharerName: null,
 
   health: null,
   backendOnline: false,
@@ -79,7 +115,7 @@ export const useLabStore = create<LabStore>((set) => ({
   nearbyStation: null,
   activeDrawer: null,
 
-  localPosition: [0, 0, 1.8],
+  localPosition: initialZoneFromUrl === 'ai' ? [6.5, 0, 0.4] : [-6.5, 0, 0.4],
   localRotationY: Math.PI,
   avatarAction: 'idle',
   moveTarget: null,
@@ -89,8 +125,8 @@ export const useLabStore = create<LabStore>((set) => ({
   chatMessages: [
     {
       id: 'welcome-1',
-      sender: 'Nexus Quant Desk',
-      text: 'Chào mừng vào Nexus AI & Quant Trading Lab 3D! Click xuống sàn hoặc dùng WASD để di chuyển, mở Bảng Bloomberg hoặc Trạm Backtest ngay.',
+      sender: 'Nexus Open Lab',
+      text: 'Chào mừng vào 2 gian phòng liền kề: Phòng Quant Trading (trái) & Phòng AI Research Online (phải). Bấm mã NAS100 / XAUUSD / BTCUSDT để chiếu chart TradingView trực tiếp hoặc bấm Share Màn Hình kiểu Discord!',
       timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
     },
   ],
@@ -99,18 +135,40 @@ export const useLabStore = create<LabStore>((set) => ({
       id: 'log-0',
       time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       station: 'System',
-      text: 'Khởi tạo Nexus AI & Quant Trading Lab 3D — Bloomberg Feed & Backtest Engine sẵn sàng.',
+      text: 'Sẵn sàng 2 gian phòng: Quant Trading Floor & AI Research Collab Room (Open-Source).',
     },
   ],
 
   setIdentity: (displayName, role) => set({ displayName, role }),
   setRoomCode: (roomCode) => set({ roomCode }),
+  setActiveZone: (activeZone) => set({ activeZone }),
   setCustomAvatarUrl: (customAvatarUrl) => set({ customAvatarUrl }),
+
+  selectTvSymbol: (activeTvSymbol, openStage = true) =>
+    set((state) => ({
+      activeTvSymbol,
+      chartStageOpen: openStage ? true : state.chartStageOpen,
+    })),
+  setChartStageOpen: (chartStageOpen) => set({ chartStageOpen }),
+
+  setScreenShare: (screenStream, sharerName = null) =>
+    set({
+      screenStream,
+      screenSharerName: sharerName,
+      screenStageOpen: Boolean(screenStream),
+    }),
+  setScreenStageOpen: (screenStageOpen) => set({ screenStageOpen }),
+
   setHealth: (health, backendOnline) => set({ health, backendOnline }),
   setWsConnected: (wsConnected) => set({ wsConnected }),
   setNearbyStation: (nearbyStation) => set({ nearbyStation }),
   openDrawer: (activeDrawer) => set({ activeDrawer }),
-  setLocalTransform: (localPosition, localRotationY) => set({ localPosition, localRotationY }),
+  setLocalTransform: (localPosition, localRotationY) =>
+    set({
+      localPosition,
+      localRotationY,
+      activeZone: localPosition[0] < 0 ? 'quant' : 'ai',
+    }),
   setAvatarAction: (avatarAction) => set({ avatarAction }),
   commandWalkTo: (moveTarget, pendingActionAtTarget = null) =>
     set({ moveTarget, pendingActionAtTarget }),

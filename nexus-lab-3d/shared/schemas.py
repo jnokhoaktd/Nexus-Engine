@@ -26,6 +26,7 @@ class UserRole(str, Enum):
     AI_ENG = "AI Engineer"
     PM = "Portfolio Manager"
     TRADER = "Trader"
+    CONTRIBUTOR = "Open-Source Contributor"
 
 
 class IntegrationStatus(BaseModel):
@@ -61,23 +62,35 @@ class PlayerState(BaseModel):
 
 
 class WsClientEvent(BaseModel):
-    type: Literal["join", "move", "station", "chat"]
+    type: Literal["join", "move", "station", "chat", "chart_sync", "screen_signal"]
     display_name: str | None = None
     role: UserRole | None = None
     position: tuple[float, float, float] | None = None
     rotation_y: float | None = None
     active_station: StationId | None = None
     message: str | None = None
+    tv_symbol: str | None = None
+    signal_payload: dict[str, Any] | None = None
 
 
 class WsServerEvent(BaseModel):
-    type: Literal["room_state", "player_joined", "player_moved", "player_left", "chat"]
+    type: Literal[
+        "room_state",
+        "player_joined",
+        "player_moved",
+        "player_left",
+        "chat",
+        "chart_sync",
+        "screen_signal",
+    ]
     room_code: str
     client_id: str | None = None
     players: list[PlayerState] = Field(default_factory=list)
     player: PlayerState | None = None
     message: str | None = None
     sender_name: str | None = None
+    tv_symbol: str | None = None
+    signal_payload: dict[str, Any] | None = None
     timestamp: datetime
 
 

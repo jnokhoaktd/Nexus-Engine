@@ -6,7 +6,9 @@ export type StationId =
   | 'dev'
   | 'meet';
 
-export type UserRole = 'Quant Researcher' | 'AI Engineer' | 'Portfolio Manager' | 'Trader';
+export type RoomZone = 'quant' | 'ai';
+
+export type UserRole = 'Quant Researcher' | 'AI Engineer' | 'Portfolio Manager' | 'Trader' | 'Open-Source Contributor';
 
 export type AvatarAction =
   | 'idle'
@@ -16,6 +18,68 @@ export type AvatarAction =
   | 'write_paper'
   | 'experiment'
   | 'meeting';
+
+export interface MarketSymbolConfig {
+  id: string;
+  label: string;
+  shortName: string;
+  tvSymbol: string;
+  binanceSymbol?: string;
+  category: 'Index' | 'Commodity' | 'Crypto' | 'Equity' | 'FX';
+  priority?: boolean;
+}
+
+export const PRIORITY_SYMBOLS: MarketSymbolConfig[] = [
+  {
+    id: 'NDX',
+    label: 'NASDAQ 100',
+    shortName: 'NAS100',
+    tvSymbol: 'PEPPERSTONE:NAS100',
+    category: 'Index',
+    priority: true,
+  },
+  {
+    id: 'XAUUSD',
+    label: 'XAU / USD (Vàng)',
+    shortName: 'XAU/USD',
+    tvSymbol: 'OANDA:XAUUSD',
+    binanceSymbol: 'PAXGUSDT',
+    category: 'Commodity',
+    priority: true,
+  },
+  {
+    id: 'BTCUSDT',
+    label: 'BTC / USDT',
+    shortName: 'BTC/USDT',
+    tvSymbol: 'BINANCE:BTCUSDT',
+    binanceSymbol: 'BTCUSDT',
+    category: 'Crypto',
+    priority: true,
+  },
+  {
+    id: 'ETHUSDT',
+    label: 'ETH / USDT',
+    shortName: 'ETH/USDT',
+    tvSymbol: 'BINANCE:ETHUSDT',
+    binanceSymbol: 'ETHUSDT',
+    category: 'Crypto',
+  },
+  {
+    id: 'NVDA',
+    label: 'NVIDIA (NVDA)',
+    shortName: 'NVDA',
+    tvSymbol: 'NASDAQ:NVDA',
+    category: 'Equity',
+  },
+  {
+    id: 'EURUSD',
+    label: 'EUR / USD',
+    shortName: 'EUR/USD',
+    tvSymbol: 'OANDA:EURUSD',
+    binanceSymbol: 'EURUSDT',
+    category: 'FX',
+  },
+];
 
 export interface IntegrationStatus {
   key: string;
@@ -47,6 +111,7 @@ export interface PlayerState {
 
 export interface StationConfig {
   id: StationId;
+  zone: RoomZone;
   name: string;
   shortLabel: string;
   subtitle: string;
@@ -60,36 +125,42 @@ export interface StationConfig {
 }
 
 export const ACTION_META: Record<AvatarAction, { label: string; emoji: string; desc: string }> = {
-  idle: { label: 'Đứng quan sát', emoji: '🧍', desc: 'Quan sát sàn Quant & AI Lab' },
-  walk: { label: 'Đi dạo Lab', emoji: '🚶', desc: 'Di chuyển giữa các trạm' },
-  sit_laptop: { label: 'Ngồi mở Laptop', emoji: '💻', desc: 'Viết bot & theo dõi Terminal' },
-  read_paper: { label: 'Đọc báo AI/Quant', emoji: '📖', desc: 'Nghiên cứu paper ML & Alpha' },
-  write_paper: { label: 'Viết chiến lược', emoji: '✍️', desc: 'Ghi chép Research Note & Alpha Spec' },
+  idle: { label: 'Đứng quan sát', emoji: '🧍', desc: 'Quan sát 2 gian phòng 3D' },
+  walk: { label: 'Đi dạo 2 phòng', emoji: '🚶', desc: 'Di chuyển giữa Quant & AI Lab' },
+  sit_laptop: { label: 'Ngồi mở Laptop', emoji: '💻', desc: 'Xem TradingView & lập trình' },
+  read_paper: { label: 'Đọc báo AI/Quant', emoji: '📖', desc: 'Đọc paper khoa học & trích dẫn' },
+  write_paper: { label: 'Viết bài / Spec', emoji: '✍️', desc: 'Soạn thảo nghiên cứu & chiến lược' },
   experiment: { label: 'Chạy Backtest', emoji: '🧪', desc: 'Kiểm thử chiến lược & Monte Carlo' },
-  meeting: { label: 'Thảo luận Desk', emoji: '🤝', desc: 'Họp nhóm giao dịch & quản trị rủi ro' },
+  meeting: { label: 'Họp & Share màn hình', emoji: '🤝', desc: 'Thảo luận nhóm & xem chart chung' },
 };
 
+// Two connected wings:
+// LEFT WING (x: -14 .. -0.5): QUANT TRADING ROOM
+// RIGHT WING (x: +0.5 .. +14): AI RESEARCH & ONLINE COLLAB ROOM
 export const LAB_STATIONS: StationConfig[] = [
+  // === LEFT WING: QUANT TRADING ROOM ===
   {
     id: 'datacenter',
-    name: 'Bảng Bloomberg & Dữ Liệu',
-    shortLabel: 'Bloomberg Terminal',
-    subtitle: 'Bảng giá thị trường trực tiếp, World Bank Macro API, làm sạch SHA-256 & Stata .do',
-    position: [7.4, 0, -4.8],
-    seatPosition: [7.4, 0, -3.55],
+    zone: 'quant',
+    name: 'Bloomberg & TradingView',
+    shortLabel: 'Quant Terminal',
+    subtitle: 'Bấm bất kỳ mã nào (NAS100, XAU/USD, BTC/USDT) để mở chart TradingView trực tiếp chiếu cho cả phòng',
+    position: [-9.2, 0, -4.6],
+    seatPosition: [-9.2, 0, -3.3],
     seatRotationY: Math.PI,
     defaultAction: 'sit_laptop',
-    actionLabel: 'Mở Bloomberg',
+    actionLabel: 'Mở TradingView',
     color: '#D97706',
     integrationKey: 'datacenter',
   },
   {
     id: 'quant',
-    name: 'Trạm Backtest & AI Engine',
-    shortLabel: 'Backtest & AI Rack',
-    subtitle: 'Động cơ Backtest (Equity Curve, Sharpe, Drawdown, Monte Carlo) + AI Hub & Colab',
-    position: [-7.4, 0, 3.4],
-    seatPosition: [-7.4, 0, 4.65],
+    zone: 'quant',
+    name: 'Trạm Backtest Engine',
+    shortLabel: 'Backtest Rack',
+    subtitle: 'Động cơ Backtest (Equity Curve, Sharpe, Drawdown, Monte Carlo) + xuất Colab .ipynb',
+    position: [-9.2, 0, 3.6],
+    seatPosition: [-9.2, 0, 4.9],
     seatRotationY: Math.PI,
     defaultAction: 'experiment',
     actionLabel: 'Chạy Backtest',
@@ -97,12 +168,29 @@ export const LAB_STATIONS: StationConfig[] = [
     integrationKey: 'ollama',
   },
   {
+    id: 'dev',
+    zone: 'quant',
+    name: 'Bàn Code & Mã Nguồn Mở',
+    shortLabel: 'Open-Source Dev',
+    subtitle: 'GitHub REST API, đóng góp giao diện AI Lab mã nguồn mở & deep-link VS Code',
+    position: [-3.4, 0, 3.6],
+    seatPosition: [-3.4, 0, 4.9],
+    seatRotationY: Math.PI,
+    defaultAction: 'sit_laptop',
+    actionLabel: 'Mở Laptop code',
+    color: '#4F46E5',
+    integrationKey: 'github',
+  },
+
+  // === RIGHT WING: AI RESEARCH & ONLINE FRIENDS ROOM ===
+  {
     id: 'library',
-    name: 'Thư Viện AI & Quant Papers',
+    zone: 'ai',
+    name: 'Thư Viện AI & Papers',
     shortLabel: 'AI Research Desk',
-    subtitle: 'Tìm bài báo AI / Quantitative Finance thật qua OpenAlex & CrossRef API + APA 7th',
-    position: [-7.4, 0, -4.8],
-    seatPosition: [-7.4, 0, -3.55],
+    subtitle: 'Tìm bài báo AI & khoa học thật qua OpenAlex, CrossRef API, trích dẫn APA 7th & Google Scholar',
+    position: [3.6, 0, -4.6],
+    seatPosition: [3.6, 0, -3.3],
     seatRotationY: Math.PI,
     defaultAction: 'read_paper',
     actionLabel: 'Ngồi đọc báo',
@@ -111,40 +199,29 @@ export const LAB_STATIONS: StationConfig[] = [
   },
   {
     id: 'drive',
-    name: 'Kho Chiến Lược & Tài Liệu',
-    shortLabel: 'Strategy Vault',
-    subtitle: 'Quản lý tài liệu Google Drive OAuth 2.0 & Trình viết Strategy Memo / Alpha Spec',
-    position: [0, 0, -6.1],
-    seatPosition: [0, 0, -4.85],
+    zone: 'ai',
+    name: 'Kho Nghiên Cứu & Viết Bài',
+    shortLabel: 'Research Vault',
+    subtitle: 'Google Drive OAuth 2.0 & Trình soạn thảo bài báo / chiến lược chung cho nhóm',
+    position: [9.4, 0, -4.6],
+    seatPosition: [9.4, 0, -3.3],
     seatRotationY: Math.PI,
     defaultAction: 'write_paper',
-    actionLabel: 'Viết chiến lược',
+    actionLabel: 'Ngồi viết bài',
     color: '#0284C7',
     integrationKey: 'drive',
   },
   {
-    id: 'dev',
-    name: 'Bàn Lập Trình Algo',
-    shortLabel: 'Algo Dev Desk',
-    subtitle: 'GitHub REST API thật, theo dõi CI/CD Actions, deep-link VS Code & Nhật ký hệ thống',
-    position: [7.4, 0, 3.4],
-    seatPosition: [7.4, 0, 4.65],
-    seatRotationY: Math.PI,
-    defaultAction: 'sit_laptop',
-    actionLabel: 'Mở Laptop code',
-    color: '#4F46E5',
-    integrationKey: 'github',
-  },
-  {
     id: 'meet',
-    name: 'Sàn Giao Dịch & Phòng Họp',
-    shortLabel: 'Trading Lounge',
-    subtitle: 'Kết nối cộng sự Quant/AI, link mời phòng, Google Meet & Bảng trắng nhận định thị trường',
-    position: [0, 0, 6.2],
-    seatPosition: [0, 0, 4.8],
+    zone: 'ai',
+    name: 'Phòng Họp & Share Màn Hình',
+    shortLabel: 'Discord Stage & Meet',
+    subtitle: 'Mời bạn bè thật vào phòng, Share màn hình kiểu Discord, chiếu Chart chung & Google Meet',
+    position: [6.8, 0, 3.8],
+    seatPosition: [6.8, 0, 2.3],
     seatRotationY: 0,
     defaultAction: 'meeting',
-    actionLabel: 'Họp Trading Desk',
+    actionLabel: 'Họp & Share màn hình',
     color: '#0D9488',
     integrationKey: 'meet',
   },

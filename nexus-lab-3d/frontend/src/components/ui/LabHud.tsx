@@ -1,24 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  Activity,
-  BarChart3,
+  Check,
   Compass,
-  FlaskConical,
+  GitBranch,
   MessageSquare,
+  MonitorUp,
   Send,
   Sparkles,
+  StopCircle,
+  TrendingUp,
   Upload,
+  UserPlus,
   Users,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
-import { ACTION_META, AvatarAction, LAB_STATIONS } from '../../types/lab';
+import { ACTION_META, AvatarAction, LAB_STATIONS, PRIORITY_SYMBOLS, RoomZone } from '../../types/lab';
 import { useLabStore } from '../../store/useLabStore';
-import { IS_PUBLIC_HTTPS } from '../../services/api';
 
 interface LabHudProps {
   onSendChat: (text: string) => void;
   onRefreshHealth: () => void;
+  onBroadcastSymbol: (tvSymbol: string) => void;
+  onStartScreenShare: () => void;
+  onStopScreenShare: () => void;
 }
 
 const QUICK_ACTIONS: { action: AvatarAction; targetStation?: (typeof LAB_STATIONS)[number]['id'] }[] = [
@@ -30,22 +33,25 @@ const QUICK_ACTIONS: { action: AvatarAction; targetStation?: (typeof LAB_STATION
   { action: 'idle' },
 ];
 
-interface MiniTicker {
-  label: string;
-  price: string;
-  pct: number;
-}
-
-export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) => {
+export const LabHud: React.FC<LabHudProps> = ({
+  onSendChat,
+  onBroadcastSymbol,
+  onStartScreenShare,
+  onStopScreenShare,
+}) => {
   const displayName = useLabStore((s) => s.displayName);
   const role = useLabStore((s) => s.role);
   const roomCode = useLabStore((s) => s.roomCode);
-  const backendOnline = useLabStore((s) => s.backendOnline);
-  const wsConnected = useLabStore((s) => s.wsConnected);
+  const activeZone = useLabStore((s) => s.activeZone);
+  const activeTvSymbol = useLabStore((s) => s.activeTvSymbol);
+  const screenStream = useLabStore((s) => s.screenStream);
   const nearbyStation = useLabStore((s) => s.nearbyStation);
   const activeDrawer = useLabStore((s) => s.activeDrawer);
   const avatarAction = useLabStore((s) => s.avatarAction);
+
   const openDrawer = useLabStore((s) => s.openDrawer);
+  const selectTvSymbol = useLabStore((s) => s.selectTvSymbol);
+  const setScreenStageOpen = useLabStore((s) => s.setScreenStageOpen);
   const setAvatarAction = useLabStore((s) => s.setAvatarAction);
   const commandWalkTo = useLabStore((s) => s.commandWalkTo);
   const remotePlayers = useLabStore((s) => s.remotePlayers);
@@ -54,39 +60,8 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
-  const [tickers, setTickers] = useState<MiniTicker[]>([
-    { label: 'BTC', price: '96,420', pct: 2.41 },
-    { label: 'ETH', price: '3,485', pct: 1.85 },
-    { label: 'GOLD', price: '2,668', pct: 0.74 },
-    { label: 'SOL', price: '214.8', pct: 4.12 },
-  ]);
+  const [copiedInvite, setCopiedInvite] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const loadTopTape = async () => {
-      try {
-        const syms = ['BTCUSDT', 'ETHUSDT', 'PAXGUSDT', 'SOLUSDT'];
-        const resp = await fetch(
-          `https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`
-        );
-        if (!resp.ok) return;
-        const data = await resp.json();
-        const names: Record<string, string> = { BTCUSDT: 'BTC', ETHUSDT: 'ETH', PAXGUSDT: 'GOLD', SOLUSDT: 'SOL' };
-        setTickers(
-          (data || []).map((d: any) => ({
-            label: names[d.symbol] || d.symbol,
-            price: Number(d.lastPrice).toLocaleString('en-US', { maximumFractionDigits: 1 }),
-            pct: Number(d.priceChangePercent),
-          }))
-        );
-      } catch {
-        // keep initial snapshot
-      }
-    };
-    loadTopTape();
-    const t = window.setInterval(loadTopTape, 30000);
-    return () => window.clearInterval(t);
-  }, []);
 
   const nearbyConfig = LAB_STATIONS.find((s) => s.id === nearbyStation);
 
@@ -102,6 +77,27 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
     if (!trimmed) return;
     onSendChat(trimmed);
     setChatInput('');
+  };
+
+  const handleCopyInvite = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(
+      roomCode
+    )}&zone=${activeZone}&symbol=${encodeURIComponent(activeTvSymbol)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  const walkToZone = (zone: RoomZone) => {
+    openDrawer(null);
+    commandWalkTo(zone === 'quant' ? [-6.5, 0, 0.4] : [6.5, 0, 0.4], {
+      action: 'idle',
+      rotationY: Math.PI,
+    });
   };
 
   const triggerAction = (action: AvatarAction, targetStationId?: (typeof LAB_STATIONS)[number]['id']) => {
@@ -132,99 +128,144 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4">
-      {/* Top Bar + Bloomberg Tape */}
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          {/* Left: AI & Quant Trading Brand */}
-          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/95 px-4 py-2 text-white shadow-lg backdrop-blur-md">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 font-mono text-sm font-black text-slate-950">
-              NX
+      {/* Top Bar: 2-Room Switcher + Priority TradingView Chart Buttons + Discord Share + Invite + Open-Source */}
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        {/* Left: Brand + 2 Room Switcher */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/95 px-3.5 py-2 text-white shadow-lg backdrop-blur-md">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 font-mono text-sm font-black text-slate-950">
+            NX
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-sm font-extrabold tracking-wide text-white">NEXUS OPEN LAB 3D</h1>
+              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400">
+                OPEN-SOURCE
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-extrabold tracking-wide text-white">NEXUS AI &amp; QUANT LAB 3D</h1>
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-400">
-                  QUANT FLOOR
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-300">
-                {displayName} ({role}) • Phòng {roomCode}
-              </p>
-            </div>
+            <p className="text-[11px] text-slate-300">
+              {displayName} ({role}) • {roomCode}
+            </p>
           </div>
 
-          {/* Center: Live Bloomberg Mini Tape + Quick Bloomberg/Backtest Launchers */}
-          <div className="pointer-events-auto hidden items-center gap-2 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/92 px-3 py-1.5 font-mono text-[11px] text-white shadow-lg backdrop-blur-md xl:flex">
-            <span className="font-extrabold text-amber-400">BLOOMBERG LIVE:</span>
-            {tickers.map((tk) => (
-              <button
-                key={tk.label}
-                type="button"
-                onClick={() => goAndOpenStation('datacenter')}
-                className="flex items-center gap-1 rounded-lg bg-slate-900 px-2 py-1 hover:bg-slate-800"
-              >
-                <span className="font-bold text-slate-200">{tk.label}</span>
-                <span className="text-white">{tk.price}</span>
-                <span className={tk.pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                  {tk.pct >= 0 ? '+' : ''}{tk.pct.toFixed(1)}%
-                </span>
-              </button>
-            ))}
+          <div className="ml-1 flex rounded-xl bg-slate-900 p-1 text-xs font-bold">
             <button
               type="button"
-              onClick={() => goAndOpenStation('datacenter')}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-400"
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              Bloomberg
-            </button>
-            <button
-              type="button"
-              onClick={() => goAndOpenStation('quant')}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 font-bold text-slate-950 hover:bg-emerald-400"
-            >
-              <FlaskConical className="h-3.5 w-3.5" />
-              Backtest
-            </button>
-          </div>
-
-          {/* Right: Status & Avatar GLB */}
-          <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/92 px-3.5 py-2 shadow-sm backdrop-blur-md">
-            <button
-              type="button"
-              onClick={onRefreshHealth}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                backendOnline
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : IS_PUBLIC_HTTPS
-                  ? 'bg-sky-50 text-sky-800'
-                  : 'bg-amber-50 text-amber-800'
+              onClick={() => walkToZone('quant')}
+              className={`rounded-lg px-2.5 py-1 transition ${
+                activeZone === 'quant' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Activity className="h-3.5 w-3.5" />
-              {backendOnline ? 'Local Engine: Online' : 'Web Live (Market API)'}
+              📈 Phòng Quant
             </button>
-
-            <div className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${wsConnected ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-700'}`}>
-              {wsConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              <Users className="ml-1 h-3.5 w-3.5" />
-              {4 + remotePlayers.length}
-            </div>
-
-            <input ref={fileInputRef} type="file" accept=".glb,.gltf" className="hidden" onChange={handleUploadGlb} />
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-amber-500 hover:text-amber-700"
+              onClick={() => walkToZone('ai')}
+              className={`rounded-lg px-2.5 py-1 transition ${
+                activeZone === 'ai' ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white'
+              }`}
             >
-              <Upload className="h-3.5 w-3.5" />
-              Avatar .GLB
+              🤖 Phòng AI Lab
             </button>
           </div>
         </div>
+
+        {/* Center: Priority TradingView Direct Chart Bar (NAS100, XAU/USD, BTC/USDT) */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/95 px-3 py-2 font-mono text-[11px] text-white shadow-lg backdrop-blur-md">
+          <span className="inline-flex items-center gap-1 font-extrabold text-amber-400">
+            <TrendingUp className="h-3.5 w-3.5" />
+            TRADINGVIEW LIVE:
+          </span>
+          {PRIORITY_SYMBOLS.slice(0, 3).map((sym) => {
+            const active = activeTvSymbol === sym.tvSymbol;
+            return (
+              <button
+                key={sym.id}
+                type="button"
+                onClick={() => {
+                  selectTvSymbol(sym.tvSymbol, true);
+                  onBroadcastSymbol(sym.tvSymbol);
+                }}
+                className={`rounded-lg px-2.5 py-1 font-bold transition ${
+                  active
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/25'
+                }`}
+              >
+                ★ {sym.shortName}
+              </button>
+            );
+          })}
+
+          {!screenStream ? (
+            <button
+              type="button"
+              onClick={onStartScreenShare}
+              className="ml-1 inline-flex items-center gap-1 rounded-lg bg-teal-500 px-2.5 py-1 font-sans text-xs font-extrabold text-slate-950 hover:bg-teal-400"
+            >
+              <MonitorUp className="h-3.5 w-3.5" />
+              Share Màn Hình
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setScreenStageOpen(true)}
+                className="ml-1 inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 font-sans text-xs font-bold text-white hover:bg-rose-500"
+              >
+                ● Đang Share
+              </button>
+              <button
+                type="button"
+                onClick={onStopScreenShare}
+                className="rounded-lg bg-slate-800 p-1 text-rose-400 hover:bg-slate-700"
+                title="Dừng Share"
+              >
+                <StopCircle className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Right: Invite Real Friends + Open-Source Contribute + Avatar GLB */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-md">
+          <button
+            type="button"
+            onClick={handleCopyInvite}
+            className="inline-flex items-center gap-1 rounded-lg bg-[#0F4C81] px-2.5 py-1 text-xs font-bold text-white hover:bg-sky-800"
+          >
+            {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
+            {copiedInvite ? 'Đã copy link mời!' : 'Mời bạn bè'}
+          </button>
+
+          <a
+            href="https://github.com/jnokhoaktd/Nexus-Engine/tree/main/nexus-lab-3d"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+            title="Mã nguồn mở — Đóng góp xây dựng giao diện AI Lab"
+          >
+            <GitBranch className="h-3.5 w-3.5" />
+            Xây chung (OSS)
+          </a>
+
+          <div className="flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+            <Users className="h-3.5 w-3.5" />
+            {5 + remotePlayers.length}
+          </div>
+
+          <input ref={fileInputRef} type="file" accept=".glb,.gltf" className="hidden" onChange={handleUploadGlb} />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:border-amber-500"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            .GLB
+          </button>
+        </div>
       </div>
 
-      {/* Left Floating Game Action Panel */}
+      {/* Left Floating Character Gesture Controls */}
       <div className="pointer-events-auto my-auto flex flex-col gap-1.5 self-start rounded-2xl border border-slate-200/90 bg-white/92 p-2 shadow-md backdrop-blur-md">
         <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
           <Sparkles className="h-3.5 w-3.5 text-amber-600" />
@@ -266,13 +307,13 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
         </div>
       )}
 
-      {/* Bottom Dock */}
+      {/* Bottom Dock: Chat + 6 Stations across 2 Rooms */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="pointer-events-auto flex flex-col gap-2">
           {chatOpen && (
             <div className="w-80 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
               <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-1.5">
-                <span className="text-xs font-bold text-slate-800">Trading Desk Chat ({roomCode})</span>
+                <span className="text-xs font-bold text-slate-800">Room Chat ({roomCode})</span>
                 <button type="button" onClick={() => setChatOpen(false)} className="text-xs font-semibold text-slate-400 hover:text-slate-700">
                   Thu gọn
                 </button>
@@ -293,7 +334,7 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Nhắn tin với Quant Desk..."
+                  placeholder="Nhắn tin với cả 2 phòng..."
                   className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-amber-500"
                 />
                 <button type="submit" className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-amber-400 hover:bg-slate-800">
@@ -310,17 +351,16 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
               className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-amber-500"
             >
               <MessageSquare className="h-4 w-4 text-amber-600" />
-              Desk Chat ({chatMessages.length})
+              Chat ({chatMessages.length})
             </button>
-            <div className="hidden rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs text-slate-600 shadow-sm lg:block">
-              <span className="font-bold text-slate-800">Click sàn / WASD:</span> Đi lại •{' '}
-              <span className="font-bold text-slate-800">Kéo chuột:</span> Xoay 360° •{' '}
-              <span className="font-bold text-slate-800">Click trạm / E:</span> Mở Terminal
+            <div className="hidden rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs text-slate-600 shadow-sm xl:block">
+              <span className="font-bold text-slate-800">Click sàn / WASD:</span> Đi qua lại 2 phòng •{' '}
+              <span className="font-bold text-slate-800">Bấm mã:</span> Chiếu TradingView Live
             </div>
           </div>
         </div>
 
-        {/* 6 Stations Dock */}
+        {/* 6 Stations Dock grouped visually */}
         <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-700/80 bg-[#0A0E17]/92 p-1.5 shadow-lg backdrop-blur-md">
           <div className="flex items-center gap-1 px-2 text-xs font-bold text-amber-400">
             <Compass className="h-3.5 w-3.5" />
@@ -336,7 +376,9 @@ export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) =
                 className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                   active
                     ? 'bg-amber-500 text-slate-950 shadow-sm'
-                    : 'bg-slate-800/90 text-slate-200 hover:bg-slate-700 hover:text-white'
+                    : st.zone === 'quant'
+                    ? 'bg-slate-800/90 text-amber-200 hover:bg-slate-700'
+                    : 'bg-slate-800/90 text-sky-200 hover:bg-slate-700'
                 }`}
               >
                 {st.name}

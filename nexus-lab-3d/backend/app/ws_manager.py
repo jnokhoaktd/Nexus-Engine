@@ -136,6 +136,36 @@ class RoomManager:
                     timestamp=datetime.now(timezone.utc),
                 ),
             )
+            return
+
+        if event.type == "chart_sync" and event.tv_symbol:
+            await self.broadcast(
+                room_code,
+                WsServerEvent(
+                    type="chart_sync",
+                    room_code=room_code,
+                    client_id=client_id,
+                    sender_name=player.display_name,
+                    tv_symbol=event.tv_symbol[:40],
+                    timestamp=datetime.now(timezone.utc),
+                ),
+                exclude_client=client_id,
+            )
+            return
+
+        if event.type == "screen_signal" and event.signal_payload is not None:
+            await self.broadcast(
+                room_code,
+                WsServerEvent(
+                    type="screen_signal",
+                    room_code=room_code,
+                    client_id=client_id,
+                    sender_name=player.display_name,
+                    signal_payload=event.signal_payload,
+                    timestamp=datetime.now(timezone.utc),
+                ),
+                exclude_client=client_id,
+            )
 
     async def send_personal(self, websocket: WebSocket, event: WsServerEvent) -> None:
         await websocket.send_json(event.model_dump(mode="json"))

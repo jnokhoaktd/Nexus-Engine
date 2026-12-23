@@ -29,6 +29,7 @@ export interface WsRoomClient {
   sendMove: (position: [number, number, number], rotationY: number) => void;
   sendStation: (stationId: StationId | null) => void;
   sendChat: (message: string) => void;
+  sendChartSync: (tvSymbol: string) => void;
   close: () => void;
 }
 
@@ -47,6 +48,7 @@ export function connectLabRoom(params: {
       sendMove: () => {},
       sendStation: () => {},
       sendChat: () => {},
+      sendChartSync: () => {},
       close: () => {},
     };
   }
@@ -65,6 +67,7 @@ export function connectLabRoom(params: {
       sendMove: () => {},
       sendStation: () => {},
       sendChat: () => {},
+      sendChartSync: () => {},
       close: () => {},
     };
   }
@@ -97,6 +100,7 @@ export function connectLabRoom(params: {
     sendMove: (position, rotationY) => safeSend({ type: 'move', position, rotation_y: rotationY }),
     sendStation: (active_station) => safeSend({ type: 'station', active_station }),
     sendChat: (message) => safeSend({ type: 'chat', message }),
+    sendChartSync: (tv_symbol) => safeSend({ type: 'chart_sync', tv_symbol }),
     close: () => ws?.close(),
   };
 }

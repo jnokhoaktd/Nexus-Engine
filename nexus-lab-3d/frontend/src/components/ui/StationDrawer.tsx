@@ -9,7 +9,17 @@ import { QuantAiPanel } from '../stations/QuantAiPanel';
 import { DevPanel } from '../stations/DevPanel';
 import { MeetPanel } from '../stations/MeetPanel';
 
-export const StationDrawer: React.FC = () => {
+interface StationDrawerProps {
+  onBroadcastSymbol: (tvSymbol: string) => void;
+  onStartScreenShare: () => void;
+  onStopScreenShare: () => void;
+}
+
+export const StationDrawer: React.FC<StationDrawerProps> = ({
+  onBroadcastSymbol,
+  onStartScreenShare,
+  onStopScreenShare,
+}) => {
   const activeDrawer = useLabStore((s) => s.activeDrawer);
   const openDrawer = useLabStore((s) => s.openDrawer);
 
@@ -24,19 +34,24 @@ export const StationDrawer: React.FC = () => {
       case 'drive':
         return <DrivePanel />;
       case 'datacenter':
-        return <DataCenterPanel />;
+        return <DataCenterPanel onBroadcastSymbol={onBroadcastSymbol} />;
       case 'quant':
         return <QuantAiPanel />;
       case 'dev':
         return <DevPanel />;
       case 'meet':
-        return <MeetPanel />;
+        return (
+          <MeetPanel
+            onBroadcastSymbol={onBroadcastSymbol}
+            onStartScreenShare={onStartScreenShare}
+            onStopScreenShare={onStopScreenShare}
+          />
+        );
     }
   };
 
   return (
     <aside className="fixed bottom-4 right-4 top-20 z-30 flex w-full max-w-[490px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md">
-      {/* Header */}
       <div
         className="flex items-start justify-between border-b border-slate-200 px-5 py-4"
         style={{ borderTop: `4px solid ${station.color}` }}
@@ -47,10 +62,10 @@ export const StationDrawer: React.FC = () => {
               className="rounded-md px-2 py-0.5 font-mono text-[11px] font-bold text-white"
               style={{ backgroundColor: station.color }}
             >
-              {station.shortLabel}
+              {station.zone === 'quant' ? 'PHÒNG QUANT' : 'PHÒNG AI RESEARCH'}
             </span>
-            <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
-              TRẠM HOẠT ĐỘNG THẬT
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+              {station.shortLabel}
             </span>
           </div>
           <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">{station.name}</h2>
@@ -66,12 +81,10 @@ export const StationDrawer: React.FC = () => {
         </button>
       </div>
 
-      {/* Interactive Panel Body */}
       <div className="flex-1 overflow-y-auto p-5">{renderPanel()}</div>
 
-      {/* Footer */}
       <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-2.5 text-xs text-slate-500">
-        <span>Phím tắt: [Esc] đóng • Click sàn để tiếp tục đi dạo</span>
+        <span>Phím tắt: [Esc] đóng • Click sàn để đi sang phòng kế bên</span>
         <button
           type="button"
           onClick={() => openDrawer(null)}

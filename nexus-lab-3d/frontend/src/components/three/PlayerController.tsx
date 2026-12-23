@@ -31,13 +31,14 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({ onTransformS
   const setAvatarAction = useLabStore((s) => s.setAvatarAction);
   const clearMoveTarget = useLabStore((s) => s.clearMoveTarget);
 
-  const posRef = useRef<[number, number, number]>([0, 0, 1.8]);
+  const initialPos = useLabStore.getState().localPosition;
+  const posRef = useRef<[number, number, number]>(initialPos);
   const rotRef = useRef<number>(Math.PI);
   const [renderState, setRenderState] = useState<{
     pos: [number, number, number];
     rotY: number;
   }>({
-    pos: [0, 0, 1.8],
+    pos: initialPos,
     rotY: Math.PI,
   });
 
@@ -112,7 +113,7 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({ onTransformS
       // Cancel auto-walk when user presses WASD/Arrows
       if (state.moveTarget) clearMoveTarget();
       const len = Math.hypot(dx, dz);
-      const nextX = THREE.MathUtils.clamp(prevX + (dx / len) * speed * delta, -11.2, 11.2);
+      const nextX = THREE.MathUtils.clamp(prevX + (dx / len) * speed * delta, -13.2, 13.2);
       const nextZ = THREE.MathUtils.clamp(prevZ + (dz / len) * speed * delta, -8.0, 8.2);
       posRef.current = [nextX, 0, nextZ];
       rotRef.current = Math.atan2(dx, dz);
@@ -196,10 +197,10 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({ onTransformS
         ref={controlsRef}
         enablePan={false}
         minDistance={4.8}
-        maxDistance={23}
+        maxDistance={28}
         minPolarAngle={0.32}
         maxPolarAngle={Math.PI / 2.22}
-        target={[0, 1.0, 1.8]}
+        target={[initialPos[0], 1.0, initialPos[2]]}
       />
 
       {customAvatarUrl ? (

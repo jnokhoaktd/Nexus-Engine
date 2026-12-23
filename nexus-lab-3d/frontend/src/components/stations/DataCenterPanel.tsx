@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Download, FileCode2, Globe, RefreshCw, ShieldAlert, TrendingUp, Upload } from 'lucide-react';
+import { Download, FileCode2, Globe, Play, RefreshCw, ShieldAlert, TrendingUp, Upload } from 'lucide-react';
+import { PRIORITY_SYMBOLS } from '../../types/lab';
 import { useLabStore } from '../../store/useLabStore';
+
+interface DataCenterPanelProps {
+  onBroadcastSymbol?: (tvSymbol: string) => void;
+}
 
 interface TickerQuote {
   symbol: string;
@@ -54,8 +59,10 @@ async function sha256Short(input: string): Promise<string> {
   return 'sha256_' + hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 14);
 }
 
-export const DataCenterPanel: React.FC = () => {
+export const DataCenterPanel: React.FC<DataCenterPanelProps> = ({ onBroadcastSymbol }) => {
   const addActivityLog = useLabStore((s) => s.addActivityLog);
+  const activeTvSymbol = useLabStore((s) => s.activeTvSymbol);
+  const selectTvSymbol = useLabStore((s) => s.selectTvSymbol);
   const [tab, setTab] = useState<'bloomberg' | 'worldbank' | 'clean'>('bloomberg');
 
   // Bloomberg Live Market State
@@ -256,12 +263,46 @@ export const DataCenterPanel: React.FC = () => {
             </div>
           </div>
 
-          {/* Live Ticker Table */}
+          {/* Priority TradingView Live Launchers (NAS100, XAU/USD, BTC/USDT) */}
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10px] font-bold text-amber-400">
+              ★ ƯU TIÊN CHIẾU CHART TRADINGVIEW TRỰC TIẾP (BẤM ĐỂ MỞ):
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
+              {PRIORITY_SYMBOLS.slice(0, 3).map((sym) => {
+                const active = activeTvSymbol === sym.tvSymbol;
+                return (
+                  <button
+                    key={sym.id}
+                    type="button"
+                    onClick={() => {
+                      selectTvSymbol(sym.tvSymbol, true);
+                      onBroadcastSymbol?.(sym.tvSymbol);
+                    }}
+                    className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${
+                      active
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-300'
+                        : 'border-slate-700 bg-slate-900 text-white hover:border-amber-400'
+                    }`}
+                  >
+                    <span className="text-[9px] text-slate-400">{sym.category}</span>
+                    <span className="font-extrabold">{sym.shortName}</span>
+                    <span className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-400">
+                      <Play className="h-2.5 w-2.5" />
+                      Chart Live
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Live Ticker Table (click any row to launch TradingView!) */}
           <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 font-mono text-[11px]">
             <table className="w-full text-left">
               <thead className="bg-slate-900 text-[10px] text-amber-400/90">
                 <tr>
-                  <th className="px-2.5 py-2">MÃ TÀI SẢN</th>
+                  <th className="px-2.5 py-2">MÃ (BẤM XEM CHART)</th>
                   <th className="px-2 py-2 text-right">GIÁ KHỚP</th>
                   <th className="px-2 py-2 text-right">24H %</th>
                   <th className="px-2.5 py-2 text-right">VOL ($M)</th>
@@ -271,10 +312,22 @@ export const DataCenterPanel: React.FC = () => {
                 {quotes.map((q) => {
                   const up = q.changePct >= 0;
                   const sel = q.symbol === selectedSymbol;
+                  const tvMap: Record<string, string> = {
+                    BTCUSDT: 'BINANCE:BTCUSDT',
+                    ETHUSDT: 'BINANCE:ETHUSDT',
+                    PAXGUSDT: 'OANDA:XAUUSD',
+                    SOLUSDT: 'BINANCE:SOLUSDT',
+                    EURUSDT: 'OANDA:EURUSD',
+                  };
                   return (
                     <tr
                       key={q.symbol}
-                      onClick={() => setSelectedSymbol(q.symbol)}
+                      onClick={() => {
+                        setSelectedSymbol(q.symbol);
+                        const tv = tvMap[q.symbol] || `BINANCE:${q.symbol}`;
+                        selectTvSymbol(tv, true);
+                        onBroadcastSymbol?.(tv);
+                      }}
                       className={`cursor-pointer transition ${sel ? 'bg-amber-500/15' : 'hover:bg-slate-900'}`}
                     >
                       <td className="px-2.5 py-2 font-bold text-slate-100">{q.label}</td>

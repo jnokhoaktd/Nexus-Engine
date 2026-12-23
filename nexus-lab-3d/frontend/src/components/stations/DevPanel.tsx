@@ -74,18 +74,37 @@ export const DevPanel: React.FC = () => {
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white hover:bg-indigo-700"
           >
             <Terminal className="h-3.5 w-3.5" />
-            Mở bằng VS Code (vscode://)
+            Mở VS Code
           </a>
           <a
-            href={`https://github.com/${owner}/${repo}/actions`}
+            href={`https://github.com/${owner}/${repo}/tree/main/nexus-lab-3d`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-700"
+          >
+            Mã nguồn mở (Xây chung UI)
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          <a
+            href={`https://github.com/${owner}/${repo}/pulls`}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 font-bold text-indigo-800 hover:bg-indigo-50"
           >
-            GitHub Actions
+            Gửi Pull Request
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
+      </div>
+
+      {/* Open-Source Community Invitation Card */}
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950">
+        <div className="font-extrabold text-emerald-900">
+          🌍 Dự án Mã nguồn mở — Mời cộng đồng cùng xây dựng AI &amp; Quant Lab 3D
+        </div>
+        <p className="mt-1 leading-relaxed text-emerald-900/90">
+          Mọi người đều có thể fork repo, tự thiết kế thêm trạm AI mới, nội thất 3D, chỉ báo Backtest hoặc skin giao diện trong <code>nexus-lab-3d/frontend/src/components/</code> rồi gửi PR (xem <code>CONTRIBUTING.md</code>).
+        </p>
       </div>
 
       {/* Real Commits List */}
