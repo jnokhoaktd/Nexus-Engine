@@ -1,4 +1,4 @@
-name: Deploy Nexus Engine Presentation to GitHub Pages
+name: Deploy Nexus Engine Presentation & Lab 3D to GitHub Pages
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - master
     paths:
       - 'web-thuyet-trinh/**'
+      - 'nexus-lab-3d/frontend/**'
       - '.github/workflows/deploy-slides.yml'
   workflow_dispatch:
 
@@ -30,21 +31,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: 'web-thuyet-trinh/package-lock.json'
 
-      - name: Install dependencies
+      - name: Build 8-Slide Presentation
         working-directory: ./web-thuyet-trinh
-        run: npm ci
+        run: |
+          npm ci
+          npm run build
 
-      - name: Build presentation
-        working-directory: ./web-thuyet-trinh
-        run: npm run build
+      - name: Build Nexus Lab 3D Frontend
+        working-directory: ./nexus-lab-3d/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble combined Pages site (/ and /lab/)
+        run: |
+          mkdir -p _site/lab
+          cp -r web-thuyet-trinh/dist/* _site/
+          cp -r nexus-lab-3d/frontend/dist/* _site/lab/
+          touch _site/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./web-thuyet-trinh/dist
+          path: ./_site
 
   deploy:
     environment:

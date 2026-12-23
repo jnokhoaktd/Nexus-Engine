@@ -1,0 +1,245 @@
+import React, { useRef, useState } from 'react';
+import {
+  Activity,
+  Compass,
+  MessageSquare,
+  Send,
+  Upload,
+  Users,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
+import { LAB_STATIONS } from '../../types/lab';
+import { useLabStore } from '../../store/useLabStore';
+import { IS_PUBLIC_HTTPS } from '../../services/api';
+
+interface LabHudProps {
+  onSendChat: (text: string) => void;
+  onRefreshHealth: () => void;
+}
+
+export const LabHud: React.FC<LabHudProps> = ({ onSendChat, onRefreshHealth }) => {
+  const displayName = useLabStore((s) => s.displayName);
+  const role = useLabStore((s) => s.role);
+  const roomCode = useLabStore((s) => s.roomCode);
+  const backendOnline = useLabStore((s) => s.backendOnline);
+  const wsConnected = useLabStore((s) => s.wsConnected);
+  const nearbyStation = useLabStore((s) => s.nearbyStation);
+  const activeDrawer = useLabStore((s) => s.activeDrawer);
+  const openDrawer = useLabStore((s) => s.openDrawer);
+  const remotePlayers = useLabStore((s) => s.remotePlayers);
+  const chatMessages = useLabStore((s) => s.chatMessages);
+  const setCustomAvatarUrl = useLabStore((s) => s.setCustomAvatarUrl);
+
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const nearbyConfig = LAB_STATIONS.find((s) => s.id === nearbyStation);
+
+  const handleUploadGlb = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setCustomAvatarUrl(url);
+  };
+
+  const handleChatSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = chatInput.trim();
+    if (!trimmed) return;
+    onSendChat(trimmed);
+    setChatInput('');
+  };
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4">
+      {/* Top Bar */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        {/* Left: Project Identity */}
+        <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-2.5 shadow-sm backdrop-blur-md">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C81] font-mono text-sm font-extrabold text-white">
+            NX
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-sm font-extrabold tracking-tight text-slate-900">
+                NEXUS LAB 3D
+              </h1>
+              <span className="rounded-md bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F4C81]">
+                Phase 1 • HUB NCKH
+              </span>
+            </div>
+            <p className="text-xs text-slate-600">
+              {displayName} ({role}) • GVHD: PGS.TS. Đinh Nguyễn Duy Hải
+            </p>
+          </div>
+        </div>
+
+        {/* Center/Right: Connection Status & Avatar Upload */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/90 px-3.5 py-2 shadow-sm backdrop-blur-md">
+          <button
+            type="button"
+            onClick={onRefreshHealth}
+            title="Kiểm tra lại kết nối Backend"
+            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+              backendOnline
+                ? 'bg-emerald-50 text-emerald-700'
+                : IS_PUBLIC_HTTPS
+                ? 'bg-sky-50 text-sky-800'
+                : 'bg-rose-50 text-rose-700'
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" />
+            {backendOnline
+              ? 'Backend API: Sẵn sàng'
+              : IS_PUBLIC_HTTPS
+              ? 'Chế độ Online [DEMO 3D]'
+              : 'Backend API: Ngoại tuyến'}
+          </button>
+
+          <div
+            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+              wsConnected ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'
+            }`}
+          >
+            {wsConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+            {wsConnected ? `Room ${roomCode}` : 'WS Chưa kết nối'}
+          </div>
+
+          <div className="flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+            <Users className="h-3.5 w-3.5" />
+            {1 + remotePlayers.length} trong phòng
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".glb,.gltf"
+            className="hidden"
+            onChange={handleUploadGlb}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Tải Avatar .GLB
+          </button>
+        </div>
+      </div>
+
+      {/* Center-Bottom: Station Proximity Prompt */}
+      {nearbyConfig && !activeDrawer && (
+        <div className="pointer-events-auto mx-auto mb-2 flex items-center gap-3 rounded-2xl border border-sky-200 bg-white/95 px-5 py-3 shadow-lg backdrop-blur-md">
+          <span
+            className="h-3 w-3 rounded-full"
+            style={{ backgroundColor: nearbyConfig.color }}
+          />
+          <div className="text-sm">
+            <span className="font-bold text-slate-900">{nearbyConfig.name}</span>
+            <span className="ml-2 text-slate-500">({nearbyConfig.shortLabel})</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => openDrawer(nearbyConfig.id)}
+            className="rounded-xl bg-[#0F4C81] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-sky-800"
+          >
+            Nhấn [E] để mở
+          </button>
+        </div>
+      )}
+
+      {/* Bottom Bar: Quick Station Selector & Room Chat */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        {/* Left: Collapsible Chat */}
+        <div className="pointer-events-auto flex flex-col gap-2">
+          {chatOpen && (
+            <div className="w-80 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+              <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-1.5">
+                <span className="text-xs font-bold text-slate-800">
+                  Trò chuyện phòng {roomCode}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setChatOpen(false)}
+                  className="text-xs font-semibold text-slate-400 hover:text-slate-700"
+                >
+                  Thu gọn
+                </button>
+              </div>
+              <div className="mb-2 max-h-40 space-y-1.5 overflow-y-auto pr-1 text-xs">
+                {chatMessages.map((m) => (
+                  <div key={m.id} className="rounded-lg bg-slate-50 px-2.5 py-1.5">
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span className="font-bold text-slate-700">{m.sender}</span>
+                      <span>{m.timestamp}</span>
+                    </div>
+                    <p className="mt-0.5 text-slate-700">{m.text}</p>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleChatSubmit} className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Nhắn tin với cộng sự..."
+                  className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500"
+                />
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#0F4C81] px-2.5 py-1.5 text-white hover:bg-sky-800"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                </button>
+              </form>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setChatOpen((v) => !v)}
+              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-sky-400"
+            >
+              <MessageSquare className="h-4 w-4 text-[#0F4C81]" />
+              Chat Phòng Lab ({chatMessages.length})
+            </button>
+            <div className="hidden rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs text-slate-600 shadow-sm md:block">
+              <span className="font-bold text-slate-800">WASD / Mũi tên:</span> Di chuyển •{' '}
+              <span className="font-bold text-slate-800">Kéo chuột / Cuộn:</span> Xoay &amp; Zoom •{' '}
+              <span className="font-bold text-slate-800">E / Click:</span> Mở trạm
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Quick 6-Station Dock */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur-md">
+          <div className="flex items-center gap-1 px-2 text-xs font-bold text-slate-500">
+            <Compass className="h-3.5 w-3.5" />
+            6 Trạm:
+          </div>
+          {LAB_STATIONS.map((st) => {
+            const active = activeDrawer === st.id;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => openDrawer(st.id)}
+                className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-[#0F4C81] text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {st.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
