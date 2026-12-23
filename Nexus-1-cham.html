@@ -249,6 +249,8 @@
         <span class="status-dot"></span>
         <span id="apiStatusText">Máy chủ FastAPI Hoạt động</span>
       </span>
+      <button class="btn primary" id="hybridSyncBtn" onclick="syncHybridLiveData()" title="Kéo dữ liệu Watchlist đối thủ & Hộp thư Review thật từ Nexus Hybrid Backend">🔄 Đồng Bộ Live</button>
+      <a class="btn" href="http://127.0.0.1:8000/hybrid" target="_blank" style="text-decoration:none;">🔌 Hybrid Hub</a>
       <button class="btn" id="langBtn" onclick="toggleLanguage()">🌐 Tiếng Việt | English</button>
       <button class="btn" id="themeBtn">🌓 Chế độ Tối</button>
     </div>
@@ -471,12 +473,78 @@ async function checkApiHealth() {
     if (res.ok) {
       isApiConnected = true;
       $("#apiStatusPill").style.background = "var(--pos-bg)";
-      $("#apiStatusText").textContent = "Máy chủ FastAPI Hoạt động";
+      $("#apiStatusText").textContent = "Máy chủ Hybrid FastAPI Hoạt động";
     } else { throw new Error(); }
   } catch (e) {
     isApiConnected = false;
     $("#apiStatusPill").style.background = "var(--warn-bg)";
     $("#apiStatusText").textContent = "Chế độ Local Client Engine";
+  }
+}
+
+async function syncHybridLiveData() {
+  try {
+    toast("⏳ Đang đồng bộ dữ liệu thật từ Nexus Hybrid Backend...");
+    const res = await fetch(`${API_BASE_URL}/hybrid/dashboard-sync`, { method: 'GET' });
+    if (!res.ok) throw new Error("Backend trả về lỗi " + res.status);
+    const data = await res.json();
+
+    const liveSkus = (data.quant && data.quant.sku_matrix) ? data.quant.sku_matrix : [];
+    const liveInbox = data.inbox || [];
+
+    if (!liveSkus.length && !liveInbox.length) {
+      toast("ℹ️ Backend đã kết nối, nhưng Watchlist/Inbox đang trống. Hãy dùng Chrome Extension hoặc Hybrid Hub (/hybrid) để nạp dữ liệu thật!");
+      return;
+    }
+
+    if (liveSkus.length) {
+      D.sku = liveSkus.map(s => ({
+        sku: s.sku,
+        product_name: s.product_name,
+        review_count: Math.max(1, s.review_count || 1),
+        avg_rating: s.avg_rating || 4.8,
+        positive_pct: s.avg_rating >= 4 ? 85.0 : 40.0,
+        negative_pct: s.avg_rating < 4 ? 45.0 : 5.0,
+        return_intent_pct: s.mean_rev_z > 2.0 ? 25.0 : 5.0,
+        top_complaint: s.signal,
+        cohort: s.mean_rev_z > 2.0 ? "Lost / Crisis" : (s.momentum_vel > 0.4 ? "Champions" : "Loyal"),
+        price_shopee: s.price_shopee || 0,
+        price_tiktok: s.price_tiktok || 0,
+        realized_vol: s.realized_vol || 0.15,
+        momentum_vel: s.momentum_vel || 0.3,
+        mean_rev_z: s.mean_rev_z || 0.0
+      }));
+    }
+
+    if (liveInbox.length) {
+      D.explorer = liveInbox.map((m, idx) => ({
+        row: idx + 1,
+        sku: m.sku_code || m.platform.toUpperCase(),
+        rating: m.rating || 5,
+        text: `[${m.platform.toUpperCase()}] ${m.message_text}`,
+        absa: (m.detected_sentiment || "neutral").includes("negative") ? "negative" : (m.detected_sentiment === "positive" ? "positive" : "neutral")
+      }));
+      const total = D.explorer.length;
+      const pos = D.explorer.filter(r => r.rating >= 4).length;
+      const neu = D.explorer.filter(r => r.rating === 3).length;
+      const neg = total - pos - neu;
+      D.dist = {
+        total,
+        by_rating_bucket: [
+          { sentiment: "positive", count: pos, pct: (pos / total) * 100 },
+          { sentiment: "neutral", count: neu, pct: (neu / total) * 100 },
+          { sentiment: "negative", count: neg, pct: (neg / total) * 100 }
+        ]
+      };
+      D.dq.total_rows = total;
+      D.dq.valid_rows = total;
+    }
+
+    D.source = { name: "Nexus Hybrid Live Sync (SQLite + Extension/Webhooks)", uploaded_at: new Date().toLocaleTimeString('vi-VN') };
+    toast(`✅ Đã đồng bộ thật: ${liveSkus.length} nhóm SKU Quant + ${liveInbox.length} review/tin nhắn!`);
+    renderView(currentView);
+  } catch (err) {
+    toast("❌ Chưa bật Nexus Hybrid Backend (chạy Chay-Nexus-Hybrid.bat trước): " + err.message, true);
   }
 }
 

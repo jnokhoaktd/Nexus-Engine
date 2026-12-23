@@ -8,6 +8,8 @@ on:
     paths:
       - 'web-thuyet-trinh/**'
       - 'nexus-lab-3d/frontend/**'
+      - 'nexus-hybrid/**'
+      - 'Nexus-1-cham.html'
       - '.github/workflows/deploy-slides.yml'
   workflow_dispatch:
 
@@ -44,11 +46,13 @@ jobs:
           npm ci
           npm run build
 
-      - name: Assemble combined Pages site (/ and /lab/)
+      - name: Assemble combined Pages site (/, /lab/, /nexus/, /hybrid/)
         run: |
-          mkdir -p _site/lab
+          mkdir -p _site/lab _site/nexus _site/hybrid
           cp -r web-thuyet-trinh/dist/* _site/
           cp -r nexus-lab-3d/frontend/dist/* _site/lab/
+          if [ -f "Nexus-1-cham.html" ]; then cp "Nexus-1-cham.html" _site/nexus/index.html; fi
+          if [ -f "nexus-hybrid/backend/app/hybrid_console.html" ]; then cp "nexus-hybrid/backend/app/hybrid_console.html" _site/hybrid/index.html; fi
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

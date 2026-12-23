@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="header">
+    <div class="brand">⚡ NEXUS <span>COMPANION</span></div>
+    <span class="pill" id="connPill">Đang kiểm tra...</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="radar">🎯 Soi Đối Thủ</button>
+    <button class="tab" data-tab="reply">🤖 Auto-Reply</button>
+    <button class="tab" data-tab="config">⚙️ Kết Nối</button>
+  </div>
+
+  <!-- TAB 1: SOI ĐỐI THỦ -> WATCHLIST QUANT -->
+  <div class="panel active" id="tab-radar">
+    <div class="field">
+      <label>Mã nhóm SKU (để ghép so sánh Shopee vs TikTok):</label>
+      <input id="pSkuGroup" value="SKU-POLO-01" placeholder="vd: SKU-POLO-01" />
+    </div>
+    <div class="field">
+      <label>Tên sản phẩm (tự bắt từ trang đang mở):</label>
+      <input id="pTitle" placeholder="Bấm Quét trang hoặc nhập tay..." />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Sàn:</label>
+        <select id="pPlatform">
+          <option value="shopee">Shopee</option>
+          <option value="tiktok">TikTok Shop</option>
+          <option value="lazada">Lazada</option>
+          <option value="web">Web khác</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Giá bán (VND):</label>
+        <input id="pPrice" type="number" placeholder="195000" />
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Điểm đánh giá (Sao):</label>
+        <input id="pRating" type="number" step="0.1" value="4.8" />
+      </div>
+      <div class="field">
+        <label>Lượt đã bán:</label>
+        <input id="pSold" type="number" value="0" />
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:4px;">
+      <button class="btn" id="btnScanPage" style="flex:1;">🔍 Quét Lại Trang</button>
+      <button class="btn primary" id="btnSendWatchlist" style="flex:1.4;">🚀 Gửi Vào Nexus Quant</button>
+    </div>
+    <div id="radarStatus" class="status-msg"></div>
+  </div>
+
+  <!-- TAB 2: AUTO-REPLY CSKH TIẾNG VIỆT & TIẾNG LÓNG -->
+  <div class="panel" id="tab-reply">
+    <div class="field">
+      <label>Bình luận / Tin nhắn khách hàng (bôi đen trên trang rồi bấm Đọc):</label>
+      <textarea id="rText" rows="3" placeholder="Dán comment/tin nhắn khách hoặc bấm nút Đọc từ trang..."></textarea>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" id="btnGrabText" style="flex:1;">📥 Đọc Từ Trang</button>
+      <button class="btn purple" id="btnGenReply" style="flex:1.4;">⚡ Phân Tích & Sinh Reply</button>
+    </div>
+
+    <div id="slangBar" class="slang-bar"></div>
+    <div id="replyResults"></div>
+    <div id="replyStatus" class="status-msg"></div>
+  </div>
+
+  <!-- TAB 3: CÀI ĐẶT KẾT NỐI BACKEND -->
+  <div class="panel" id="tab-config">
+    <div class="field">
+      <label>URL Máy Chủ Nexus Hybrid Backend:</label>
+      <input id="cfgApiBase" value="http://127.0.0.1:8000" />
+    </div>
+    <button class="btn primary" id="btnSaveCfg">💾 Lưu & Kiểm Tra Kết Nối</button>
+
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">🔗 Lối Tắt Nhanh:</div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button class="btn" id="btnOpenHybrid">⚡ Mở Nexus Hybrid Hub (/hybrid)</button>
+        <button class="btn" id="btnOpenNexus">📊 Mở Nexus Quant Dashboard (/nexus)</button>
+      </div>
+    </div>
+    <div id="cfgStatus" class="status-msg"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
