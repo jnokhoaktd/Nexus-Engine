@@ -22,3 +22,15 @@ export function formatSigned(v: number, decimals = 2): string {
   if (!Number.isFinite(v)) return '0.00';
   return `${v >= 0 ? '+' : ''}${v.toFixed(decimals)}`;
 }
+
+export function getGuideUrl(): string {
+  if (typeof window === 'undefined') return '/guide';
+  const p = window.location.pathname;
+  if (p.includes('/Nexus-Engine/nexus') || p.includes('/Nexus-Engine/lab') || p.includes('/Nexus-Engine/hybrid')) {
+    return '../guide/';
+  }
+  if (p.includes('/Nexus-Engine')) {
+    return './guide/';
+  }
+  return '/guide';
+}

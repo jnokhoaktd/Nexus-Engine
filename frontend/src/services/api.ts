@@ -29,7 +29,7 @@ export async function fetchHealth() {
   }
   return {
     status: 'online',
-    engine: 'Nexus-Engine-Browser-RealCSV-v2.0 (GitHub Pages)',
+    engine: 'Nexus-Engine Python-Verified Snapshot + Real CSV (GitHub Pages)',
     version: '2.0.0',
     llm_in_math: false,
     law_compliance: 'Luật BVDLCN số 91/2025/QH15',

@@ -124,12 +124,13 @@ export interface WalkForwardFold {
 export interface HoldoutH2Metrics {
   calibration_size: number;
   holdout_size: number;
-  roc_auc: number;
-  pr_auc: number;
-  brier_score: number;
-  clv_rmse_extended: number;
-  clv_rmse_bgnbd_gg: number;
+  roc_auc: number | null;
+  pr_auc: number | null;
+  brier_score: number | null;
+  clv_rmse_extended: number | null;
+  clv_rmse_bgnbd_gg: number | null;
   h2_beats_bgnbd: boolean;
+  insufficient_customers?: boolean;
 }
 
 export interface MonteCarloSummary {
@@ -212,6 +213,7 @@ export interface QuantOverviewResponse {
     currency: string;
     provenance_sha256: string;
     column_mapping: Record<string, string>;
+    assumptions_disclosed?: string[];
     privacy_audit: {
       law_reference: string;
       algorithm: string;
@@ -288,6 +290,8 @@ export interface QuantOverviewResponse {
     rolling_origin: RollingOriginHorizon[];
     walk_forward_folds: WalkForwardFold[];
     h1_supported: boolean;
+    insufficient_time_series?: boolean;
+    note?: string;
     holdout_clv_h2: HoldoutH2Metrics;
   };
   monte_carlo: MonteCarloSummary;
@@ -300,7 +304,7 @@ export interface QuantOverviewResponse {
   };
   qa_qc_certificate: QAQCCertificate;
   v9_analytics?: V9AnalyticsBundle;
-  compute_runtime?: 'fastapi_python' | 'browser_real_csv';
+  compute_runtime?: 'fastapi_python' | 'python_verified_snapshot' | 'browser_real_csv';
 }
 
 export interface ReviewExplorerItem {
@@ -366,9 +370,9 @@ export interface V9AnalyticsBundle {
       trend: number[];
       seasonal: number[];
       residual: number[];
-      adf_t_stat: number;
-      adf_p_value: number;
-      hurst_exponent: number;
+      adf_t_stat: number | null;
+      adf_p_value: number | null;
+      hurst_exponent: number | null;
       stationarity_label: string;
     };
     risk_heatmap: Array<{

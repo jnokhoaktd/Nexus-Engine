@@ -300,6 +300,7 @@ def _run_full_quant_pipeline(params: StressTestParams) -> Dict[str, Any]:
             "currency": bundle.currency,
             "provenance_sha256": bundle.provenance_sha256,
             "column_mapping": bundle.column_mapping,
+            "assumptions_disclosed": bundle.assumptions_disclosed,
             "privacy_audit": bundle.privacy_audit.model_dump(),
         },
         "params": params.model_dump(),

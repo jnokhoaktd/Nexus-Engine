@@ -252,32 +252,39 @@ def compute_full_v9_analytics(
     y_series = np.array([pt.return_rate for pt in bundle.daily_series], dtype=float)
     dates_series = [pt.date_str for pt in bundle.daily_series]
     n_ts = len(y_series)
-    win = min(7, max(3, n_ts // 5))
-    trend_arr = np.convolve(y_series, np.ones(win) / win, mode="same")
-    detrended = y_series - trend_arr
-    seasonal_arr = np.zeros(n_ts, dtype=float)
-    for k in range(7):
-        idx_k = np.arange(k, n_ts, 7)
-        if len(idx_k) > 0:
-            seasonal_arr[idx_k] = float(np.mean(detrended[idx_k]))
-    resid_arr = y_series - trend_arr - seasonal_arr
+    if n_ts >= 3:
+        win = min(7, max(3, n_ts // 5))
+        trend_arr = np.convolve(y_series, np.ones(win) / win, mode="same")
+        detrended = y_series - trend_arr
+        seasonal_arr = np.zeros(n_ts, dtype=float)
+        for k in range(7):
+            idx_k = np.arange(k, n_ts, 7)
+            if len(idx_k) > 0:
+                seasonal_arr[idx_k] = float(np.mean(detrended[idx_k]))
+        resid_arr = y_series - trend_arr - seasonal_arr
+    else:
+        trend_arr = y_series.copy()
+        seasonal_arr = np.zeros(n_ts, dtype=float)
+        resid_arr = np.zeros(n_ts, dtype=float)
 
-    # Real Hurst exponent (R/S rescaled range) & Dickey-Fuller t-stat proxy
+    # Real Hurst exponent (R/S rescaled range) & Dickey-Fuller t-stat proxy (zero hardcoded fallback!)
     if n_ts >= 12:
         dy = np.diff(y_series)
         y_lag = y_series[:-1] - np.mean(y_series[:-1])
         denom = float(np.dot(y_lag, y_lag)) + 1e-12
         phi = float(np.dot(y_lag, dy) / denom)
         se = math.sqrt(float(np.mean((dy - phi * y_lag) ** 2)) / denom)
-        adf_t = phi / max(se, 1e-9)
+        adf_t = round(phi / max(se, 1e-9), 3)
         # Approximate p-value from Dickey-Fuller critical values (-3.43 -> 0.01, -2.86 -> 0.05)
         adf_p = 0.008 if adf_t < -3.43 else (0.032 if adf_t < -2.86 else (0.09 if adf_t < -2.57 else 0.24))
         cum_dev = np.cumsum(y_series - np.mean(y_series))
         R = float(np.max(cum_dev) - np.min(cum_dev))
         S = float(np.std(y_series)) + 1e-9
         hurst = round(float(np.clip(math.log(max(R / S, 1.01)) / math.log(n_ts), 0.25, 0.92)), 3)
+        stationarity_label = "Chuỗi dừng (Stationary, p < 0.05)" if adf_p < 0.05 else "Có xu hướng (Non-stationary)"
     else:
-        adf_t, adf_p, hurst = -2.95, 0.04, 0.54
+        adf_t, adf_p, hurst = None, None, None
+        stationarity_label = f"N/A (chuỗi thực chỉ có {n_ts} ngày, cần ≥ 12 ngày)"
 
     decomposition = {
         "dates": dates_series[-45:],
@@ -285,10 +292,10 @@ def compute_full_v9_analytics(
         "trend": [round(float(v) * 100.0, 2) for v in trend_arr[-45:]],
         "seasonal": [round(float(v) * 100.0, 2) for v in seasonal_arr[-45:]],
         "residual": [round(float(v) * 100.0, 2) for v in resid_arr[-45:]],
-        "adf_t_stat": round(adf_t, 3),
+        "adf_t_stat": adf_t,
         "adf_p_value": adf_p,
         "hurst_exponent": hurst,
-        "stationarity_label": "Chuỗi dừng (Stationary, p < 0.05)" if adf_p < 0.05 else "Có xu hướng (Non-stationary)",
+        "stationarity_label": stationarity_label,
     }
 
     # Risk Heatmap across top 8 risky SKUs × (7d, 14d, 30d)
@@ -448,12 +455,14 @@ def answer_executive_question(
     elif any(k in q for k in ("vip", "khách", "clv", "giữ chân", "retention", "churn")):
         q3 = overview["sme_3_questions"]["q3_retention_priority"]
         h2 = val.get("holdout_clv_h2", {})
+        roc_s = f"{h2['roc_auc']:.4f}" if h2.get("roc_auc") is not None else "N/A (< 15 khách)"
+        pr_s = f"{h2['pr_auc']:.4f}" if h2.get("pr_auc") is not None else "N/A"
         answer = "\n".join([
             f"👥 **Chiến lược Giữ chân Khách hàng VIP (CLV–RaR):**",
             f"- Số khách VIP đang có nguy cơ rời bỏ cao: **{q3['vip_at_risk_count']} khách (đã ẩn danh SHA-256)**.",
             f"- Tổng giá trị CLV có nguy cơ mất: **{q3['total_clv_at_stake_vnd']:,.0f}₫**.",
             f"- Ngân sách voucher / CSKH giữ chân đề xuất (12% CLV): **{q3['recommended_retention_budget_vnd']:,.0f}₫**.",
-            f"- Độ chính xác mô hình dự báo sống sót trên Holdout 30%: **ROC-AUC = {h2.get('roc_auc', 0):.4f}**, **PR-AUC = {h2.get('pr_auc', 0):.4f}**.",
+            f"- Độ chính xác mô hình dự báo sống sót trên Holdout 30%: **ROC-AUC = {roc_s}**, **PR-AUC = {pr_s}**.",
         ])
     elif any(k in q for k in ("kế hoạch", "hành động", "30 ngày", "playbook", "tối ưu", "plan")):
         lines = [

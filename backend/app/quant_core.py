@@ -253,9 +253,16 @@ def fit_return_rate_weights_on_train(
 ) -> Tuple[LearnedNNLSWeights, float, float, np.ndarray]:
     """
     Fits Holt-Winters + Non-Negative Ridge w_k >= 0 strictly on the Train portion (first 70%)
-    so there is ZERO future data leakage.
+    so there is ZERO future data leakage. Gracefully handles short/empty real series without fabricating points.
     """
     n = len(daily_series)
+    if n < 21:
+        zero_w = LearnedNNLSWeights(
+            chat_lieu=0.0, kich_co=0.0, dong_goi=0.0, hau_mai=0.0, l2_lambda=l2_lambda, train_samples=0
+        )
+        mean_y = float(np.mean([pt.return_rate for pt in daily_series])) if n > 0 else 0.0
+        return zero_w, mean_y, 0.0, np.zeros(7)
+
     train_end = max(21, int(n * train_ratio))
     y_train = np.array([pt.return_rate for pt in daily_series[:train_end]], dtype=float)
     X_all = np.array(
@@ -548,6 +555,8 @@ def compute_customer_clv_metrics(
     Equation 4: Extended CLV_j(T) = sum_{tau=1..T} [ s_hat(x_RFM, p_k, Price)^tau * E[m_{j,tau}] / (1+d)^tau ] - CAC_j
     (Gross pre-CAC when CAC_j is absent), benchmarked against BG/NBD + Gamma-Gamma.
     """
+    if not customers:
+        return []
     if survival_model is None:
         survival_model = fit_logistic_survival(customers)
     beta, mu, sd = survival_model

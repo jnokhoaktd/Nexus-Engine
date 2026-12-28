@@ -1081,26 +1081,38 @@ export const MathLabView: React.FC = () => {
 
             {/* Out-of-Sample H1 & H2 Verification Summary */}
             <div className="grid md:grid-cols-4 gap-3 text-xs font-mono tabular-nums">
-              {overview.validation.rolling_origin.map((r) => (
-                <div key={r.horizon_days} className="p-3 rounded-xl bg-[#0e1117] border border-white/10 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[#C9A96E] font-bold">Chân trời h = {r.horizon_days}d</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-300">
-                      p = {r.dm_p_value.toFixed(4)}
-                    </span>
+              {overview.validation.rolling_origin.length > 0 ? (
+                overview.validation.rolling_origin.map((r) => (
+                  <div key={r.horizon_days} className="p-3 rounded-xl bg-[#0e1117] border border-white/10 space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[#C9A96E] font-bold">Chân trời h = {r.horizon_days}d</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-300">
+                        p = {r.dm_p_value.toFixed(4)}
+                      </span>
+                    </div>
+                    <div className="text-slate-400">RMSE HW: {r.rmse_hw.toFixed(5)}</div>
+                    <div className="text-white font-bold">
+                      RMSE Nexus: {r.rmse_nexus.toFixed(5)} ({r.rmse_reduction_pct >= 0 ? `−${r.rmse_reduction_pct}%` : `+${Math.abs(r.rmse_reduction_pct)}%`})
+                    </div>
+                    <div className="text-slate-400">DM Stat: {r.dm_stat.toFixed(3)}</div>
                   </div>
-                  <div className="text-slate-400">RMSE HW: {r.rmse_hw.toFixed(5)}</div>
-                  <div className="text-white font-bold">
-                    RMSE Nexus: {r.rmse_nexus.toFixed(5)} ({r.rmse_reduction_pct >= 0 ? `−${r.rmse_reduction_pct}%` : `+${Math.abs(r.rmse_reduction_pct)}%`})
-                  </div>
-                  <div className="text-slate-400">DM Stat: {r.dm_stat.toFixed(3)}</div>
+                ))
+              ) : (
+                <div className="md:col-span-3 p-3 rounded-xl bg-[#0e1117] border border-white/10 text-slate-400">
+                  {overview.validation.note || 'Chưa đủ chuỗi thời gian thực (≥ 35 ngày) hoặc cần Backend Python để kiểm định Rolling-Origin Walk-Forward (H1).'}
                 </div>
-              ))}
+              )}
               <div className="p-3 rounded-xl bg-[#0e1117] border border-[#2EBD85]/35 space-y-1">
                 <div className="text-[#2EBD85] font-bold">70/30 Holdout CLV (H2)</div>
-                <div className="text-white font-bold">ROC-AUC: {overview.validation.holdout_clv_h2.roc_auc.toFixed(4)}</div>
-                <div className="text-slate-300">PR-AUC: {overview.validation.holdout_clv_h2.pr_auc.toFixed(4)}</div>
-                <div className="text-slate-400">Brier: {overview.validation.holdout_clv_h2.brier_score.toFixed(4)}</div>
+                <div className="text-white font-bold">
+                  ROC-AUC: {overview.validation.holdout_clv_h2.roc_auc != null ? overview.validation.holdout_clv_h2.roc_auc.toFixed(4) : 'N/A'}
+                </div>
+                <div className="text-slate-300">
+                  PR-AUC: {overview.validation.holdout_clv_h2.pr_auc != null ? overview.validation.holdout_clv_h2.pr_auc.toFixed(4) : 'N/A'}
+                </div>
+                <div className="text-slate-400">
+                  Brier: {overview.validation.holdout_clv_h2.brier_score != null ? overview.validation.holdout_clv_h2.brier_score.toFixed(4) : 'N/A'}
+                </div>
               </div>
             </div>
           </div>

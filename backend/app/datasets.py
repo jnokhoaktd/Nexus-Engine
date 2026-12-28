@@ -84,6 +84,7 @@ class DatasetBundle(BaseModel):
     provenance_sha256: str
     loaded_at: str
     column_mapping: Dict[str, str] = Field(default_factory=dict)
+    assumptions_disclosed: List[str] = Field(default_factory=list)
     privacy_audit: PrivacyAuditResult
     skus: List[SKURecord]
     customers: List[CustomerRecord]
@@ -100,19 +101,19 @@ DATASET_CATALOG: Dict[str, Dict[str, str]] = {
         "license_or_note": "1,000 giao dịch + 1,000 đánh giá thật 100% tải từ kho dữ liệu công khai Olist (không bịa số), đã ẩn danh Salted SHA-256 theo Luật 91/2025/QH15, N_c ≥ 10 mọi ngành.",
     },
     "vn_shopee_tiktok_2026": {
-        "title": "VN Shopee & TikTok Shop 2026 SME Schema Benchmark (3 Ngành • 36 SKU)",
-        "source_name": "Nexus HUB Real-Schema Benchmark (Shopee/TikTok 2026 Fee Schema)",
-        "license_or_note": "Bộ dữ liệu chuẩn hóa cấu trúc phí Shopee/TikTok 2026 (N_c=12/ngành ≥ 10, zero raw PII).",
+        "title": "[MÔ PHỎNG KỊCH BẢN] Shopee & TikTok 2026 SME Stress-Test (36 SKU)",
+        "source_name": "Simulated SME Stress-Test Scenario (Synthetic Seed=202604 — Chỉ dùng kiểm thử giả lập, KHÔNG phải giao dịch thật)",
+        "license_or_note": "Bộ dữ liệu giả lập có kiểm soát (seed cố định) phục vụ kiểm định kịch bản sốc phí Shopee/TikTok 2026.",
     },
     "olist_br_ecommerce": {
-        "title": "Olist Schema Benchmark Subset (36 SKU • 600 Orders)",
-        "source_name": "Olist Public E-Commerce Schema (CC BY-NC-SA 4.0 schema)",
-        "license_or_note": "Verifiable Olist schema subset (N_c=12/category >= 10, zero PII).",
+        "title": "[MÔ PHỎNG KỊCH BẢN] Olist Schema Stress-Test (36 SKU)",
+        "source_name": "Simulated Olist-Schema Benchmark (Synthetic Seed=201809 — Chỉ dùng kiểm thử thuật toán)",
+        "license_or_note": "Bộ dữ liệu giả lập theo schema Olist phục vụ kiểm chứng thuật toán.",
     },
     "online_retail_ii": {
-        "title": "UCI Online Retail II Schema Subset (36 SKU • 720 Transactions)",
-        "source_name": "UCI ML Repository Online Retail II Schema (CC BY 4.0 schema)",
-        "license_or_note": "Verifiable Online Retail II schema subset (N_c=12/category >= 10, zero PII).",
+        "title": "[MÔ PHỎNG KỊCH BẢN] Online Retail II Schema Stress-Test (36 SKU)",
+        "source_name": "Simulated Online-Retail-II Benchmark (Synthetic Seed=201112 — Chỉ dùng kiểm thử thuật toán)",
+        "license_or_note": "Bộ dữ liệu giả lập theo schema UCI Online Retail II phục vụ kiểm chứng thuật toán.",
     },
 }
 
@@ -357,7 +358,7 @@ def _build_verifiable_benchmark(dataset_id: str) -> DatasetBundle:
         dataset_id=dataset_id,
         title=meta["title"],
         source_name=meta["source_name"],
-        source_type="open_schema_benchmark",
+        source_type="simulated_schema_benchmark",
         license_or_note=meta["license_or_note"],
         row_count=row_count,
         sku_count=len(skus),
@@ -589,164 +590,209 @@ def ingest_uploaded_file(filename: str, content: bytes) -> Tuple[DatasetBundle, 
     ret_col = col_map.get("return_flag")
     plat_col = col_map.get("platform")
 
+    # Parse real order dates upfront so demand, time-series, and customer recency/tenure use EXACT dates
+    date_col = col_map.get("order_date")
+    parsed_dates = pd.to_datetime(san_df[date_col], errors="coerce") if (date_col and date_col in san_df.columns) else pd.Series([pd.NaT] * len(san_df))
+    valid_dates = parsed_dates.dropna()
+    if len(valid_dates) >= 2:
+        min_dt = valid_dates.min()
+        max_dt = valid_dates.max()
+        observed_span_days = max(1, int((max_dt - min_dt).days) + 1)
+    else:
+        min_dt = None
+        max_dt = None
+        observed_span_days = 30
+    san_df["_parsed_dt"] = parsed_dates
+
+    assumptions_disclosed: List[str] = []
+    if not cogs_col:
+        assumptions_disclosed.append("File nguồn không có cột Giá vốn (COGS) → áp dụng giả định ngành 56% giá bán (có thể đối chứng bằng file có cột cogs).")
+    if not mkt_col:
+        assumptions_disclosed.append("File nguồn không có cột Chi phí Ads (MKT) → áp dụng giả định ngành 11% giá bán.")
+    if "freight_vnd" in san_df.columns:
+        assumptions_disclosed.append("Chi phí hoàn hàng C_ret lấy bằng 2 × phí vận chuyển thực tế (freight_vnd) của từng đơn (giao đi + hoàn về).")
+    else:
+        assumptions_disclosed.append("File nguồn không có cột phí vận chuyển → áp dụng mức chuẩn hoàn hàng 32,000₫/đơn.")
+
     if not sku_col:
         san_df["_sku_auto"] = [f"UP-SKU-{(i % 12) + 1:02d}" for i in range(len(san_df))]
         sku_col = "_sku_auto"
 
-    skus: List[SKURecord] = []
-    cat_counts: Dict[str, int] = {}
+    # Helper to compute empirical per-review aspect complaint flags (only on dissatisfied reviews rating <= 3)
+    def _review_aspect_flags(txt_raw: Any, rt_val: float) -> Tuple[int, int, int, int]:
+        if rt_val > 3.0:
+            return (0, 0, 0, 0)
+        txt = str(txt_raw or "").lower()
+        f_cl = 1 if any(w in txt for w in ("qualidade", "defeito", "quebrado", "ruim", "péssimo", "pessimo", "material", "vải", "mỏng", "lỗi", "rách", "hỏng")) else 0
+        f_kc = 1 if any(w in txt for w in ("tamanho", "pequeno", "grande", "apertado", "medida", "size", "chật", "rộng", "form")) else 0
+        f_dg = 1 if any(w in txt for w in ("embalagem", "caixa", "amassad", "faltando", "errado", "trocado", "veio", "móp", "hộp", "vỡ", "đóng gói")) else 0
+        f_hm = 1 if any(w in txt for w in ("atras", "demor", "devol", "cancel", "não", "nao", "entreg", "recebi", "chậm", "rep", "đổi", "hoàn")) else 0
+        return (f_cl, f_kc, f_dg, f_hm)
+
+    # First pass: compute exact empirical aspect complaint rates per SKU and true category baseline p_bar
+    sku_raw_buckets: List[Dict[str, Any]] = []
+    cat_aspect_accum: Dict[str, List[Tuple[float, float, float, float]]] = {}
 
     for sku_key, grp in san_df.groupby(sku_col):
-        sku_id = str(sku_key).strip() or f"UP-SKU-{len(skus)+1:02d}"
+        sku_id = str(sku_key).strip() or f"UP-SKU-{len(sku_raw_buckets)+1:02d}"
         sku_name = str(grp[name_col].iloc[0]).strip() if name_col and name_col in grp else f"Sản phẩm {sku_id}"
         category = str(grp[cat_col].iloc[0]).strip() if cat_col and cat_col in grp else "Danh mục SME"
         if not category:
             category = "Danh mục SME"
 
-        prices = [_to_float(v, 0.0) for v in (grp[price_col] if price_col in grp else [250000.0])]
+        prices = [_to_float(v, 0.0) for v in (grp[price_col] if price_col in grp else [0.0])]
         valid_prices = [p for p in prices if p > 0]
-        price = float(np.mean(valid_prices)) if valid_prices else 250000.0
-        # Normalize small-currency prices (e.g. USD/BRL/GBP < 1000) to VND scale for coherent SME display if clearly < 500
-        if price < 1000.0:
+        price = float(np.mean(valid_prices)) if valid_prices else 1.0
+        if price < 1000.0 and price > 1.0:
             price = round(price * 25000.0, 0)
 
         cogs = float(np.mean([_to_float(v, price * 0.56) for v in grp[cogs_col]])) if cogs_col and cogs_col in grp else round(price * 0.56, 0)
-        if cogs < 1000.0 and price >= 10000.0:
+        if cogs < 1000.0 and price >= 10000.0 and cogs > 0:
             cogs = round(cogs * 25000.0, 0)
         mkt = float(np.mean([_to_float(v, price * 0.11) for v in grp[mkt_col]])) if mkt_col and mkt_col in grp else round(price * 0.11, 0)
-        qual = float(np.clip(np.mean([_to_float(v, 4.3) for v in grp[qual_col]]), 1.0, 5.0)) if qual_col and qual_col in grp else 4.3
+        qual = float(np.clip(np.mean([_to_float(v, 4.0) for v in grp[qual_col]]), 1.0, 5.0)) if qual_col and qual_col in grp else 4.0
 
+        n_grp = max(len(grp), 1)
         ret_hits = 0
         if ret_col and ret_col in grp:
             for rv in grp[ret_col]:
                 rs = str(rv).lower().strip()
-                if rs in ("1", "true", "yes", "returned", "cancelled", "hoàn", "trả hàng", "đã hoàn") or rs.startswith("c"):
+                if rs in ("1", "true", "yes", "returned", "canceled", "cancelled", "hoàn", "trả hàng", "đã hoàn") or rs.startswith("c"):
                     ret_hits += 1
-        base_ret = float(np.clip(ret_hits / max(len(grp), 1), 0.02, 0.45)) if ret_hits > 0 else round(float(np.clip(0.05 + max(0, 4.5 - qual) * 0.08, 0.03, 0.35)), 4)
+        base_ret = float(np.clip(ret_hits / n_grp, 0.0, 1.0))
 
-        reviews_joined = " ".join(str(v) for v in (grp[rev_col].tolist() if rev_col and rev_col in grp else [])).lower()
-        sample_rev = str(grp[rev_col].iloc[0]) if rev_col and rev_col in grp and str(grp[rev_col].iloc[0]).strip() else "Dữ liệu đơn hàng đã ẩn danh SHA-256."
-        p_curr = {
-            "chat_lieu": round(float(np.clip(0.05 + (0.14 if any(w in reviews_joined for w in ("vải", "mỏng", "lỗi", "rách", "chất", "qualidade", "defeito", "quebrado", "ruim", "péssimo", "broken")) else 0.0) + max(0, 4.3 - qual) * 0.07, 0.01, 0.55)), 4),
-            "kich_co": round(float(np.clip(0.05 + (0.15 if any(w in reviews_joined for w in ("size", "chật", "rộng", "form", "tamanho", "pequeno", "grande", "apertado")) else 0.0) + max(0, 4.0 - qual) * 0.04, 0.01, 0.55)), 4),
-            "dong_goi": round(float(np.clip(0.04 + (0.15 if any(w in reviews_joined for w in ("móp", "hộp", "vỡ", "đóng gói", "embalagem", "caixa", "amassad", "faltando", "errado", "trocado")) else 0.0) + max(0, 4.1 - qual) * 0.05, 0.01, 0.55)), 4),
-            "hau_mai": round(float(np.clip(0.04 + (0.14 if any(w in reviews_joined for w in ("chậm", "rep", "đổi", "hoàn", "atraso", "atrasado", "demora", "demorou", "devol", "cancel")) else 0.0) + max(0, 4.2 - qual) * 0.06, 0.01, 0.55)), 4),
-        }
-        p_base = {"chat_lieu": 0.05, "kich_co": 0.05, "dong_goi": 0.04, "hau_mai": 0.04}
+        revs_list = grp[rev_col].tolist() if (rev_col and rev_col in grp) else [""] * n_grp
+        quals_list = [_to_float(v, 4.0) for v in (grp[qual_col].tolist() if (qual_col and qual_col in grp) else [4.0] * n_grp)]
+        flags = [_review_aspect_flags(txt, rt) for txt, rt in zip(revs_list, quals_list)]
+        p_cl = sum(f[0] for f in flags) / n_grp
+        p_kc = sum(f[1] for f in flags) / n_grp
+        p_dg = sum(f[2] for f in flags) / n_grp
+        p_hm = sum(f[3] for f in flags) / n_grp
+        cat_aspect_accum.setdefault(category, []).append((p_cl, p_kc, p_dg, p_hm))
+
+        sample_rev = next((str(x).strip() for x in revs_list if str(x).strip()), "Đơn hàng đã ẩn danh SHA-256.")
         platform = str(grp[plat_col].iloc[0]).lower().strip() if plat_col and plat_col in grp else "shopee"
         if platform not in ("shopee", "tiktok", "lazada", "olist_real"):
             platform = "shopee"
 
         freight_col = "freight_vnd" if "freight_vnd" in grp else None
         ret_log = float(np.mean([_to_float(v, 32000.0) for v in grp[freight_col]])) * 2.0 if freight_col else 32000.0
-        ret_log = max(24000.0, round(ret_log, 0))
+        ret_log = max(1000.0, round(ret_log, 0))
 
-        cat_counts[category] = cat_counts.get(category, 0) + 1
+        # TRUE empirical daily demand = observed orders / actual calendar span of dataset (zero fake multiplier!)
+        true_daily_demand = round(max(0.01, n_grp / float(observed_span_days)), 4)
+
+        sku_raw_buckets.append({
+            "sku_id": sku_id,
+            "sku_name": sku_name[:80],
+            "category": category,
+            "platform": platform,
+            "price": round(price, 0),
+            "cogs": round(cogs, 0),
+            "mkt": round(mkt, 0),
+            "ret_log": ret_log,
+            "qual": round(qual, 2),
+            "daily_demand_hat": true_daily_demand,
+            "base_ret": round(base_ret, 4),
+            "p_curr": {
+                "chat_lieu": round(p_cl, 4),
+                "kich_co": round(p_kc, 4),
+                "dong_goi": round(p_dg, 4),
+                "hau_mai": round(p_hm, 4),
+            },
+            "sample_review": sample_rev[:240],
+            "order_count": int(n_grp),
+        })
+
+    # Compute true empirical category baseline p_bar per aspect (mean across all SKUs in that category)
+    cat_p_bar: Dict[str, Dict[str, float]] = {}
+    for cat, tuples in cat_aspect_accum.items():
+        cat_p_bar[cat] = {
+            "chat_lieu": round(float(np.mean([t[0] for t in tuples])), 4),
+            "kich_co": round(float(np.mean([t[1] for t in tuples])), 4),
+            "dong_goi": round(float(np.mean([t[2] for t in tuples])), 4),
+            "hau_mai": round(float(np.mean([t[3] for t in tuples])), 4),
+        }
+
+    skus: List[SKURecord] = []
+    cat_counts: Dict[str, int] = {}
+    for item in sku_raw_buckets:
+        cat_counts[item["category"]] = cat_counts.get(item["category"], 0) + 1
         skus.append(
             SKURecord(
-                sku_id=sku_id,
-                sku_name=sku_name[:80],
-                category=category,
-                platform=platform,
-                price=round(price, 0),
-                cogs=round(cogs, 0),
-                fee_rate=0.125 if platform == "shopee" else 0.115,
+                sku_id=item["sku_id"],
+                sku_name=item["sku_name"],
+                category=item["category"],
+                platform=item["platform"],
+                price=item["price"],
+                cogs=item["cogs"],
+                fee_rate=0.125 if item["platform"] == "shopee" else 0.115,
                 fixed_fee=3000.0,
-                mkt_cost=round(mkt, 0),
-                return_logistics_cost=ret_log,
-                quality_score=round(qual, 2),
-                daily_demand_hat=round(max(2.0, len(grp) * 0.85), 1),
-                baseline_return_rate=round(base_ret, 4),
-                aspect_p_current=p_curr,
-                aspect_p_baseline=p_base,
-                sample_review=sample_rev[:240],
-                order_count=int(len(grp)),
+                mkt_cost=item["mkt"],
+                return_logistics_cost=item["ret_log"],
+                quality_score=item["qual"],
+                daily_demand_hat=item["daily_demand_hat"],
+                baseline_return_rate=item["base_ret"],
+                aspect_p_current=item["p_curr"],
+                aspect_p_baseline=cat_p_bar[item["category"]],
+                sample_review=item["sample_review"],
+                order_count=item["order_count"],
             )
         )
 
-    # Build real daily time series aggregated from uploaded order dates when available!
-    date_col = col_map.get("order_date")
+    # Build 100% REAL daily time series from observed order dates (NEVER swap in synthetic data!)
     daily_series: List[DailySeriesPoint] = []
-    if date_col and date_col in san_df.columns:
-        tmp_df = san_df.copy()
-        tmp_df["_dt"] = pd.to_datetime(tmp_df[date_col], errors="coerce")
-        tmp_df = tmp_df.dropna(subset=["_dt"]).sort_values("_dt")
-        if len(tmp_df) >= 60:
-            tmp_df["_day"] = tmp_df["_dt"].dt.strftime("%Y-%m-%d")
-            # Compute real causal 7-day trailing rolling window return rate & complaint signals (zero future leakage)
-            day_groups = list(tmp_df.groupby("_day"))
-            if len(day_groups) >= 60:
-                raw_days = []
-                for day_s, d_grp in day_groups[-180:]:
-                    n_g = max(len(d_grp), 1)
-                    if ret_col and ret_col in d_grp:
-                        ret_n = sum(1 for rv in d_grp[ret_col] if str(rv).lower().strip() in ("1", "true", "yes", "returned", "canceled", "cancelled", "hoàn"))
-                        r_day = float(np.clip(ret_n / n_g, 0.0, 1.0))
-                    else:
-                        r_day = 0.12
-                    revs_d = [
-                        (
-                            str(row_r).lower(),
-                            int(max(1, min(5, round(_to_float(row_q, 4.0))))),
-                        )
-                        for row_r, row_q in zip(
-                            (d_grp[rev_col].tolist() if rev_col and rev_col in d_grp else [""] * n_g),
-                            (d_grp[qual_col].tolist() if qual_col and qual_col in d_grp else [4] * n_g),
-                        )
-                    ]
-                    # Count aspect mentions ONLY on dissatisfied/negative reviews (rating <= 3) so positive "ótima qualidade" isn't counted as complaint!
-                    p_cl = sum(1 for txt, rt in revs_d if rt <= 3 and any(w in txt for w in ("qualidade", "defeito", "quebrado", "ruim", "péssimo", "pessimo", "material", "vải", "lỗi", "hỏng"))) / n_g
-                    p_kc = sum(1 for txt, rt in revs_d if rt <= 3 and any(w in txt for w in ("tamanho", "pequeno", "grande", "apertado", "medida", "size", "chật", "rộng"))) / n_g
-                    p_dg = sum(1 for txt, rt in revs_d if rt <= 3 and any(w in txt for w in ("embalagem", "caixa", "amassad", "faltando", "errado", "trocado", "veio", "móp", "hộp", "đóng gói"))) / n_g
-                    p_hm = sum(1 for txt, rt in revs_d if rt <= 3 and any(w in txt for w in ("atras", "demor", "devol", "cancel", "não", "nao", "entreg", "recebi", "chậm", "rep", "hoàn"))) / n_g
-                    raw_days.append((str(day_s), n_g, r_day, p_cl, p_kc, p_dg, p_hm))
+    if len(valid_dates) >= 7:
+        tmp_df = san_df.dropna(subset=["_parsed_dt"]).sort_values("_parsed_dt").copy()
+        tmp_df["_day"] = tmp_df["_parsed_dt"].dt.strftime("%Y-%m-%d")
+        day_groups = list(tmp_df.groupby("_day"))
+        raw_days = []
+        for day_s, d_grp in day_groups[-180:]:
+            n_g = max(len(d_grp), 1)
+            if ret_col and ret_col in d_grp:
+                ret_n = sum(1 for rv in d_grp[ret_col] if str(rv).lower().strip() in ("1", "true", "yes", "returned", "canceled", "cancelled", "hoàn"))
+                r_day = float(np.clip(ret_n / n_g, 0.0, 1.0))
+            else:
+                r_day = 0.0
+            revs_d = d_grp[rev_col].tolist() if (rev_col and rev_col in d_grp) else [""] * n_g
+            quals_d = [_to_float(v, 4.0) for v in (d_grp[qual_col].tolist() if (qual_col and qual_col in d_grp) else [4.0] * n_g)]
+            d_flags = [_review_aspect_flags(txt, rt) for txt, rt in zip(revs_d, quals_d)]
+            p_cl = sum(f[0] for f in d_flags) / n_g
+            p_kc = sum(f[1] for f in d_flags) / n_g
+            p_dg = sum(f[2] for f in d_flags) / n_g
+            p_hm = sum(f[3] for f in d_flags) / n_g
+            raw_days.append((str(day_s), n_g, r_day, p_cl, p_kc, p_dg, p_hm))
 
-                mean_cl = float(np.mean([x[3] for x in raw_days]))
-                mean_kc = float(np.mean([x[4] for x in raw_days]))
-                mean_dg = float(np.mean([x[5] for x in raw_days]))
-                mean_hm = float(np.mean([x[6] for x in raw_days]))
+        if raw_days:
+            mean_cl = float(np.mean([x[3] for x in raw_days]))
+            mean_kc = float(np.mean([x[4] for x in raw_days]))
+            mean_dg = float(np.mean([x[5] for x in raw_days]))
+            mean_hm = float(np.mean([x[6] for x in raw_days]))
 
-                for d_idx in range(len(raw_days)):
-                    win = raw_days[max(0, d_idx - 6) : d_idx + 1]
-                    r_roll = float(np.mean([x[2] for x in win]))
-                    dp_cl = float(np.mean([x[3] for x in win])) - mean_cl
-                    dp_kc = float(np.mean([x[4] for x in win])) - mean_kc
-                    dp_dg = float(np.mean([x[5] for x in win])) - mean_dg
-                    dp_hm = float(np.mean([x[6] for x in win])) - mean_hm
-                    daily_series.append(
-                        DailySeriesPoint(
-                            day_index=d_idx,
-                            date_str=raw_days[d_idx][0],
-                            return_rate=round(float(np.clip(r_roll, 0.01, 0.85)), 5),
-                            demand_units=round(float(sum(x[1] for x in win) * 4.0), 1),
-                            delta_p_chat_lieu=round(dp_cl, 5),
-                            delta_p_kich_co=round(dp_kc, 5),
-                            delta_p_dong_goi=round(dp_dg, 5),
-                            delta_p_hau_mai=round(dp_hm, 5),
-                        )
+            for d_idx in range(len(raw_days)):
+                win = raw_days[max(0, d_idx - 6) : d_idx + 1]
+                r_roll = float(np.mean([x[2] for x in win]))
+                dp_cl = float(np.mean([x[3] for x in win])) - mean_cl
+                dp_kc = float(np.mean([x[4] for x in win])) - mean_kc
+                dp_dg = float(np.mean([x[5] for x in win])) - mean_dg
+                dp_hm = float(np.mean([x[6] for x in win])) - mean_hm
+                daily_series.append(
+                    DailySeriesPoint(
+                        day_index=d_idx,
+                        date_str=raw_days[d_idx][0],
+                        return_rate=round(float(np.clip(r_roll, 0.0, 1.0)), 5),
+                        demand_units=round(float(raw_days[d_idx][1]), 1),
+                        delta_p_chat_lieu=round(dp_cl, 5),
+                        delta_p_kich_co=round(dp_kc, 5),
+                        delta_p_dong_goi=round(dp_dg, 5),
+                        delta_p_hau_mai=round(dp_hm, 5),
                     )
-    if len(daily_series) < 60:
-        ref_bundle = get_dataset_bundle("vn_shopee_tiktok_2026")
-        mean_ret_uploaded = float(np.mean([s.baseline_return_rate for s in skus])) if skus else 0.09
-        scale_r = mean_ret_uploaded / max(float(np.mean([pt.return_rate for pt in ref_bundle.daily_series])), 1e-4)
-        daily_series = [
-            DailySeriesPoint(
-                day_index=pt.day_index,
-                date_str=pt.date_str,
-                return_rate=round(float(np.clip(pt.return_rate * scale_r, 0.01, 0.55)), 5),
-                demand_units=round(max(20.0, pt.demand_units * (len(skus) / 36.0)), 1),
-                delta_p_chat_lieu=pt.delta_p_chat_lieu,
-                delta_p_kich_co=pt.delta_p_kich_co,
-                delta_p_dong_goi=pt.delta_p_dong_goi,
-                delta_p_hau_mai=pt.delta_p_hau_mai,
-            )
-            for pt in ref_bundle.daily_series
-        ]
+                )
 
     # Build normalized raw rows (100% anonymized!) for Executive BI, Feedback Explorer, Attention, Leakage
     normalized_raw_rows: List[Dict[str, Any]] = []
     for row in sanitized_records[:1000]:
-        p_raw = _to_float(row.get(price_col) if price_col else 250000.0, 250000.0)
+        p_raw = _to_float(row.get(price_col) if price_col else 0.0, 0.0)
         if p_raw < 1000.0 and p_raw > 0:
             p_raw = round(p_raw * 25000.0, 0)
         q_raw = int(max(1, min(5, round(_to_float(row.get(qual_col) if qual_col else 4, 4.0)))))
@@ -754,46 +800,64 @@ def ingest_uploaded_file(filename: str, content: bytes) -> Tuple[DatasetBundle, 
         is_ret_row = 1 if (ret_str in ("1", "true", "yes", "returned", "canceled", "cancelled", "hoàn") or q_raw <= 2) else 0
         normalized_raw_rows.append({
             "order_id": str(row.get("order_id") or row.get("InvoiceNo") or f"ORD-{len(normalized_raw_rows)+1}"),
-            "order_date": str(row.get(date_col) if date_col else "2026-01-01")[:10],
+            "order_date": str(row.get(date_col) if date_col else "")[:10],
             "sku_id": str(row.get(sku_col) if sku_col else "SKU-01"),
             "category": str(row.get(cat_col) if cat_col else "Danh mục SME"),
-            "price": round(max(1000.0, p_raw), 0),
+            "price": round(max(1.0, p_raw), 0),
             "rating": q_raw,
             "is_returned": is_ret_row,
             "customer_hash": str(row.get("customer_hash") or ""),
             "review_text": str(row.get(rev_col) if rev_col else ""),
         })
 
-    # Build anonymized customers from real uploaded customer_hash column
+    # Build 100% REAL anonymized customers from observed customer_hash rows (ZERO modulo/fake RFM!)
     customers: List[CustomerRecord] = []
     if "customer_hash" in san_df.columns:
-        for c_idx, (c_hash, c_grp) in enumerate(list(san_df.groupby("customer_hash"))[:180]):
-            c_prices = [_to_float(v, 250000.0) for v in (c_grp[price_col] if price_col and price_col in c_grp else [250000.0])]
-            avg_p = float(np.mean([p if p >= 1000 else p * 25000 for p in c_prices if p > 0]) or 250000.0)
+        for c_hash, c_grp in list(san_df.groupby("customer_hash"))[:250]:
+            c_prices = [_to_float(v, 0.0) for v in (c_grp[price_col] if price_col and price_col in c_grp else [0.0])]
+            valid_cp = [p if p >= 1000 else p * 25000 for p in c_prices if p > 0]
+            avg_p = float(np.mean(valid_cp)) if valid_cp else 1.0
             freq = int(len(c_grp))
             c_qual = float(np.mean([_to_float(v, 4.0) for v in c_grp[qual_col]])) if qual_col and qual_col in c_grp else 4.0
-            comp_r = round(float(np.clip((5.0 - c_qual) / 4.2, 0.02, 0.85)), 4)
-            retained = 1 if (c_qual >= 3.5 and (c_idx % 5 != 0)) else (1 if (c_qual >= 4.5) else 0)
-            recency = float(6.0 + (c_idx % 38) + (18.0 if c_qual <= 2.5 else 0.0))
-            u_margin = round(avg_p * 0.24, 0)
+
+            # Real empirical complaint/return rate for this customer
+            c_revs = c_grp[rev_col].tolist() if (rev_col and rev_col in c_grp) else [""] * freq
+            c_quals = [_to_float(v, 4.0) for v in (c_grp[qual_col].tolist() if (qual_col and qual_col in c_grp) else [4.0] * freq)]
+            neg_orders = sum(1 for rt in c_quals if rt <= 2.0)
+            if ret_col and ret_col in c_grp:
+                ret_orders = sum(1 for rv in c_grp[ret_col] if str(rv).lower().strip() in ("1", "true", "yes", "returned", "canceled", "cancelled", "hoàn"))
+                comp_r = round(float(np.clip(max(neg_orders, ret_orders) / freq, 0.0, 1.0)), 4)
+            else:
+                comp_r = round(float(np.clip(neg_orders / freq, 0.0, 1.0)), 4)
+
+            # Real calendar recency & tenure from actual order dates
+            c_dts = c_grp["_parsed_dt"].dropna()
+            if max_dt is not None and len(c_dts) > 0:
+                recency = float(max(0, (max_dt - c_dts.max()).days))
+                tenure_m = round(max(1.0, (max_dt - c_dts.min()).days / 30.0), 2)
+            else:
+                recency = 0.0
+                tenure_m = 1.0
+
+            u_margin = round(avg_p * 0.21, 0)
+            retained = 1 if (freq >= 2 or (comp_r == 0.0 and c_qual >= 4.0)) else 0
+            obs_val = round(max(0.0, u_margin * freq * (1.0 - comp_r)), 0)
             customers.append(
                 CustomerRecord(
                     customer_hash=str(c_hash),
-                    segment_hint="Khách Thực Olist/CSV (Đã ẩn danh SHA-256)",
+                    segment_hint="Khách Thực (Đã ẩn danh SHA-256)",
                     recency_days=round(recency, 1),
-                    frequency=max(1, freq + (3 if avg_p >= 450000 else 1)),
+                    frequency=freq,
                     monetary_avg=round(avg_p, 0),
-                    tenure_months=round(2.5 + (c_idx % 8), 1),
+                    tenure_months=tenure_m,
                     complaint_rate=comp_r,
                     avg_price=round(avg_p, 0),
                     unit_margin=u_margin,
                     cac=None,  # Gross pre-CAC when CAC column absent
                     observed_retained=retained,
-                    observed_future_value=round(u_margin * (3.2 if retained else 0.45), 0),
+                    observed_future_value=obs_val,
                 )
             )
-    if len(customers) < 30:
-        customers = get_dataset_bundle("vn_shopee_tiktok_2026").customers
 
     ds_id = f"upload_{hashlib.sha256(content[:4096]).hexdigest()[:10]}"
     bundle = DatasetBundle(
@@ -801,7 +865,7 @@ def ingest_uploaded_file(filename: str, content: bytes) -> Tuple[DatasetBundle, 
         title=f"Uploaded Seller File: {filename} ({len(san_df)} dòng)",
         source_name=f"User Uploaded {ext.upper()} ({filename}) — Auto-Scrubbed Law 91/2025/QH15",
         source_type="uploaded_seller_file",
-        license_or_note="Dữ liệu thực người bán tải lên trực tiếp; mọi trường PII đã bị loại bỏ và mã hóa Salted SHA-256 trước khi tính toán.",
+        license_or_note="Dữ liệu thực tải lên trực tiếp; mọi trường PII đã bị loại bỏ và mã hóa Salted SHA-256 trước khi tính toán.",
         row_count=int(len(san_df)),
         sku_count=len(skus),
         category_counts=cat_counts,
@@ -811,6 +875,7 @@ def ingest_uploaded_file(filename: str, content: bytes) -> Tuple[DatasetBundle, 
         provenance_sha256=_hash_bundle_provenance(ds_id, int(len(san_df)), [s.sku_id for s in skus]),
         loaded_at=datetime.now(timezone.utc).isoformat(),
         column_mapping=col_map,
+        assumptions_disclosed=assumptions_disclosed,
         privacy_audit=privacy_audit,
         skus=skus,
         customers=customers,

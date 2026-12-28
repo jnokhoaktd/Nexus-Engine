@@ -523,7 +523,7 @@ export const WorkspacesOverlay: React.FC<{ onTriggerRefresh: () => void }> = ({ 
             </div>
 
             {/* HW vs Nexus Out-of-Sample SVG Curve */}
-            {activeHorizon && (
+            {activeHorizon ? (
               <div className="p-3 rounded-xl bg-slate-950/65 border border-slate-800">
                 <div className="flex justify-between text-[11px] font-mono mb-2">
                   <span className="text-slate-300">Cửa sổ Test ngoài mẫu (h={activeHorizon.horizon_days} ngày)</span>
@@ -556,6 +556,10 @@ export const WorkspacesOverlay: React.FC<{ onTriggerRefresh: () => void }> = ({ 
                   <span className="flex items-center gap-1"><span className="w-3 h-0.5 bg-slate-400 inline-block" /> Baseline HW ({activeHorizon.rmse_hw.toFixed(4)})</span>
                   <span className="flex items-center gap-1 text-[#C9A96E]"><span className="w-3 h-0.5 bg-[#C9A96E] inline-block" /> Nexus HW+Δp ({activeHorizon.rmse_nexus.toFixed(4)}, −{activeHorizon.rmse_reduction_pct}%)</span>
                 </div>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-slate-950/65 border border-white/10 text-xs text-slate-400 leading-relaxed">
+                {val.note || 'Chưa đủ chuỗi thời gian thực (≥ 35 ngày) hoặc cần Backend Python để kiểm định Rolling-Origin & Diebold-Mariano (H1). Hệ thống không bịa đặt số liệu kiểm định.'}
               </div>
             )}
 
@@ -668,29 +672,41 @@ export const WorkspacesOverlay: React.FC<{ onTriggerRefresh: () => void }> = ({ 
           <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
             <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
               <div className="text-[10px] text-slate-400">ROC-AUC (30% Test)</div>
-              <div className="text-[#2EBD85] font-bold text-sm">{h2.roc_auc.toFixed(4)}</div>
+              <div className="text-[#2EBD85] font-bold text-sm">
+                {h2.roc_auc != null ? h2.roc_auc.toFixed(4) : 'N/A'}
+              </div>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
               <div className="text-[10px] text-slate-400">PR-AUC</div>
-              <div className="text-[#C9A96E] font-bold text-sm">{h2.pr_auc.toFixed(4)}</div>
+              <div className="text-[#C9A96E] font-bold text-sm">
+                {h2.pr_auc != null ? h2.pr_auc.toFixed(4) : 'N/A'}
+              </div>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
               <div className="text-[10px] text-slate-400">Brier Score</div>
-              <div className="text-[#D49B4B] font-bold text-sm">{h2.brier_score.toFixed(4)}</div>
+              <div className="text-[#D49B4B] font-bold text-sm">
+                {h2.brier_score != null ? h2.brier_score.toFixed(4) : 'N/A'}
+              </div>
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5 text-xs font-mono tabular-nums">
             <div className="flex justify-between">
               <span className="text-[#C9A96E]">RMSE CLV Mở rộng (RFM + pₖ + Price):</span>
-              <span className="text-[#2EBD85] font-bold">{formatVnd(h2.clv_rmse_extended)}</span>
+              <span className="text-[#2EBD85] font-bold">
+                {h2.clv_rmse_extended != null ? formatVnd(h2.clv_rmse_extended) : 'N/A'}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-400">RMSE Benchmark BG/NBD + Gamma-Gamma:</span>
-              <span className="text-slate-300">{formatVnd(h2.clv_rmse_bgnbd_gg)}</span>
+              <span className="text-slate-300">
+                {h2.clv_rmse_bgnbd_gg != null ? formatVnd(h2.clv_rmse_bgnbd_gg) : 'N/A'}
+              </span>
             </div>
             <div className="text-[10px] text-slate-400 pt-1">
-              Split chuẩn: {h2.calibration_size} Calibration (70%) / {h2.holdout_size} Holdout (30%) • Tự động chuyển Gross pre-CAC khi thiếu CAC_j.
+              {h2.roc_auc != null
+                ? `Split chuẩn: ${h2.calibration_size} Calibration (70%) / ${h2.holdout_size} Holdout (30%) • Tự động chuyển Gross pre-CAC khi thiếu CAC_j.`
+                : 'Chưa đủ dữ liệu khách hàng thực (≥ 15 khách) hoặc cần Backend Python để kiểm định Holdout 70/30.'}
             </div>
           </div>
         </div>

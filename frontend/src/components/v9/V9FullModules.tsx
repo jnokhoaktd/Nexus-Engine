@@ -40,7 +40,7 @@ import {
   runBatchAutoReplies,
   uploadSellerDataset,
 } from '../../services/api';
-import { formatPct, formatSigned, formatVnd, formatVndCompact } from '../../utils/format';
+import { formatPct, formatSigned, formatVnd, formatVndCompact, getGuideUrl } from '../../utils/format';
 import { WorkspacesOverlay } from '../workspaces/WorkspacesOverlay';
 import { TopographicQuantSurface3D } from '../three/TopographicQuantSurface3D';
 
@@ -282,6 +282,20 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
             </div>
           )}
         </div>
+
+        {/* Transparent Disclosure of Analytical Assumptions (Zero Silent Fabrication) */}
+        {overview.dataset.assumptions_disclosed && overview.dataset.assumptions_disclosed.length > 0 && (
+          <div className="obsidian-glass rounded-2xl p-4 border border-[#C9A96E]/25 space-y-1.5">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#C9A96E] font-bold">
+              CÔNG BỐ MINH BẠCH CÁC GIẢ ĐỊNH TÀI CHÍNH / DỮ LIỆU (TRANSPARENT DISCLOSURE)
+            </div>
+            <ul className="space-y-1 text-xs text-slate-300 list-disc pl-4">
+              {overview.dataset.assumptions_disclosed.map((note, idx) => (
+                <li key={idx}>{note}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Active Dataset Provenance & Preview Table */}
         <div className="obsidian-glass rounded-2xl p-4 space-y-3">
@@ -734,15 +748,17 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
             <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
               <div className="p-2 rounded-lg bg-slate-950/65 border border-slate-800">
                 <div className="text-[10px] text-slate-400">ADF t-stat / p</div>
-                <div className="text-[#2EBD85] font-bold">{dec.adf_t_stat} (p={dec.adf_p_value})</div>
+                <div className="text-[#2EBD85] font-bold">
+                  {dec.adf_t_stat != null && dec.adf_p_value != null ? `${dec.adf_t_stat} (p=${dec.adf_p_value})` : 'N/A'}
+                </div>
               </div>
               <div className="p-2 rounded-lg bg-slate-950/65 border border-slate-800">
                 <div className="text-[10px] text-slate-400">Hurst Exponent</div>
-                <div className="text-[#C9A96E] font-bold">{dec.hurst_exponent}</div>
+                <div className="text-[#C9A96E] font-bold">{dec.hurst_exponent != null ? dec.hurst_exponent : 'N/A'}</div>
               </div>
               <div className="p-2 rounded-lg bg-slate-950/65 border border-slate-800">
                 <div className="text-[10px] text-slate-400">Tính dừng</div>
-                <div className="text-[#D49B4B] text-[11px] truncate">{dec.stationarity_label}</div>
+                <div className="text-[#D49B4B] text-[11px] truncate" title={dec.stationarity_label}>{dec.stationarity_label}</div>
               </div>
             </div>
             <svg viewBox="0 0 420 130" className="w-full h-32 bg-slate-950/60 rounded-xl border border-slate-800 p-1">
@@ -1268,7 +1284,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
 
           <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
             <div className="font-semibold text-white flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-[#2EBD85]" /> Tài liệu & Hướng dẫn In 2 Trang A4</div>
-            <a href="/guide" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/25 border border-[#C9A96E]/35 text-[#F5F0E6]">
+            <a href={getGuideUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg exec-btn-brass text-[#F5F0E6]">
               Mở Hướng dẫn A4 (HUONG_DAN_SU_DUNG_NEXUS_2_TRANG_A4.html)
             </a>
           </div>

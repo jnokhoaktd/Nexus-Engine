@@ -33,6 +33,7 @@ import { V9FullModules } from './components/v9/V9FullModules';
 import { PrivacyBeforeAfterModal, QAQCCertificateModal } from './components/ui/QAQCAndPrivacyModals';
 import { FloatingDualChatbot } from './components/ui/FloatingDualChatbot';
 import { fetchDatasets, runQuantStressTest } from './services/api';
+import { getGuideUrl } from './utils/format';
 import { useNexusStore } from './store/useNexusStore';
 import type { NavModuleId, WorkspaceId } from './types/nexus';
 
@@ -253,7 +254,7 @@ export const App: React.FC = () => {
               </button>
 
               <a
-                href="/guide"
+                href={getGuideUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-1.5 rounded-lg bg-[#0e1117] hover:bg-[#161a22] border border-white/10 text-slate-300 hover:text-[#C9A96E]"

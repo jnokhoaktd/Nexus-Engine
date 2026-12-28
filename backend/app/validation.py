@@ -86,6 +86,14 @@ def run_rolling_origin_walk_forward(
     )
     X_lag = np.vstack([X_raw[0:1], X_raw[:-1]])
     n = len(y)
+    if n < 35:
+        return {
+            "rolling_origin": [],
+            "walk_forward_folds": [],
+            "h1_supported": False,
+            "insufficient_time_series": True,
+            "note": f"Chuỗi thời gian thực chỉ có {n} ngày (< 35 ngày tối thiểu để kiểm định Rolling-Origin không rò rỉ).",
+        }
 
     horizon_results: List[Dict[str, Any]] = []
     windows_visual: List[Dict[str, Any]] = []
@@ -215,7 +223,19 @@ def run_clv_holdout_validation(
       - Evaluates CLV RMSE: Extended CLV_j vs classical BG/NBD + Gamma-Gamma on 30% Holdout.
     """
     n = len(customers)
-    split = max(20, int(n * 0.70))
+    if n < 15:
+        return {
+            "calibration_size": n,
+            "holdout_size": 0,
+            "roc_auc": None,
+            "pr_auc": None,
+            "brier_score": None,
+            "clv_rmse_extended": None,
+            "clv_rmse_bgnbd_gg": None,
+            "h2_beats_bgnbd": False,
+            "insufficient_customers": True,
+        }
+    split = max(10, int(n * 0.70))
     cal = customers[:split]
     hold = customers[split:] if split < n else customers[-15:]
 
