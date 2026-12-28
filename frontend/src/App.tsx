@@ -160,11 +160,26 @@ export const App: React.FC = () => {
               </div>
 
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold tracking-tight text-sm text-white">NEXUS ENGINE</span>
                   <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#C9A96E]/12 border border-[#C9A96E]/35 text-[#EBD5AB]">
                     ENTERPRISE QUANT SUITE
                   </span>
+                  {overview && (
+                    <span
+                      className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${
+                        overview.compute_runtime === 'fastapi_python'
+                          ? 'bg-[#2EBD85]/12 border-[#2EBD85]/40 text-[#2EBD85]'
+                          : 'bg-[#C9A96E]/12 border-[#C9A96E]/40 text-[#EBD5AB]'
+                      }`}
+                    >
+                      {overview.compute_runtime === 'fastapi_python'
+                        ? 'LIVE FASTAPI'
+                        : overview.compute_runtime === 'python_verified_snapshot'
+                        ? 'VERIFIED PYTHON SNAPSHOT'
+                        : 'BROWSER REAL CSV'}
+                    </span>
+                  )}
                   {loading && <Activity className="w-3.5 h-3.5 text-[#C9A96E] animate-pulse" />}
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">

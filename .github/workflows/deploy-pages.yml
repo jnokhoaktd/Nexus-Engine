@@ -30,6 +30,8 @@ jobs:
 
       - name: Build Nexus Engine Enterprise Suite Frontend
         working-directory: ./frontend
+        env:
+          GITHUB_PAGES: 'true'
         run: |
           npm install --legacy-peer-deps
           npx tsc --noEmit
