@@ -13,6 +13,7 @@ Chào mừng đến với **Wiki Nghiên cứu Khoa học & Kỹ thuật** của
 2. [Quantitative Core Equations (4 Phương trình Chuẩn)](./Quantitative-Core-Equations.md)
 3. [Databank 3-Tier & Out-of-Sample Validation (H1/H2/H3)](./Databank-3-Tier-and-Validation.md)
 4. [Operations & Defense Guide (Vận hành & Trình diễn Hội đồng)](./Operations-and-Defense-Guide.md)
+5. [Formula Evolution Benchmarks (`v1_Baseline` vs. `v2_Challenger`)](./Formula-Evolution-Benchmarks.md)
 
 ## Kiến trúc Tổng thể
 - **Tầng Dữ liệu & Ẩn danh (`backend/app/privacy.py`):** Strip PII & băm Salted `SHA-256` trước khi lưu/tính toán.

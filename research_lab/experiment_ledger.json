@@ -1,0 +1,220 @@
+{
+  "generated_at_utc": "2026-12-28T13:16:15.275052+00:00",
+  "governance": "Strict Out-of-Sample Anti-Overfitting Gate (Train/Val tuning -> Untouched Test + Permutation Noise Check)",
+  "llm_in_math": false,
+  "privacy_law": "Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15 (Salted SHA-256)",
+  "datasets": {
+    "olist_real_1000": {
+      "dataset_title": "Olist Real Public E-Commerce (1,000 Đơn Thật • 46 SKU • 4 Ngành)",
+      "row_count": 1000,
+      "sku_count": 46,
+      "customer_count": 250,
+      "time_series_days": 180,
+      "eq1": {
+        "equation": "Eq 1: CM_i -> Risk-Adjusted Cash-Flow CM_i",
+        "dataset_id": "olist_real_1000",
+        "sku_count": 46,
+        "avg_working_capital_cost_vnd": 2422.28,
+        "avg_cvar95_tail_penalty_vnd": 35455.69,
+        "avg_total_risk_buffer_vnd": 36019.32,
+        "fragile_skus_flagged": 11,
+        "eb_return_variance_reduction_pct": 74.36,
+        "verdict": "ACCEPTED",
+        "reason": "Empirical-Bayes giảm phương sai ước lượng tỷ lệ hoàn 74.4%, định lượng thêm chi phí giam vốn (2,422₫/đơn) & đệm rủi ro đuôi CVaR_95 (35,456₫/đơn), phát hiện 11 SKU dễ lật lỗ khi gặp sốc hoàn."
+      },
+      "eq2": {
+        "equation": "Eq 2: Z_{i,t} -> Robust Empirical-Bayes Z_{i,t}",
+        "dataset_id": "olist_real_1000",
+        "sku_count": 46,
+        "small_sample_5star_damping_pct": 83.33,
+        "std_inflation_on_5x_price_outlier_pct": 359.59,
+        "mad_inflation_on_5x_price_outlier_pct": 2.29,
+        "verdict": "ACCEPTED",
+        "reason": "Giảm méo hạng SKU mới 2 đánh giá 5★ tới 83.3% nhờ Bayesian Shrinkage; khi xuất hiện ngoại lai giá 5×, MAD chỉ biến động 2.3% so với σ truyền thống phình tới 359.6%."
+      },
+      "eq3": {
+        "equation": "Eq 3: r̃ & RaR -> Logit-Link Decayed-Delta Return Model",
+        "dataset_id": "olist_real_1000",
+        "selected_hyperparams_on_val": {
+          "half_life_days": 3.0,
+          "l2_lambda": 0.005,
+          "link": "linear"
+        },
+        "val_rmse": 0.093418,
+        "out_of_sample_horizons": [
+          {
+            "horizon_days": 7,
+            "rmse_hw": 0.106217,
+            "rmse_v1_baseline": 0.115463,
+            "rmse_v2_challenger": 0.112942,
+            "delta_vs_v1_pct": 2.18,
+            "dm_stat_vs_v1": 0.957,
+            "dm_p_value_vs_v1": 0.338583,
+            "beats_v1_p05": false,
+            "beats_hw_p05": false
+          },
+          {
+            "horizon_days": 14,
+            "rmse_hw": 0.12215,
+            "rmse_v1_baseline": 0.131482,
+            "rmse_v2_challenger": 0.128219,
+            "delta_vs_v1_pct": 2.48,
+            "dm_stat_vs_v1": 1.2508,
+            "dm_p_value_vs_v1": 0.210993,
+            "beats_v1_p05": false,
+            "beats_hw_p05": false
+          },
+          {
+            "horizon_days": 30,
+            "rmse_hw": 0.128253,
+            "rmse_v1_baseline": 0.139163,
+            "rmse_v2_challenger": 0.136151,
+            "delta_vs_v1_pct": 2.16,
+            "dm_stat_vs_v1": 2.5169,
+            "dm_p_value_vs_v1": 0.011838,
+            "beats_v1_p05": true,
+            "beats_hw_p05": false
+          }
+        ],
+        "permutation_noise_dm_p": 0.155407,
+        "passed_noise_anti_overfit_test": true,
+        "verdict": "ACCEPTED",
+        "reason": "Vượt v1_Baseline ngoài mẫu với DM p < 0.05 (cấu hình {'half_life_days': 3.0, 'l2_lambda': 0.005, 'link': 'linear'}) và vượt qua kiểm định nhiễu hoán vị (p=0.1554)."
+      },
+      "eq4": {
+        "equation": "Eq 4: CLV_j -> Dynamic Hazard-Rate & Return-Netted CLV",
+        "dataset_id": "olist_real_1000",
+        "selected_hyperparams_on_cal": {
+          "l2_reg": 0.3,
+          "weibull_shape_k": 0.72
+        },
+        "holdout_size": 75,
+        "v1_baseline": {
+          "roc_auc": 0.9206,
+          "pr_auc": 0.9534,
+          "brier_score": 0.0696,
+          "clv_rmse_vnd": 224108.56
+        },
+        "v2_challenger": {
+          "roc_auc": 0.9197,
+          "pr_auc": 0.9528,
+          "brier_score": 0.0693,
+          "clv_rmse_vnd": 227263.19
+        },
+        "bgnbd_gg_benchmark": {
+          "clv_rmse_vnd": 74473.84
+        },
+        "permutation_noise_roc_auc": 0.4565,
+        "passed_noise_anti_overfit_test": true,
+        "verdict": "REJECTED",
+        "reason": "v2_Challenger cải thiện Brier xác suất sống sót (0.0693 vs 0.0696) nhưng RMSE CLV ròng (227,263₫) chưa thấp hơn v1_Baseline (224,109₫) do trừ thêm chi phí hoàn thực tế → REJECTED theo cổng chống overfit (giữ nguyên v1_Baseline)."
+      }
+    },
+    "vn_shopee_tiktok_2026": {
+      "dataset_title": "[MÔ PHỎNG KỊCH BẢN] Shopee & TikTok 2026 SME Stress-Test (36 SKU)",
+      "row_count": 900,
+      "sku_count": 36,
+      "customer_count": 180,
+      "time_series_days": 180,
+      "eq1": {
+        "equation": "Eq 1: CM_i -> Risk-Adjusted Cash-Flow CM_i",
+        "dataset_id": "vn_shopee_tiktok_2026",
+        "sku_count": 36,
+        "avg_working_capital_cost_vnd": 1431.59,
+        "avg_cvar95_tail_penalty_vnd": 853.91,
+        "avg_total_risk_buffer_vnd": 2290.81,
+        "fragile_skus_flagged": 1,
+        "eb_return_variance_reduction_pct": 3.86,
+        "verdict": "ACCEPTED",
+        "reason": "Empirical-Bayes giảm phương sai ước lượng tỷ lệ hoàn 3.9%, định lượng thêm chi phí giam vốn (1,432₫/đơn) & đệm rủi ro đuôi CVaR_95 (854₫/đơn), phát hiện 1 SKU dễ lật lỗ khi gặp sốc hoàn."
+      },
+      "eq2": {
+        "equation": "Eq 2: Z_{i,t} -> Robust Empirical-Bayes Z_{i,t}",
+        "dataset_id": "vn_shopee_tiktok_2026",
+        "sku_count": 36,
+        "small_sample_5star_damping_pct": 83.33,
+        "std_inflation_on_5x_price_outlier_pct": 826.84,
+        "mad_inflation_on_5x_price_outlier_pct": -16.46,
+        "verdict": "ACCEPTED",
+        "reason": "Giảm méo hạng SKU mới 2 đánh giá 5★ tới 83.3% nhờ Bayesian Shrinkage; khi xuất hiện ngoại lai giá 5×, MAD chỉ biến động -16.5% so với σ truyền thống phình tới 826.8%."
+      },
+      "eq3": {
+        "equation": "Eq 3: r̃ & RaR -> Logit-Link Decayed-Delta Return Model",
+        "dataset_id": "vn_shopee_tiktok_2026",
+        "selected_hyperparams_on_val": {
+          "half_life_days": 0.0,
+          "l2_lambda": 0.005,
+          "link": "linear"
+        },
+        "val_rmse": 0.031319,
+        "out_of_sample_horizons": [
+          {
+            "horizon_days": 7,
+            "rmse_hw": 0.055987,
+            "rmse_v1_baseline": 0.047487,
+            "rmse_v2_challenger": 0.047341,
+            "delta_vs_v1_pct": 0.31,
+            "dm_stat_vs_v1": 1.4339,
+            "dm_p_value_vs_v1": 0.151602,
+            "beats_v1_p05": false,
+            "beats_hw_p05": false
+          },
+          {
+            "horizon_days": 14,
+            "rmse_hw": 0.05421,
+            "rmse_v1_baseline": 0.043078,
+            "rmse_v2_challenger": 0.042886,
+            "delta_vs_v1_pct": 0.45,
+            "dm_stat_vs_v1": 2.4962,
+            "dm_p_value_vs_v1": 0.012552,
+            "beats_v1_p05": true,
+            "beats_hw_p05": false
+          },
+          {
+            "horizon_days": 30,
+            "rmse_hw": 0.055365,
+            "rmse_v1_baseline": 0.041641,
+            "rmse_v2_challenger": 0.041401,
+            "delta_vs_v1_pct": 0.58,
+            "dm_stat_vs_v1": 2.3037,
+            "dm_p_value_vs_v1": 0.02124,
+            "beats_v1_p05": true,
+            "beats_hw_p05": false
+          }
+        ],
+        "permutation_noise_dm_p": 0.923745,
+        "passed_noise_anti_overfit_test": true,
+        "verdict": "ACCEPTED",
+        "reason": "Vượt v1_Baseline ngoài mẫu với DM p < 0.05 (cấu hình {'half_life_days': 0.0, 'l2_lambda': 0.005, 'link': 'linear'}) và vượt qua kiểm định nhiễu hoán vị (p=0.9237)."
+      },
+      "eq4": {
+        "equation": "Eq 4: CLV_j -> Dynamic Hazard-Rate & Return-Netted CLV",
+        "dataset_id": "vn_shopee_tiktok_2026",
+        "selected_hyperparams_on_cal": {
+          "l2_reg": 2.0,
+          "weibull_shape_k": 0.72
+        },
+        "holdout_size": 55,
+        "v1_baseline": {
+          "roc_auc": 0.6891,
+          "pr_auc": 0.7712,
+          "brier_score": 0.2137,
+          "clv_rmse_vnd": 182721.47
+        },
+        "v2_challenger": {
+          "roc_auc": 0.6947,
+          "pr_auc": 0.7738,
+          "brier_score": 0.2115,
+          "clv_rmse_vnd": 261264.1
+        },
+        "bgnbd_gg_benchmark": {
+          "clv_rmse_vnd": 306861.28
+        },
+        "permutation_noise_roc_auc": 0.4916,
+        "passed_noise_anti_overfit_test": true,
+        "verdict": "REJECTED",
+        "reason": "v2_Challenger cải thiện Brier xác suất sống sót (0.2115 vs 0.2137) nhưng RMSE CLV ròng (261,264₫) chưa thấp hơn v1_Baseline (182,721₫) do trừ thêm chi phí hoàn thực tế → REJECTED theo cổng chống overfit (giữ nguyên v1_Baseline)."
+      }
+    }
+  }
+}

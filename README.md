@@ -1,6 +1,9 @@
-# NEXUS ENGINE — Cosmic Obsidian Spatial OS v2.0
+# NEXUS ENGINE — Enterprise Quantitative & E-Commerce Suite
 
-Nền tảng phân tích định lượng thương mại điện tử **100% Python + Pydantic v2** (tách bạch hoàn toàn LLM khỏi toán học), tuân thủ **Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15**, kết hợp giao diện **Cosmic Obsidian 3D Spatial UI** và **3Blue1Brown Animated Math Lab**.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jnokhoaktd/Nexus-Engine/blob/main/notebooks/Nexus_Engine_AutoResearch_Colab.ipynb)
+[![Live GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-C9A96E?style=flat-square)](https://jnokhoaktd.github.io/Nexus-Engine/)
+
+Nền tảng phân tích định lượng thương mại điện tử **100% Python + Pydantic v2** (tách bạch hoàn toàn LLM khỏi toán học), tuân thủ **Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15**, kết hợp giao diện **Enterprise Luxury Graphite & Champagne Brass**, **Tôpô 3D 64×64** và **Explorable Explanations Math Lab (5 mô hình tương tác)**.
 
 > **Lưu ý tách Repo:** Bộ bài thuyết minh 8 slide NCKH HUB đã được tách riêng sang repo độc lập `bai-thuyet-minh-nckh-nexus` (sẵn sàng GitHub Pages).
 
