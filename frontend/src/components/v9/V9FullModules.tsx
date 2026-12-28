@@ -42,9 +42,10 @@ import {
 } from '../../services/api';
 import { formatPct, formatSigned, formatVnd, formatVndCompact } from '../../utils/format';
 import { WorkspacesOverlay } from '../workspaces/WorkspacesOverlay';
+import { TopographicQuantSurface3D } from '../three/TopographicQuantSurface3D';
 
-// Crisp Reusable SVG 5-Axis Radar Chart (for Psychographics, Competitors, ABSA)
-function Radar5Svg({ items, stroke = '#38bdf8', fill = 'rgba(56,189,248,0.22)' }: { items: Array<{ axis: string; score: number }>; stroke?: string; fill?: string }) {
+// Crisp Reusable SVG 5-Axis Radar Chart (Institutional Champagne Brass)
+function Radar5Svg({ items, stroke = '#c9a96e', fill = 'rgba(201,169,110,0.18)' }: { items: Array<{ axis: string; score: number }>; stroke?: string; fill?: string }) {
   const cx = 140;
   const cy = 115;
   const rMax = 76;
@@ -221,7 +222,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
       <div className="pointer-events-auto max-w-6xl mx-auto space-y-4 pb-28">
         <div className="obsidian-glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[11px] font-mono uppercase text-sky-300">
+            <div className="text-[11px] font-mono uppercase text-[#C9A96E]">
               100% DỮ LIỆU THỰC • KHÔNG BỊA SỐ • TỰ ĐỘNG ẨN DANH LUẬT 91/2025/QH15
             </div>
             <h2 className="text-lg font-bold text-white">
@@ -241,7 +242,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 updateParams({ dataset_id: 'olist_real_1000' });
                 setTimeout(onTriggerRefresh, 10);
               }}
-              className="px-3.5 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/50 text-sky-100 text-xs font-semibold flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl exec-btn-brass text-[#F5F0E6] text-xs font-semibold flex items-center gap-1.5"
             >
               <Database className="w-4 h-4" /> Nạp Olist 1,000 Đơn Thật
             </button>
@@ -256,7 +257,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
             if (f) handleUpload(f);
           }}
           onClick={() => fileRef.current?.click()}
-          className="obsidian-glass obsidian-card-hover rounded-2xl p-8 text-center border-dashed border-2 border-sky-400/45 cursor-pointer"
+          className="obsidian-glass obsidian-card-hover rounded-2xl p-8 text-center border-dashed border-2 border-[#C9A96E]/40 cursor-pointer"
         >
           <input
             ref={fileRef}
@@ -268,7 +269,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
               if (f) handleUpload(f);
             }}
           />
-          <Upload className="w-10 h-10 text-sky-300 mx-auto mb-3" />
+          <Upload className="w-10 h-10 text-[#C9A96E] mx-auto mb-3" />
           <div className="text-sm font-bold text-white">
             {uploading ? 'Đang nạp tệp, auto-map cột & băm SHA-256...' : 'Kéo thả tệp CSV / Excel (Shopee, TikTok Shop, Olist, Online Retail) hoặc Click để chọn'}
           </div>
@@ -286,12 +287,12 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         <div className="obsidian-glass rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-mono text-sky-300 font-bold">XEM TRƯỚC DỮ LIỆU ĐANG NẠP ({overview.dataset.row_count.toLocaleString()} DÒNG THỰC)</div>
+              <div className="text-xs font-mono text-[#C9A96E] font-bold">XEM TRƯỚC DỮ LIỆU ĐANG NẠP ({overview.dataset.row_count.toLocaleString()} DÒNG THỰC)</div>
               <div className="text-[11px] text-slate-400">Nguồn: {overview.dataset.source_name}</div>
             </div>
             <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
               {Object.entries(overview.dataset.category_counts).map(([c, n]) => (
-                <span key={c} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300">
+                <span key={c} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[#2EBD85]">
                   {c}: {n} SKU (N≥10 ✓)
                 </span>
               ))}
@@ -315,10 +316,10 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 {previewRows.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-800/40">
                     <td className="py-1.5 px-2 text-slate-400 whitespace-nowrap">{r.order_date}</td>
-                    <td className="py-1.5 px-2 text-sky-300 whitespace-nowrap">{r.sku_id}</td>
+                    <td className="py-1.5 px-2 text-[#C9A96E] whitespace-nowrap">{r.sku_id}</td>
                     <td className="py-1.5 px-2 text-slate-300 whitespace-nowrap">{r.category}</td>
-                    <td className="py-1.5 px-2 text-right text-emerald-300 tabular-nums">{formatVnd(r.price)}</td>
-                    <td className="py-1.5 px-2 text-center text-amber-300">{r.rating}★</td>
+                    <td className="py-1.5 px-2 text-right text-[#2EBD85] tabular-nums">{formatVnd(r.price)}</td>
+                    <td className="py-1.5 px-2 text-center text-[#D49B4B]">{r.rating}★</td>
                     <td className="py-1.5 px-2 text-slate-400 text-[10px]">{r.customer_hash}</td>
                     <td className="py-1.5 px-2 text-slate-200 max-w-xs truncate font-sans">{r.review_text}</td>
                   </tr>
@@ -344,37 +345,37 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
           <div className="obsidian-glass rounded-2xl p-4">
             <div className="text-[11px] font-mono text-slate-400">TỔNG ĐƠN & ĐÁNH GIÁ THỰC</div>
             <div className="text-2xl font-extrabold text-white mt-1 tabular-nums">{ex.total_reviews.toLocaleString()}</div>
-            <div className="text-xs font-mono text-amber-300 mt-1">Điểm TB: {ex.avg_rating}★ • {kpi.total_skus} SKU</div>
+            <div className="text-xs font-mono text-[#D49B4B] mt-1">Điểm TB: {ex.avg_rating}★ • {kpi.total_skus} SKU</div>
           </div>
           <div className="obsidian-glass rounded-2xl p-4">
             <div className="text-[11px] font-mono text-slate-400">BIÊN ĐÓNG GÓP CMᵢ & SKU LỖ</div>
-            <div className={`text-2xl font-extrabold mt-1 tabular-nums ${kpi.losing_sku_count > 0 ? 'text-rose-300' : 'text-emerald-300'}`}>
+            <div className={`text-2xl font-extrabold mt-1 tabular-nums ${kpi.losing_sku_count > 0 ? 'text-[#E05252]' : 'text-[#2EBD85]'}`}>
               {kpi.losing_sku_count}/{kpi.total_skus} lỗ
             </div>
-            <div className="text-xs font-mono text-sky-300 mt-1">Biên TB: {kpi.avg_cm_margin_pct}%</div>
+            <div className="text-xs font-mono text-[#C9A96E] mt-1">Biên TB: {kpi.avg_cm_margin_pct}%</div>
           </div>
           <div className="obsidian-glass rounded-2xl p-4">
             <div className="text-[11px] font-mono text-slate-400">DOANH THU RỦI RO HOÀN (RaR 30D)</div>
-            <div className="text-2xl font-extrabold text-amber-300 mt-1 tabular-nums">{formatVndCompact(kpi.total_rar_30d_vnd)}</div>
+            <div className="text-2xl font-extrabold text-[#D49B4B] mt-1 tabular-nums">{formatVndCompact(kpi.total_rar_30d_vnd)}</div>
             <div className="text-xs font-mono text-slate-300 mt-1">7 ngày tới: {formatVndCompact(kpi.total_rar_7d_vnd)}</div>
           </div>
           <div className="obsidian-glass rounded-2xl p-4">
             <div className="text-[11px] font-mono text-slate-400">TIỀN CỨU ĐƯỢC TỪ PLAYBOOK</div>
-            <div className="text-2xl font-extrabold text-emerald-300 mt-1 tabular-nums">+{formatVndCompact(kpi.playbook_potential_saved_30d_vnd)}</div>
-            <div className="text-xs font-mono text-indigo-300 mt-1">VIP cần giữ: {kpi.vip_at_risk_count} khách</div>
+            <div className="text-2xl font-extrabold text-[#2EBD85] mt-1 tabular-nums">+{formatVndCompact(kpi.playbook_potential_saved_30d_vnd)}</div>
+            <div className="text-xs font-mono text-slate-300 mt-1">VIP cần giữ: {kpi.vip_at_risk_count} khách</div>
           </div>
         </div>
 
         {/* Sentiment Distribution + Star 1-5 Histogram */}
         <div className="grid lg:grid-cols-2 gap-4">
           <div className="obsidian-glass rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5">
+            <div className="text-xs font-mono font-bold text-[#C9A96E] flex items-center gap-1.5">
               <BarChart3 className="w-4 h-4" /> PHÂN BỔ CẢM XÚC KHÁCH HÀNG (POSITIVE / NEUTRAL / NEGATIVE)
             </div>
             {[
-              { label: 'Tích cực (4–5★)', count: ex.positive_count, pct: ex.positive_pct, col: 'bg-emerald-400' },
-              { label: 'Trung lập (3★)', count: ex.neutral_count, pct: ex.neutral_pct, col: 'bg-amber-400' },
-              { label: 'Tiêu cực / Nguy cơ Hoàn (1–2★)', count: ex.negative_count, pct: ex.negative_pct, col: 'bg-rose-500' },
+              { label: 'Tích cực (4–5★)', count: ex.positive_count, pct: ex.positive_pct, col: 'bg-[#2EBD85]' },
+              { label: 'Trung lập (3★)', count: ex.neutral_count, pct: ex.neutral_pct, col: 'bg-[#D49B4B]' },
+              { label: 'Tiêu cực / Nguy cơ Hoàn (1–2★)', count: ex.negative_count, pct: ex.negative_pct, col: 'bg-[#E05252]' },
             ].map((b) => (
               <div key={b.label} className="space-y-1">
                 <div className="flex justify-between text-xs font-mono">
@@ -389,16 +390,16 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
           </div>
 
           <div className="obsidian-glass rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5">
+            <div className="text-xs font-mono font-bold text-[#D49B4B] flex items-center gap-1.5">
               <Star className="w-4 h-4" /> PHÂN BỔ TẦN SUẤT XẾP HẠNG SAO (1 ĐẾN 5 SAO)
             </div>
             <div className="space-y-2">
               {[...ex.star_distribution].reverse().map((s) => (
                 <div key={s.star} className="flex items-center gap-3 text-xs font-mono">
-                  <span className="w-10 text-amber-300 font-bold">{s.star} ★</span>
+                  <span className="w-10 text-[#D49B4B] font-bold">{s.star} ★</span>
                   <div className="flex-1 h-3 rounded-full bg-slate-900/90 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${s.star >= 4 ? 'bg-sky-400' : s.star === 3 ? 'bg-amber-400' : 'bg-rose-500'}`}
+                      className={`h-full rounded-full ${s.star >= 4 ? 'bg-[#C9A96E]' : s.star === 3 ? 'bg-[#D49B4B]' : 'bg-[#E05252]'}`}
                       style={{ width: `${Math.max(2, s.pct)}%` }}
                     />
                   </div>
@@ -412,7 +413,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         {/* Sentiment Drift Timeline + Executive Brief */}
         <div className="grid lg:grid-cols-12 gap-4">
           <div className="lg:col-span-7 obsidian-glass rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-mono font-bold text-cyan-300">
+            <div className="text-xs font-mono font-bold text-[#C9A96E]">
               📈 XU HƯỚNG BIẾN ĐỘNG CẢM XÚC THEO THỜI GIAN THỰC (SENTIMENT DRIFT TIMELINE)
             </div>
             <svg viewBox="0 0 480 155" className="w-full h-36">
@@ -423,12 +424,12 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 const sy = (v: number) => 130 - (v / 100) * 110;
                 return (
                   <>
-                    <polyline points={pts.map((p, i) => `${sx(i)},${sy(p.positive_pct)}`).join(' ')} fill="none" stroke="#34d399" strokeWidth="2.4" />
-                    <polyline points={pts.map((p, i) => `${sx(i)},${sy(p.negative_pct)}`).join(' ')} fill="none" stroke="#fb7185" strokeWidth="2.4" />
+                    <polyline points={pts.map((p, i) => `${sx(i)},${sy(p.positive_pct)}`).join(' ')} fill="none" stroke="#2ebd85" strokeWidth="2.4" />
+                    <polyline points={pts.map((p, i) => `${sx(i)},${sy(p.negative_pct)}`).join(' ')} fill="none" stroke="#e05252" strokeWidth="2.4" />
                     {pts.map((p, i) => (
                       <g key={p.period}>
-                        <circle cx={sx(i)} cy={sy(p.positive_pct)} r="3" fill="#34d399" />
-                        <circle cx={sx(i)} cy={sy(p.negative_pct)} r="3" fill="#fb7185" />
+                        <circle cx={sx(i)} cy={sy(p.positive_pct)} r="3" fill="#2ebd85" />
+                        <circle cx={sx(i)} cy={sy(p.negative_pct)} r="3" fill="#e05252" />
                         {(i === 0 || i === pts.length - 1 || i % Math.max(1, Math.floor(pts.length / 5)) === 0) && (
                           <text x={sx(i)} y={148} textAnchor="middle" fill="#94a3b8" fontSize="9">
                             {p.period}
@@ -441,13 +442,13 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
               })()}
             </svg>
             <div className="flex gap-4 text-[11px] font-mono text-slate-300">
-              <span className="text-emerald-300">● Tích cực (%)</span>
-              <span className="text-rose-300">● Tiêu cực / Rủi ro hoàn (%)</span>
+              <span className="text-[#2EBD85]">● Tích cực (%)</span>
+              <span className="text-[#E05252]">● Tiêu cực / Rủi ro hoàn (%)</span>
             </div>
           </div>
 
           <div className="lg:col-span-5 obsidian-glass rounded-2xl p-4 space-y-2.5">
-            <div className="text-xs font-mono font-bold text-violet-300">
+            <div className="text-xs font-mono font-bold text-[#C9A96E]">
               💡 BÁO CÁO TÓM TẮT CHIẾN LƯỢC ĐIỀU HÀNH (EXECUTIVE BRIEF)
             </div>
             <ul className="space-y-2 text-xs text-slate-200 leading-relaxed">
@@ -472,7 +473,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         <WorkspacesOverlay onTriggerRefresh={onTriggerRefresh} />
         <div className="pointer-events-auto max-w-6xl mx-auto grid lg:grid-cols-12 gap-4 pb-28 -mt-16">
           <div className="lg:col-span-7 obsidian-glass rounded-2xl p-4 space-y-2.5">
-            <div className="text-xs font-mono font-bold text-sky-300">
+            <div className="text-xs font-mono font-bold text-[#C9A96E]">
               👥 MA TRẬN PHÂN KHÚC KHÁCH HÀNG THEO NGÀNH / SKU (CUSTOMER COHORT MATRIX)
             </div>
             <div className="overflow-x-auto">
@@ -491,10 +492,10 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                   {v9.customer_insights.cohort_matrix.map((c) => (
                     <tr key={c.category}>
                       <td className="py-2 text-white font-sans">{c.category}</td>
-                      <td className="py-2 text-right text-sky-300">{c.sku_count}</td>
+                      <td className="py-2 text-right text-[#C9A96E]">{c.sku_count}</td>
                       <td className="py-2 text-right text-slate-200">{formatVnd(c.avg_price)}</td>
-                      <td className="py-2 text-right text-amber-300">{c.avg_rating}★</td>
-                      <td className="py-2 text-right text-rose-300">{c.avg_return_rate_pct}%</td>
+                      <td className="py-2 text-right text-[#D49B4B]">{c.avg_rating}★</td>
+                      <td className="py-2 text-right text-[#E05252]">{c.avg_return_rate_pct}%</td>
                       <td className="py-2 text-right text-amber-200">{formatVndCompact(c.total_rar_30d)}</td>
                     </tr>
                   ))}
@@ -503,10 +504,10 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
             </div>
           </div>
           <div className="lg:col-span-5 obsidian-glass rounded-2xl p-4">
-            <div className="text-xs font-mono font-bold text-emerald-300 mb-1">
+            <div className="text-xs font-mono font-bold text-[#2EBD85] mb-1">
               🧭 RADAR ĐỘNG LỰC & TÂM LÝ KHÁCH HÀNG 5 TRỤC (PSYCHOGRAPHICS)
             </div>
-            <Radar5Svg items={v9.customer_insights.psychographics_5axis} stroke="#34d399" fill="rgba(52,211,153,0.22)" />
+            <Radar5Svg items={v9.customer_insights.psychographics_5axis} stroke="#2ebd85" fill="rgba(52,211,153,0.22)" />
           </div>
         </div>
       </div>
@@ -524,7 +525,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         {/* Aspect Leakage + CSAT Loss Keywords */}
         <div className="grid lg:grid-cols-12 gap-4">
           <div className="lg:col-span-7 obsidian-glass rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-rose-300">
+            <div className="text-xs font-mono font-bold text-[#E05252]">
               💸 BẢNG THẤT THOÁT TÀI CHÍNH RÒNG & PHÂN TÍCH CẢM XÚC THEO 4 KHÍA CẠNH ABSA
             </div>
             <div className="overflow-x-auto">
@@ -542,10 +543,10 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                   {fb.aspect_breakdown.map((a) => (
                     <tr key={a.aspect_key}>
                       <td className="py-2 text-white font-sans font-semibold">{a.aspect_label_vi}</td>
-                      <td className="py-2 text-right text-rose-300">{a.negative_mentions} ({a.share_pct}%)</td>
-                      <td className="py-2 text-right text-amber-300">{a.csat_score}★</td>
-                      <td className="py-2 text-right text-sky-300">{formatSigned(a.avg_delta_p_pct, 1)}%</td>
-                      <td className="py-2 text-right text-rose-300 font-bold">{formatVnd(a.net_financial_leakage_vnd)}</td>
+                      <td className="py-2 text-right text-[#E05252]">{a.negative_mentions} ({a.share_pct}%)</td>
+                      <td className="py-2 text-right text-[#D49B4B]">{a.csat_score}★</td>
+                      <td className="py-2 text-right text-[#C9A96E]">{formatSigned(a.avg_delta_p_pct, 1)}%</td>
+                      <td className="py-2 text-right text-[#E05252] font-bold">{formatVnd(a.net_financial_leakage_vnd)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -554,7 +555,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
           </div>
 
           <div className="lg:col-span-5 obsidian-glass rounded-2xl p-4 space-y-2.5">
-            <div className="text-xs font-mono font-bold text-amber-300">
+            <div className="text-xs font-mono font-bold text-[#D49B4B]">
               📊 TẦN SUẤT TỪ KHÓA GÂY MẤT ĐIỂM CSAT (TRÍCH TỪ ĐÁNH GIÁ THỰC)
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -564,7 +565,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                   onClick={() => setFbSearch(k.keyword)}
                   className="px-2.5 py-1 rounded-full bg-rose-950/45 hover:bg-rose-900/60 border border-rose-500/35 text-xs font-mono text-rose-200"
                 >
-                  {k.keyword} <span className="text-amber-300 font-bold">×{k.count}</span>
+                  {k.keyword} <span className="text-[#D49B4B] font-bold">×{k.count}</span>
                 </button>
               ))}
             </div>
@@ -574,14 +575,14 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         {/* Transformer Token Attention α_i + Live 4-bit ABSA Sensor */}
         <div className="grid lg:grid-cols-2 gap-4">
           <div className="obsidian-glass rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-violet-300">
+            <div className="text-xs font-mono font-bold text-[#C9A96E]">
               🧠 MA TRẬN TRỌNG SỐ CHÚ Ý TRANSFORMER (BI-LSTM + ATTENTION WEIGHTS αᵢ)
             </div>
             {focusReview ? (
               <div className="space-y-2.5">
                 <div className="text-[11px] font-mono text-slate-400">
-                  SKU: <span className="text-sky-300">{focusReview.sku_id}</span> • {focusReview.rating}★ • Khía cạnh:{' '}
-                  <span className="text-amber-300">{focusReview.aspect_label_vi}</span>
+                  SKU: <span className="text-[#C9A96E]">{focusReview.sku_id}</span> • {focusReview.rating}★ • Khía cạnh:{' '}
+                  <span className="text-[#D49B4B]">{focusReview.aspect_label_vi}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
                   {focusReview.tokens_attention.map((tk, i) => (
@@ -589,7 +590,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                       key={i}
                       className={`px-2 py-1 rounded-lg text-xs border ${
                         tk.polarity === 'negative'
-                          ? 'bg-rose-500/30 border-rose-400 text-rose-100 font-semibold'
+                          ? 'bg-[#E05252]/30 border-rose-400 text-rose-100 font-semibold'
                           : tk.polarity === 'positive'
                           ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
                           : 'bg-slate-900/80 border-slate-700/60 text-slate-300'
@@ -608,7 +609,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
           </div>
 
           <div className="obsidian-glass rounded-2xl p-4 space-y-2.5">
-            <div className="text-xs font-mono font-bold text-sky-300">
+            <div className="text-xs font-mono font-bold text-[#C9A96E]">
               🤖 TEST CẢM BIẾN ABSA 4-BIT CỤC BỘ (OLLAMA Q4_K_M / PLAN B FALLBACK)
             </div>
             <div className="flex gap-2">
@@ -619,7 +620,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
               />
               <button
                 onClick={async () => setAbsaOut(await runAbsaSensor(absaInput, 2))}
-                className="px-3.5 py-2 rounded-xl bg-violet-500/30 hover:bg-violet-500/45 border border-violet-400/50 text-xs text-white font-semibold"
+                className="px-3.5 py-2 rounded-xl exec-btn-brass text-xs text-white font-semibold"
               >
                 Quét ABSA
               </button>
@@ -629,7 +630,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 {Object.values(absaOut.aspects).map((a: any) => (
                   <div key={a.aspect_key} className="p-2 rounded-lg bg-slate-950/65 border border-slate-800 flex justify-between">
                     <span>{a.aspect_label_vi}</span>
-                    <span className={a.complaint_prob >= 0.35 ? 'text-rose-300 font-bold' : 'text-emerald-300'}>
+                    <span className={a.complaint_prob >= 0.35 ? 'text-[#E05252] font-bold' : 'text-[#2EBD85]'}>
                       {formatPct(a.complaint_prob, 0)}
                     </span>
                   </div>
@@ -642,7 +643,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         {/* Deep Feedback Search & Filter Explorer */}
         <div className="obsidian-glass rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5">
+            <div className="text-xs font-mono font-bold text-[#C9A96E] flex items-center gap-1.5">
               <Filter className="w-4 h-4" /> TRUY VẤN & TRÍCH XUẤT BÌNH LUẬN KHÁCH HÀNG SÂU ({filteredReviews.length} kết quả)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -684,19 +685,19 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 key={r.id}
                 onClick={() => setSelectedReviewId(r.id)}
                 className={`w-full text-left p-2.5 rounded-xl border transition-all text-xs flex items-start justify-between gap-3 ${
-                  focusReview?.id === r.id ? 'bg-sky-500/20 border-sky-400/60' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'
+                  focusReview?.id === r.id ? 'exec-pill-active' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'
                 }`}
               >
                 <div className="space-y-0.5">
                   <div className="font-mono text-[11px] flex items-center gap-2">
-                    <span className="text-sky-300">{r.sku_id}</span>
-                    <span className="text-amber-300">{r.rating}★</span>
+                    <span className="text-[#C9A96E]">{r.sku_id}</span>
+                    <span className="text-[#D49B4B]">{r.rating}★</span>
                     <span className="px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 text-[10px]">{r.aspect_label_vi}</span>
                     <span className="text-slate-500">{r.order_date}</span>
                   </div>
                   <div className="text-slate-200">{r.review_text}</div>
                 </div>
-                <span className={`font-mono text-[10px] shrink-0 px-2 py-0.5 rounded-full ${r.sentiment === 'negative' ? 'bg-rose-500/20 text-rose-300' : r.sentiment === 'positive' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                <span className={`font-mono text-[10px] shrink-0 px-2 py-0.5 rounded-full ${r.sentiment === 'negative' ? 'bg-[#E05252]/20 text-[#E05252]' : r.sentiment === 'positive' ? 'bg-emerald-500/20 text-[#2EBD85]' : 'bg-amber-500/20 text-[#D49B4B]'}`}>
                   {r.sentiment}
                 </span>
               </button>
@@ -726,22 +727,22 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         <div className="pointer-events-auto max-w-6xl mx-auto grid lg:grid-cols-12 gap-4 pb-28 -mt-16">
           <div className="lg:col-span-6 obsidian-glass rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-cyan-300">
+              <span className="text-xs font-mono font-bold text-[#C9A96E]">
                 📉 PHÂN RÃ CHUỖI THỜI GIAN (TREND / SEASONAL / RESIDUAL) & ADF / HURST
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
               <div className="p-2 rounded-lg bg-slate-950/65 border border-slate-800">
                 <div className="text-[10px] text-slate-400">ADF t-stat / p</div>
-                <div className="text-emerald-300 font-bold">{dec.adf_t_stat} (p={dec.adf_p_value})</div>
+                <div className="text-[#2EBD85] font-bold">{dec.adf_t_stat} (p={dec.adf_p_value})</div>
               </div>
               <div className="p-2 rounded-lg bg-slate-950/65 border border-slate-800">
                 <div className="text-[10px] text-slate-400">Hurst Exponent</div>
-                <div className="text-sky-300 font-bold">{dec.hurst_exponent}</div>
+                <div className="text-[#C9A96E] font-bold">{dec.hurst_exponent}</div>
               </div>
               <div className="p-2 rounded-lg bg-slate-950/65 border border-slate-800">
                 <div className="text-[10px] text-slate-400">Tính dừng</div>
-                <div className="text-amber-300 text-[11px] truncate">{dec.stationarity_label}</div>
+                <div className="text-[#D49B4B] text-[11px] truncate">{dec.stationarity_label}</div>
               </div>
             </div>
             <svg viewBox="0 0 420 130" className="w-full h-32 bg-slate-950/60 rounded-xl border border-slate-800 p-1">
@@ -754,7 +755,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 return (
                   <>
                     <polyline points={obs.map((v, i) => `${sx(i)},${sy(v)}`).join(' ')} fill="none" stroke="#94a3b8" strokeWidth="1.5" />
-                    <polyline points={tr.map((v, i) => `${sx(i)},${sy(v)}`).join(' ')} fill="none" stroke="#38bdf8" strokeWidth="2.4" />
+                    <polyline points={tr.map((v, i) => `${sx(i)},${sy(v)}`).join(' ')} fill="none" stroke="#c9a96e" strokeWidth="2.4" />
                   </>
                 );
               })()}
@@ -762,7 +763,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
           </div>
 
           <div className="lg:col-span-6 obsidian-glass rounded-2xl p-4 space-y-2.5">
-            <div className="text-xs font-mono font-bold text-rose-300">
+            <div className="text-xs font-mono font-bold text-[#E05252]">
               ⚠️ MA TRẬN CẢNH BÁO RỦI RO THEO KHUNG THỜI GIAN (RISK HEATMAP 7D / 14D / 30D)
             </div>
             <div className="overflow-x-auto max-h-56">
@@ -779,11 +780,11 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 <tbody className="divide-y divide-slate-800/70">
                   {hm.map((row) => (
                     <tr key={row.sku_id}>
-                      <td className="py-1.5 text-sky-300">{row.sku_id}</td>
-                      <td className="py-1.5 text-right text-rose-300 font-bold">{row.r_tilde_pct}%</td>
+                      <td className="py-1.5 text-[#C9A96E]">{row.sku_id}</td>
+                      <td className="py-1.5 text-right text-[#E05252] font-bold">{row.r_tilde_pct}%</td>
                       <td className="py-1.5 text-right text-amber-200">{formatVndCompact(row.rar_7d)}</td>
                       <td className="py-1.5 text-right text-orange-300">{formatVndCompact(row.rar_14d)}</td>
-                      <td className="py-1.5 text-right text-rose-300 font-bold">{formatVndCompact(row.rar_30d)}</td>
+                      <td className="py-1.5 text-right text-[#E05252] font-bold">{formatVndCompact(row.rar_30d)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -803,7 +804,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
       <div className="space-y-4">
         <WorkspacesOverlay onTriggerRefresh={onTriggerRefresh} />
         <div className="pointer-events-auto max-w-6xl mx-auto obsidian-glass rounded-2xl p-4 pb-6 mb-24 -mt-16">
-          <div className="text-xs font-mono font-bold text-violet-300 mb-3">
+          <div className="text-xs font-mono font-bold text-[#C9A96E] mb-3">
             🎯 BẢNG SO SÁNH BENCHMARK VẬN HÀNH CỐT LÕI THEO NGÀNH HÀNG (N_c ≥ 10)
           </div>
           <div className="overflow-x-auto">
@@ -823,12 +824,12 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                 {v9.competitor_benchmarks.map((b) => (
                   <tr key={b.category}>
                     <td className="py-2 text-white font-sans font-semibold">{b.category}</td>
-                    <td className="py-2 text-right text-emerald-300">{b.sku_count} ✓</td>
+                    <td className="py-2 text-right text-[#2EBD85]">{b.sku_count} ✓</td>
                     <td className="py-2 text-right text-slate-200">{formatVnd(b.median_price)}</td>
-                    <td className="py-2 text-right text-amber-300">{b.top_quartile_rating}★</td>
-                    <td className="py-2 text-right text-rose-300">{b.avg_return_pct}%</td>
-                    <td className="py-2 text-right text-sky-300">{b.avg_margin_pct}%</td>
-                    <td className="py-2 text-right text-emerald-300 font-bold">{b.leader_sku}</td>
+                    <td className="py-2 text-right text-[#D49B4B]">{b.top_quartile_rating}★</td>
+                    <td className="py-2 text-right text-[#E05252]">{b.avg_return_pct}%</td>
+                    <td className="py-2 text-right text-[#C9A96E]">{b.avg_margin_pct}%</td>
+                    <td className="py-2 text-right text-[#2EBD85] font-bold">{b.leader_sku}</td>
                   </tr>
                 ))}
               </tbody>
@@ -840,7 +841,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
   }
 
   // ---------------------------------------------------------------------------
-  // 8. QUANT OPPORTUNITIES, STAT ARB, VOLATILITY & GOOGLE TRENDS VN LIVE
+  // 8. QUANT OPPORTUNITIES, STAT ARB, 3D TOPOGRAPHIC SURFACE & TRENDS
   // ---------------------------------------------------------------------------
   if (activeModule === 'opportunities' && v9) {
     if (trends === null) {
@@ -852,13 +853,16 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
     }));
     return (
       <div className="pointer-events-auto max-w-6xl mx-auto space-y-4 pb-28">
+        {/* RESTORED 100%: ANIMATED TOPOGRAPHIC 3D QUANT SURFACE (64x64 ELEVATION COLORMAP) */}
+        <TopographicQuantSurface3D items={v9.quant_arbitrage} />
+
         <div className="obsidian-glass rounded-2xl p-4 space-y-3">
-          <div className="text-xs font-mono font-bold text-sky-300">
-            🎲 ĐỘNG CƠ ĐỊNH LƯỢNG QUANT E-COMMERCE: STATISTICAL ARBITRAGE & REALIZED VOLATILITY
+          <div className="text-xs font-mono font-bold text-[#C9A96E] uppercase tracking-wider">
+            ĐỘNG CƠ ĐỊNH LƯỢNG QUANT E-COMMERCE: STATISTICAL ARBITRAGE & REALIZED VOLATILITY
           </div>
           <div className="overflow-x-auto max-h-72">
             <table className="w-full text-xs font-mono tabular-nums">
-              <thead className="text-[10px] text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950/90">
+              <thead className="text-[10px] text-slate-400 border-b border-white/10 sticky top-0 bg-[#101319]">
                 <tr>
                   <th className="py-2 text-left">SKU</th>
                   <th className="py-2 text-left">Ngành</th>
@@ -870,20 +874,20 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                   <th className="py-2 text-right">Tín hiệu Quant</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-white/5">
                 {v9.quant_arbitrage.map((q) => (
-                  <tr key={q.sku_id}>
-                    <td className="py-2 text-sky-300 font-bold">{q.sku_id}</td>
+                  <tr key={q.sku_id} className="hover:bg-white/[0.03]">
+                    <td className="py-2 text-[#C9A96E] font-bold">{q.sku_id}</td>
                     <td className="py-2 text-slate-300 font-sans">{q.category}</td>
                     <td className="py-2 text-right text-white">{formatVnd(q.sku_price)}</td>
-                    <td className={`py-2 text-right ${q.spread_vnd > 0 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                    <td className={`py-2 text-right ${q.spread_vnd > 0 ? 'text-[#D49B4B]' : 'text-[#2EBD85]'}`}>
                       {q.spread_vnd >= 0 ? '+' : ''}{formatVnd(q.spread_vnd)}
                     </td>
-                    <td className="py-2 text-right text-violet-300">{(q.realized_vol * 100).toFixed(1)}%</td>
-                    <td className="py-2 text-right text-cyan-300 font-bold">{formatSigned(q.z_score)}</td>
-                    <td className="py-2 text-right text-slate-200">{formatSigned(q.momentum)}</td>
+                    <td className="py-2 text-right text-slate-300">{(q.realized_vol * 100).toFixed(1)}%</td>
+                    <td className="py-2 text-right text-white font-bold">{formatSigned(q.z_score)}</td>
+                    <td className="py-2 text-right text-slate-300">{formatSigned(q.momentum)}</td>
                     <td className="py-2 text-right">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] ${q.signal_type === 'neg' ? 'bg-rose-500/20 text-rose-300' : q.signal_type === 'warn' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] border ${q.signal_type === 'neg' ? 'bg-[#E05252]/15 border-[#E05252]/40 text-[#E05252]' : q.signal_type === 'warn' ? 'bg-[#D49B4B]/15 border-[#D49B4B]/40 text-[#D49B4B]' : 'bg-[#2EBD85]/15 border-[#2EBD85]/40 text-[#2EBD85]'}`}>
                         {q.signal}
                       </span>
                     </td>
@@ -896,31 +900,31 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
 
         <div className="grid lg:grid-cols-12 gap-4">
           <div className="lg:col-span-5 obsidian-glass rounded-2xl p-4">
-            <div className="text-xs font-mono font-bold text-violet-300 mb-1">
-              🧭 RADAR ĐIỂM HÀI LÒNG 4 KHÍA CẠNH ABSA
+            <div className="text-xs font-mono font-bold text-[#C9A96E] mb-1 uppercase tracking-wider">
+              RADAR ĐIỂM HÀI LÒNG 4 KHÍA CẠNH ABSA
             </div>
-            <Radar5Svg items={radarAbsa} stroke="#a78bfa" fill="rgba(167,139,250,0.24)" />
+            <Radar5Svg items={radarAbsa} stroke="#c9a96e" fill="rgba(201,169,110,0.18)" />
           </div>
 
           <div className="lg:col-span-7 obsidian-glass rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4" /> SOCIAL MEDIA & GOOGLE TRENDS VIỆT NAM LIVE + MA TRẬN ROI PLAYBOOK
+            <div className="text-xs font-mono font-bold text-[#C9A96E] flex items-center gap-1.5 uppercase tracking-wider">
+              <TrendingUp className="w-4 h-4" /> GOOGLE TRENDS VIỆT NAM LIVE & MA TRẬN ROI PLAYBOOK
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(trends || []).slice(0, 8).map((tr, i) => (
-                <span key={i} className="px-2.5 py-1 rounded-full bg-slate-950/70 border border-slate-700 text-[11px] text-slate-200">
-                  {tr.keyword} <span className="font-mono text-amber-300">{tr.approx_traffic}</span>
+                <span key={i} className="px-2.5 py-1 rounded-md bg-[#0e1117] border border-white/10 text-[11px] text-slate-200">
+                  {tr.keyword} <span className="font-mono text-[#C9A96E]">{tr.approx_traffic}</span>
                 </span>
               ))}
             </div>
             <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
               {overview.playbook.slice(0, 4).map((p) => (
-                <div key={`${p.sku_id}-${p.aspect_key}`} className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 flex justify-between items-center text-xs">
+                <div key={`${p.sku_id}-${p.aspect_key}`} className="p-2.5 rounded-xl bg-[#0e1117] border border-white/10 flex justify-between items-center text-xs">
                   <div>
-                    <div className="font-mono text-sky-300 font-bold">{p.sku_id} • {p.aspect_label_vi} (+{p.delta_p_pct}%)</div>
+                    <div className="font-mono text-[#C9A96E] font-bold">{p.sku_id} • {p.aspect_label_vi} (+{p.delta_p_pct}%)</div>
                     <div className="text-slate-200">{p.action_title_vi}</div>
                   </div>
-                  <div className="font-mono text-emerald-300 font-bold shrink-0 ml-2">+{formatVndCompact(p.estimated_rar_saved_30d_vnd)}</div>
+                  <div className="font-mono text-[#2EBD85] font-bold shrink-0 ml-2">+{formatVndCompact(p.estimated_rar_saved_30d_vnd)}</div>
                 </div>
               ))}
             </div>
@@ -940,7 +944,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
       <div className="pointer-events-auto max-w-6xl mx-auto space-y-4 pb-28">
         <div className="obsidian-glass rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-mono font-bold text-violet-300 flex items-center gap-1.5">
+            <div className="text-xs font-mono font-bold text-[#C9A96E] flex items-center gap-1.5">
               <Bot className="w-4 h-4" /> TRỢ LÝ AI BÁN HÀNG & CSKH TIẾNG LÓNG VIỆT NAM (3 PHONG CÁCH + BATCH AUTO-REPLY)
             </div>
             <button
@@ -1008,7 +1012,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
                   })
                 )
               }
-              className="px-4 rounded-xl bg-violet-500/30 hover:bg-violet-500/45 border border-violet-400/50 text-xs font-semibold text-white"
+              className="px-4 rounded-xl exec-btn-brass text-xs font-semibold text-white"
             >
               Sinh 3 Kịch bản
             </button>
@@ -1040,11 +1044,11 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
 
           {batchReplies.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-slate-800">
-              <div className="text-xs font-mono text-emerald-300 font-bold">KẾT QUẢ BATCH AUTO-REPLY ({batchReplies.length} ĐƠN TIÊU CỰC THỰC)</div>
+              <div className="text-xs font-mono text-[#2EBD85] font-bold">KẾT QUẢ BATCH AUTO-REPLY ({batchReplies.length} ĐƠN TIÊU CỰC THỰC)</div>
               <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
                 {batchReplies.map((b, i) => (
                   <div key={i} className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs space-y-1">
-                    <div className="font-mono text-[11px] text-rose-300">{b.sku_id} ({b.rating}★): <span className="text-slate-300">{b.review_text}</span></div>
+                    <div className="font-mono text-[11px] text-[#E05252]">{b.sku_id} ({b.rating}★): <span className="text-slate-300">{b.review_text}</span></div>
                     <div className="text-emerald-200">↳ {b.suggested_replies?.professional}</div>
                   </div>
                 ))}
@@ -1078,7 +1082,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
       <div className="pointer-events-auto max-w-5xl mx-auto space-y-4 pb-28">
         <div className="obsidian-glass rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5">
+            <div className="text-xs font-mono font-bold text-[#C9A96E] flex items-center gap-1.5">
               <Briefcase className="w-4 h-4" /> CỐ VẤN ĐIỀU HÀNH AI (EXECUTIVE BI — TRUY VẤN TRỰC TIẾP SỐ LIỆU PYTHON THỰC)
             </div>
             <button
@@ -1130,7 +1134,7 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
               placeholder="Đặt câu hỏi điều hành (ví dụ: SKU nào lỗ nhiều nhất? RaR 7 ngày là bao nhiêu?)..."
               className="flex-1 rounded-xl bg-slate-950/75 border border-slate-700 px-3.5 py-2 text-xs text-white"
             />
-            <button type="submit" className="px-4 py-2 rounded-xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-400/50 text-white text-xs font-semibold flex items-center gap-1.5">
+            <button type="submit" className="px-4 py-2 rounded-xl exec-btn-brass text-white text-xs font-semibold flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5" /> Gửi
             </button>
           </form>
@@ -1149,21 +1153,21 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
         <div className="obsidian-glass rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-[11px] font-mono text-emerald-300">CHỨNG CHỈ KIỂM ĐỊNH TRƯỚC XUẤT: {cert.certificate_id}</div>
+              <div className="text-[11px] font-mono text-[#2EBD85]">CHỨNG CHỈ KIỂM ĐỊNH TRƯỚC XUẤT: {cert.certificate_id}</div>
               <h2 className="text-lg font-bold text-white">📄 Trung Tâm Xuất Báo Cáo & Cổng Kiểm Định QA/QC 6 Điểm</h2>
             </div>
-            <span className={`px-3 py-1 rounded-full font-mono text-xs font-bold border ${cert.passed ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-rose-500/20 border-rose-400 text-rose-200'}`}>
+            <span className={`px-3 py-1 rounded-full font-mono text-xs font-bold border ${cert.passed ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-[#E05252]/20 border-rose-400 text-rose-200'}`}>
               {cert.passed ? `VERIFIED ${cert.passed_count}/${cert.total_checks}` : `BLOCKED ${cert.passed_count}/${cert.total_checks}`}
             </span>
           </div>
 
           <div className="grid md:grid-cols-2 gap-2.5">
             {cert.checks.map((c) => (
-              <div key={c.check_id} className={`p-3 rounded-xl border text-xs ${c.passed ? 'bg-emerald-950/25 border-emerald-500/35' : 'bg-rose-950/35 border-rose-500/50'}`}>
+              <div key={c.check_id} className={`p-3 rounded-xl border text-xs ${c.passed ? 'bg-[#101c18] border-emerald-500/35' : 'bg-[#201214] border-rose-500/50'}`}>
                 <div className="font-semibold text-white flex items-center gap-1.5">
-                  <CheckCircle2 className={`w-4 h-4 ${c.passed ? 'text-emerald-400' : 'text-rose-400'}`} /> {c.title_vi}
+                  <CheckCircle2 className={`w-4 h-4 ${c.passed ? 'text-[#2EBD85]' : 'text-[#E05252]'}`} /> {c.title_vi}
                 </div>
-                <div className="text-[11px] font-mono text-emerald-300 mt-1">{c.metric_value} • Ngưỡng: {c.threshold}</div>
+                <div className="text-[11px] font-mono text-[#2EBD85] mt-1">{c.metric_value} • Ngưỡng: {c.threshold}</div>
               </div>
             ))}
           </div>
@@ -1172,14 +1176,14 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
             <button onClick={() => handleExport('csv')} disabled={!cert.export_allowed} className="px-4 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 disabled:opacity-40 border border-sky-400/50 text-xs font-semibold text-white flex items-center gap-1.5">
               <FileSpreadsheet className="w-4 h-4" /> Xuất Bảng Định Lượng CSV
             </button>
-            <button onClick={() => handleExport('json')} disabled={!cert.export_allowed} className="px-4 py-2 rounded-xl bg-violet-500/25 hover:bg-violet-500/35 disabled:opacity-40 border border-violet-400/50 text-xs font-semibold text-white flex items-center gap-1.5">
+            <button onClick={() => handleExport('json')} disabled={!cert.export_allowed} className="px-4 py-2 rounded-xl exec-btn-brass disabled:opacity-40 border border-violet-400/50 text-xs font-semibold text-white flex items-center gap-1.5">
               <FileJson className="w-4 h-4" /> Xuất JSON Đầy Đủ + Provenance
             </button>
             <button onClick={() => handleExport('report')} disabled={!cert.export_allowed} className="px-4 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 disabled:opacity-40 border border-emerald-400/50 text-xs font-semibold text-white flex items-center gap-1.5">
               <FileText className="w-4 h-4" /> Xuất Báo Cáo In PDF/HTML
             </button>
           </div>
-          {exportStatus && <div className="text-xs font-mono text-sky-200 bg-slate-950/70 p-3 rounded-xl border border-slate-800">{exportStatus}</div>}
+          {exportStatus && <div className="text-xs font-mono text-[#EBD5AB] bg-slate-950/70 p-3 rounded-xl border border-slate-800">{exportStatus}</div>}
         </div>
       </div>
     );
@@ -1195,20 +1199,20 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
       <div className="pointer-events-auto max-w-6xl mx-auto space-y-4 pb-28">
         <div className="grid md:grid-cols-3 gap-3">
           <div className="obsidian-glass rounded-2xl p-4 space-y-1">
-            <div className="text-[11px] font-mono text-sky-300 flex items-center gap-1.5"><Cpu className="w-4 h-4" /> COMPUTE ENGINE</div>
+            <div className="text-[11px] font-mono text-[#C9A96E] flex items-center gap-1.5"><Cpu className="w-4 h-4" /> COMPUTE ENGINE</div>
             <div className="text-sm font-bold text-white">{healthInfo?.engine || overview.compute_runtime}</div>
-            <div className="text-xs font-mono text-emerald-300">LLM in Math: FALSE ✓</div>
+            <div className="text-xs font-mono text-[#2EBD85]">LLM in Math: FALSE ✓</div>
           </div>
           <div className="obsidian-glass rounded-2xl p-4 space-y-1">
-            <div className="text-[11px] font-mono text-violet-300 flex items-center gap-1.5"><Activity className="w-4 h-4" /> LOCAL ABSA 4-BIT</div>
+            <div className="text-[11px] font-mono text-[#C9A96E] flex items-center gap-1.5"><Activity className="w-4 h-4" /> LOCAL ABSA 4-BIT</div>
             <div className="text-sm font-bold text-white">{healthInfo?.ollama_absa_4bit?.active_mode || 'plan_b_deterministic_fallback'}</div>
             <div className="text-xs font-mono text-slate-400">Ollama GGUF Q4_K_M + Plan B</div>
           </div>
           <div className="obsidian-glass rounded-2xl p-4 flex flex-col justify-between">
-            <div className="text-[11px] font-mono text-amber-300">3BLUE1BROWN MOTION LAB</div>
+            <div className="text-[11px] font-mono text-[#D49B4B]">3BLUE1BROWN MOTION LAB</div>
             <button
               onClick={() => setViewMode('mathlab')}
-              className="mt-2 py-2 rounded-xl bg-violet-500/30 hover:bg-violet-500/45 border border-violet-400/50 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+              className="mt-2 py-2 rounded-xl exec-btn-brass text-xs font-semibold text-white flex items-center justify-center gap-1.5"
             >
               <GraduationCap className="w-4 h-4" /> Mở Giải phẫu Toán học (Step 1→6)
             </button>
@@ -1217,12 +1221,12 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
 
         {privacySample && (
           <div className="obsidian-glass rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-emerald-300 flex items-center gap-1.5">
+            <div className="text-xs font-mono font-bold text-[#2EBD85] flex items-center gap-1.5">
               <Lock className="w-4 h-4" /> ĐỐI CHỨNG TRỰC TIẾP TRƯỚC vs. SAU ẨN DANH HÓA SHA-256 (LUẬT 91/2025/QH15)
             </div>
             <div className="grid md:grid-cols-2 gap-3 text-[11px] font-mono">
-              <pre className="p-3 rounded-xl bg-rose-950/30 border border-rose-500/35 text-rose-100 overflow-x-auto">{JSON.stringify(privacySample.before_sample, null, 2)}</pre>
-              <pre className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/35 text-emerald-100 overflow-x-auto">{JSON.stringify(privacySample.after_sample, null, 2)}</pre>
+              <pre className="p-3 rounded-xl bg-[#201214] border border-rose-500/35 text-rose-100 overflow-x-auto">{JSON.stringify(privacySample.before_sample, null, 2)}</pre>
+              <pre className="p-3 rounded-xl bg-[#101c18] border border-emerald-500/35 text-emerald-100 overflow-x-auto">{JSON.stringify(privacySample.after_sample, null, 2)}</pre>
             </div>
           </div>
         )}
@@ -1236,26 +1240,26 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
   return (
     <div className="pointer-events-auto max-w-4xl mx-auto space-y-4 pb-28">
       <div className="obsidian-glass rounded-2xl p-5 space-y-4">
-        <div className="text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5">
+        <div className="text-xs font-mono font-bold text-[#C9A96E] flex items-center gap-1.5">
           <Sliders className="w-4 h-4" /> CÀI ĐẶT HỆ THỐNG NEXUS ENGINE SPATIAL OS v2.0
         </div>
 
         <div className="grid md:grid-cols-2 gap-4 text-xs">
           <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-            <div className="font-semibold text-white flex items-center gap-1.5"><Globe className="w-4 h-4 text-sky-300" /> Ngôn ngữ giao diện</div>
+            <div className="font-semibold text-white flex items-center gap-1.5"><Globe className="w-4 h-4 text-[#C9A96E]" /> Ngôn ngữ giao diện</div>
             <div className="flex gap-2">
-              <button onClick={() => setLanguage('vi')} className={`px-3 py-1.5 rounded-lg border ${language === 'vi' ? 'bg-sky-500/30 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}`}>Tiếng Việt</button>
-              <button onClick={() => setLanguage('en')} className={`px-3 py-1.5 rounded-lg border ${language === 'en' ? 'bg-sky-500/30 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}`}>English</button>
+              <button onClick={() => setLanguage('vi')} className={`px-3 py-1.5 rounded-lg border ${language === 'vi' ? 'exec-pill-active' : 'bg-slate-900 border-slate-700 text-slate-400'}`}>Tiếng Việt</button>
+              <button onClick={() => setLanguage('en')} className={`px-3 py-1.5 rounded-lg border ${language === 'en' ? 'exec-pill-active' : 'bg-slate-900 border-slate-700 text-slate-400'}`}>English</button>
             </div>
           </div>
 
           <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-            <div className="font-semibold text-white flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-violet-300" /> Cường độ Thiên hà 3D ({galaxyIntensity.toFixed(2)})</div>
-            <input type="range" min={0.35} max={1.85} step={0.05} value={galaxyIntensity} onChange={(e) => setGalaxyIntensity(Number(e.target.value))} className="w-full accent-sky-400" />
+            <div className="font-semibold text-white flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-[#C9A96E]" /> Cường độ Thiên hà 3D ({galaxyIntensity.toFixed(2)})</div>
+            <input type="range" min={0.35} max={1.85} step={0.05} value={galaxyIntensity} onChange={(e) => setGalaxyIntensity(Number(e.target.value))} className="w-full accent-[#C9A96E]" />
           </div>
 
           <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-            <div className="font-semibold text-white flex items-center gap-1.5"><KeyRound className="w-4 h-4 text-amber-300" /> Khóa Bảo Mật X-Nexus-Api-Key</div>
+            <div className="font-semibold text-white flex items-center gap-1.5"><KeyRound className="w-4 h-4 text-[#D49B4B]" /> Khóa Bảo Mật X-Nexus-Api-Key</div>
             <div className="flex gap-2">
               <input type="password" value={apiKeyVal} onChange={(e) => setApiKeyVal(e.target.value)} placeholder="Nhập khóa nếu deploy Cloud" className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white" />
               <button onClick={() => window.localStorage.setItem('nexus_api_key', apiKeyVal.trim())} className="px-3 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-200">Lưu</button>
@@ -1263,8 +1267,8 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
           </div>
 
           <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-            <div className="font-semibold text-white flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-emerald-300" /> Tài liệu & Hướng dẫn In 2 Trang A4</div>
-            <a href="/guide" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/40 text-sky-100">
+            <div className="font-semibold text-white flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-[#2EBD85]" /> Tài liệu & Hướng dẫn In 2 Trang A4</div>
+            <a href="/guide" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/25 border border-[#C9A96E]/35 text-[#F5F0E6]">
               Mở Hướng dẫn A4 (HUONG_DAN_SU_DUNG_NEXUS_2_TRANG_A4.html)
             </a>
           </div>

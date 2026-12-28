@@ -4,6 +4,16 @@
 
 :root {
   color-scheme: dark;
+  --bg-canvas: #0a0c10;
+  --bg-surface: rgba(18, 21, 27, 0.90);
+  --bg-surface-strong: rgba(13, 16, 21, 0.96);
+  --border-hairline: rgba(255, 255, 255, 0.075);
+  --border-champagne: rgba(201, 169, 110, 0.42);
+  --accent-champagne: #c9a96e;
+  --accent-platinum: #e5e7eb;
+  --fin-up: #2ebd85;
+  --fin-down: #e05252;
+  --fin-warn: #d49b4b;
 }
 
 html,
@@ -14,74 +24,104 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 20% 15%, #0f1c3f 0%, #070b18 45%, #050814 100%);
+  background: radial-gradient(ellipse at 50% 0%, #151922 0%, #0d1015 52%, #090b0e 100%);
+  color: #e5e7eb;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Luxury Cosmic Obsidian Translucent Glass */
+/* Enterprise Architectural Smoked Graphite Surface (Zero Neon Glow) */
 .obsidian-glass {
-  background: rgba(10, 14, 24, 0.54);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(17, 20, 26, 0.88);
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 28px rgba(56, 189, 248, 0.04),
-    0 20px 50px rgba(2, 6, 23, 0.65);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 18px 42px rgba(0, 0, 0, 0.52);
 }
 
 .obsidian-glass-strong {
-  background: rgba(8, 12, 22, 0.72);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(13, 15, 20, 0.95);
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.095);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    0 24px 60px rgba(2, 6, 23, 0.78);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 24px 56px rgba(0, 0, 0, 0.68);
 }
 
 .obsidian-card-hover {
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .obsidian-card-hover:hover {
-  border-color: rgba(56, 189, 248, 0.42);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    0 12px 34px rgba(56, 189, 248, 0.14);
+  border-color: rgba(201, 169, 110, 0.38);
+  background: rgba(21, 25, 32, 0.92);
 }
 
-/* Custom Sleek Scrollbar */
+/* Executive Active Pill (Brushed Champagne Brass) */
+.exec-pill-active {
+  background: linear-gradient(180deg, rgba(201, 169, 110, 0.18) 0%, rgba(201, 169, 110, 0.08) 100%);
+  border: 1px solid rgba(201, 169, 110, 0.48);
+  color: #f5f0e6;
+}
+
+.exec-btn-primary {
+  background: #e5e7eb;
+  color: #0b0d10;
+  border: 1px solid #f3f4f6;
+  font-weight: 600;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.exec-btn-primary:hover {
+  background: #ffffff;
+}
+
+.exec-btn-brass {
+  background: rgba(201, 169, 110, 0.15);
+  border: 1px solid rgba(201, 169, 110, 0.42);
+  color: #ebd5ab;
+  transition: all 0.18s ease;
+}
+
+.exec-btn-brass:hover {
+  background: rgba(201, 169, 110, 0.25);
+  border-color: rgba(201, 169, 110, 0.65);
+}
+
+/* Subtle Refined Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(12, 14, 18, 0.4);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.5);
+  background: rgba(201, 169, 110, 0.45);
 }
 
-/* Coral-red pulse for CM_i < 0 alerts */
-@keyframes coralPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.45); }
-  50% { box-shadow: 0 0 22px 2px rgba(251, 113, 133, 0.28); }
+/* Restrained Institutional Loss Alert Border */
+@keyframes subtleCrimsonPulse {
+  0%, 100% { border-color: rgba(224, 82, 82, 0.42); }
+  50% { border-color: rgba(224, 82, 82, 0.78); }
 }
 .pulse-coral {
-  animation: coralPulse 2.2s infinite ease-in-out;
+  animation: subtleCrimsonPulse 2.8s infinite ease-in-out;
 }
 
-/* KaTeX dark mode polish */
+/* KaTeX Typography Polish */
 .katex {
-  font-size: 1.08em;
-  color: #f1f5f9;
+  font-size: 1.06em;
+  color: #f3f4f6;
 }

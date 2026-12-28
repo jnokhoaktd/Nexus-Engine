@@ -6,9 +6,9 @@ import { useNexusStore } from '../../store/useNexusStore';
 import type { CustomerCLVMetric, GalaxyFilterLayer, SKUQuantMetric, WorkspaceId } from '../../types/nexus';
 
 // -----------------------------------------------------------------------------
-// 1. CUSTOM GLSL VOLUMETRIC FBM DEEP-SPACE NEBULA BACKDROP (NEVER FLAT #000!)
+// 1. ARCHITECTURAL GRAPHITE & WARM PLATINUM HORIZON SHADER (ZERO NEON/PURPLE!)
 // -----------------------------------------------------------------------------
-const NEBULA_VERT = /* glsl */ `
+const HORIZON_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -16,7 +16,7 @@ const NEBULA_VERT = /* glsl */ `
   }
 `;
 
-const NEBULA_FRAG = /* glsl */ `
+const HORIZON_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uIntensity;
   uniform vec3 uColorA;
@@ -43,54 +43,42 @@ const NEBULA_FRAG = /* glsl */ `
     float v = 0.0;
     float amp = 0.5;
     mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 4; i++) {
       v += amp * noise(p);
-      p = rot * p * 2.03 + vec2(1.7, 9.2);
+      p = rot * p * 2.02 + vec2(1.7, 9.2);
       amp *= 0.5;
     }
     return v;
   }
 
   void main() {
-    vec2 uv = (vUv - 0.5) * 2.6;
-    float t = uTime * 0.045;
+    vec2 uv = (vUv - 0.5) * 2.2;
+    float t = uTime * 0.02;
 
-    vec2 q = vec2(
-      fbm(uv + vec2(0.0, 0.0) + t),
-      fbm(uv + vec2(5.2, 1.3) - t * 0.7)
-    );
-    vec2 r = vec2(
-      fbm(uv + 3.4 * q + vec2(1.7, 9.2) + 0.12 * t),
-      fbm(uv + 3.2 * q + vec2(8.3, 2.8) - 0.10 * t)
-    );
+    float f = fbm(uv * 1.3 + vec2(t, -t * 0.5));
+    float radial = smoothstep(1.85, 0.0, length(uv * vec2(0.8, 1.1)));
 
-    float f = fbm(uv + 2.4 * r);
-    float radial = smoothstep(1.95, 0.08, length(uv * vec2(0.75, 1.05)));
+    // Deep Matte Architectural Graphite Base (Never neon, never flat #000)
+    vec3 graphiteBase = vec3(0.042, 0.048, 0.062);
+    vec3 col = mix(graphiteBase, uColorA, clamp(f * 0.75, 0.0, 1.0));
+    col = mix(col, uColorB, clamp(f * radial * 0.55, 0.0, 1.0));
+    col += uColorC * pow(clamp(f * radial, 0.0, 1.0), 3.0) * 0.28;
 
-    // Deep cosmic obsidian base (NEVER pure #000 black)
-    vec3 baseSpace = vec3(0.025, 0.042, 0.095);
-    vec3 col = mix(baseSpace, uColorA, clamp(f * 1.15, 0.0, 1.0));
-    col = mix(col, uColorB, clamp(length(q) * 0.82 * radial, 0.0, 1.0));
-    col += uColorC * pow(clamp(f * radial * 1.28, 0.0, 1.0), 2.5) * 0.95;
-
-    // Subtle cosmic dust glow band
-    float band = exp(-pow((uv.y - 0.15 * sin(uv.x * 1.6 + t * 2.0)) * 1.8, 2.0));
-    col += (uColorB * 0.25 + uColorC * 0.18) * band * f;
-
-    col *= (0.55 + 0.55 * uIntensity);
+    col *= (0.72 + 0.28 * uIntensity);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
+// Restrained Executive Palettes: Brushed Slate, Warm Champagne Brass, Muted Jade, Charcoal Steel
 const WORKSPACE_PALETTES: Record<WorkspaceId, [string, string, string]> = {
-  margin: ['#0d244d', '#1d4ed8', '#38bdf8'],
-  galaxy: ['#1b1447', '#4f46e5', '#a855f7'],
-  risk: ['#2c1032', '#9f1239', '#fb7185'],
-  orbit: ['#0b2d3c', '#0f766e', '#34d399'],
-  hybrid: ['#0e2444', '#0369a1', '#22d3ee'],
+  margin: ['#11161f', '#1c2430', '#c9a96e'],
+  galaxy: ['#10141c', '#1b222c', '#94a3b8'],
+  risk: ['#141318', '#241b1d', '#d49b4b'],
+  orbit: ['#0f1618', '#172624', '#2ebd85'],
+  hybrid: ['#10151d', '#1a2330', '#c9a96e'],
 };
 
-function VolumetricNebulaBackdrop() {
+function ArchitecturalHorizonBackdrop() {
   const workspace = useNexusStore((s) => s.workspace);
   const intensity = useNexusStore((s) => s.galaxyIntensity);
   const matRef = useRef<THREE.ShaderMaterial>(null);
@@ -98,10 +86,10 @@ function VolumetricNebulaBackdrop() {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uIntensity: { value: 1.15 },
-      uColorA: { value: new THREE.Color('#0d244d') },
-      uColorB: { value: new THREE.Color('#1d4ed8') },
-      uColorC: { value: new THREE.Color('#38bdf8') },
+      uIntensity: { value: 1.0 },
+      uColorA: { value: new THREE.Color('#11161f') },
+      uColorB: { value: new THREE.Color('#1c2430') },
+      uColorC: { value: new THREE.Color('#c9a96e') },
     }),
     []
   );
@@ -120,20 +108,20 @@ function VolumetricNebulaBackdrop() {
     matRef.current.uniforms.uIntensity.value = THREE.MathUtils.lerp(
       matRef.current.uniforms.uIntensity.value,
       intensity,
-      Math.min(1, delta * 3.5)
+      Math.min(1, delta * 3.0)
     );
-    matRef.current.uniforms.uColorA.value.lerp(targetA, Math.min(1, delta * 2.2));
-    matRef.current.uniforms.uColorB.value.lerp(targetB, Math.min(1, delta * 2.2));
-    matRef.current.uniforms.uColorC.value.lerp(targetC, Math.min(1, delta * 2.2));
+    matRef.current.uniforms.uColorA.value.lerp(targetA, Math.min(1, delta * 2.0));
+    matRef.current.uniforms.uColorB.value.lerp(targetB, Math.min(1, delta * 2.0));
+    matRef.current.uniforms.uColorC.value.lerp(targetC, Math.min(1, delta * 2.0));
   });
 
   return (
-    <mesh position={[0, -6, -26]} scale={[140, 110, 1]}>
+    <mesh position={[0, -6, -26]} scale={[145, 115, 1]}>
       <planeGeometry args={[1, 1, 1, 1]} />
       <shaderMaterial
         ref={matRef}
-        vertexShader={NEBULA_VERT}
-        fragmentShader={NEBULA_FRAG}
+        vertexShader={HORIZON_VERT}
+        fragmentShader={HORIZON_FRAG}
         uniforms={uniforms}
         depthWrite={false}
       />
@@ -142,7 +130,7 @@ function VolumetricNebulaBackdrop() {
 }
 
 // -----------------------------------------------------------------------------
-// 2. 3,600+ TWINKLING INSTANCED STARS (SINGLE DRAW CALL, 60 FPS ON iGPU)
+// 2. PINPOINT PLATINUM & CHAMPAGNE DATA DUST (REFINED, SUBTLE, NON-NEON)
 // -----------------------------------------------------------------------------
 const STAR_VERT = /* glsl */ `
   attribute float aSize;
@@ -155,10 +143,10 @@ const STAR_VERT = /* glsl */ `
 
   void main() {
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    float twinkle = 0.55 + 0.45 * sin(uTime * (1.2 + mod(aPhase, 2.2)) + aPhase * 6.2831);
+    float twinkle = 0.65 + 0.35 * sin(uTime * (0.7 + mod(aPhase, 1.4)) + aPhase * 6.2831);
     vColor = aColor;
-    vAlpha = twinkle * (0.45 + 0.55 * uIntensity);
-    gl_PointSize = aSize * (210.0 / max(-mvPos.z, 1.0)) * (0.75 + 0.25 * twinkle);
+    vAlpha = twinkle * (0.22 + 0.28 * uIntensity);
+    gl_PointSize = aSize * (165.0 / max(-mvPos.z, 1.0));
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -169,12 +157,12 @@ const STAR_FRAG = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    float glow = pow(1.0 - d * 2.0, 2.2);
-    gl_FragColor = vec4(vColor * (1.0 + glow * 0.6), glow * vAlpha);
+    float glow = pow(1.0 - d * 2.0, 2.4);
+    gl_FragColor = vec4(vColor, glow * vAlpha);
   }
 `;
 
-function TwinklingStarfield({ count = 3600 }: { count?: number }) {
+function PlatinumDustField({ count = 2200 }: { count?: number }) {
   const intensity = useNexusStore((s) => s.galaxyIntensity);
   const pointsRef = useRef<THREE.Points>(null);
   const matRef = useRef<THREE.ShaderMaterial>(null);
@@ -186,29 +174,27 @@ function TwinklingStarfield({ count = 3600 }: { count?: number }) {
     const colors = new Float32Array(count * 3);
 
     const palette = [
-      new THREE.Color('#e0f2fe'),
-      new THREE.Color('#7dd3fc'),
-      new THREE.Color('#c4b5fd'),
-      new THREE.Color('#fef3c7'),
-      new THREE.Color('#a5f3fc'),
+      new THREE.Color('#e5e7eb'),
+      new THREE.Color('#cbd5e1'),
+      new THREE.Color('#c9a96e'),
+      new THREE.Color('#94a3b8'),
     ];
 
-    // Deterministic LCG so starfield is crisp and reproducible
-    let seed = 133742;
+    let seed = 90210;
     const rand = () => {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       return seed / 4294967296;
     };
 
     for (let i = 0; i < count; i++) {
-      const r = 10 + rand() * 26;
+      const r = 11 + rand() * 26;
       const theta = rand() * Math.PI * 2;
       const phi = Math.acos(2 * rand() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta) * 1.35;
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta) * 1.4;
       positions[i * 3 + 1] = r * Math.cos(phi) * 0.85;
-      positions[i * 3 + 2] = -Math.abs(r * Math.sin(phi) * Math.sin(theta)) * 0.85 + 2.0;
+      positions[i * 3 + 2] = -Math.abs(r * Math.sin(phi) * Math.sin(theta)) * 0.9 + 1.5;
 
-      sizes[i] = 0.65 + Math.pow(rand(), 2.6) * 2.4;
+      sizes[i] = 0.5 + Math.pow(rand(), 3.0) * 1.6;
       phases[i] = rand() * 10.0;
 
       const c = palette[Math.floor(rand() * palette.length)];
@@ -225,10 +211,7 @@ function TwinklingStarfield({ count = 3600 }: { count?: number }) {
 
     return {
       geometry: geo,
-      uniforms: {
-        uTime: { value: 0 },
-        uIntensity: { value: 1.15 },
-      },
+      uniforms: { uTime: { value: 0 }, uIntensity: { value: 1.0 } },
     };
   }, [count]);
 
@@ -238,8 +221,7 @@ function TwinklingStarfield({ count = 3600 }: { count?: number }) {
       matRef.current.uniforms.uIntensity.value = intensity;
     }
     if (pointsRef.current) {
-      pointsRef.current.rotation.y += delta * 0.012;
-      pointsRef.current.rotation.x += delta * 0.004;
+      pointsRef.current.rotation.y += delta * 0.006;
     }
   });
 
@@ -252,52 +234,46 @@ function TwinklingStarfield({ count = 3600 }: { count?: number }) {
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
       />
     </points>
   );
 }
 
 // -----------------------------------------------------------------------------
-// 3. WORKSPACE 1: 3D MARGIN TERRAIN (CM_i + FEE-SHOCK, CORAL-RED PULSE < 0)
+// 3. WORKSPACE 1: ARCHITECTURAL 3D MARGIN TERRAIN (BRASS, JADE & VERMILION)
 // -----------------------------------------------------------------------------
 function MarginTerrain3D({ skus }: { skus: SKUQuantMetric[] }) {
   const groupRef = useRef<THREE.Group>(null);
-  const pulseMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const hoveredSymbol = useNexusStore((s) => s.hoveredSymbol);
 
   const { gridGeo, pillars } = useMemo(() => {
-    const cols = 6;
-    const rows = 6;
+    const cols = 7;
+    const rows = 7;
     const geo = new THREE.PlaneGeometry(13.5, 9.5, cols - 1, rows - 1);
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const colorPos = new THREE.Color('#34d399');
-    const colorMid = new THREE.Color('#38bdf8');
-    const colorNeg = new THREE.Color('#fb7185');
+    const colorPos = new THREE.Color('#2ebd85');
+    const colorMid = new THREE.Color('#c9a96e');
+    const colorNeg = new THREE.Color('#e05252');
 
-    const pillarData: Array<{ x: number; z: number; h: number; neg: boolean; flipped: boolean; skuId: string }> = [];
+    const pillarData: Array<{ x: number; z: number; h: number; neg: boolean; skuId: string }> = [];
 
     for (let i = 0; i < pos.count; i++) {
       const sku = skus[i % Math.max(skus.length, 1)];
       const marginPct = sku ? sku.cm_margin_pct : 12;
-      const height = THREE.MathUtils.clamp(marginPct / 11.5, -2.1, 2.8);
+      const height = THREE.MathUtils.clamp(marginPct / 12.5, -2.0, 2.5);
       pos.setZ(i, height);
 
-      const c = marginPct < 0 ? colorNeg : marginPct < 10 ? colorMid : colorPos;
+      const c = marginPct < 0 ? colorNeg : marginPct < 12 ? colorMid : colorPos;
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
 
-      if (sku) {
-        const vx = pos.getX(i);
-        const vy = pos.getY(i);
+      if (sku && i < skus.length) {
         pillarData.push({
-          x: vx,
-          z: -vy,
+          x: pos.getX(i),
+          z: -pos.getY(i),
           h: height,
           neg: sku.is_losing_money,
-          flipped: sku.flipped_negative_under_shock,
           skuId: sku.sku_id,
         });
       }
@@ -307,77 +283,42 @@ function MarginTerrain3D({ skus }: { skus: SKUQuantMetric[] }) {
     return { gridGeo: geo, pillars: pillarData };
   }, [skus]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.18) * 0.16;
+      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.12) * 0.12;
     }
-    if (pulseMatRef.current) {
-      const pulse = 1.15 + 0.85 * Math.sin(state.clock.elapsedTime * 4.5);
-      pulseMatRef.current.emissiveIntensity = pulse;
-    }
-    void delta;
   });
 
-  const highlightMargin = hoveredSymbol === 'CM_i' || hoveredSymbol === 'C_fee' || hoveredSymbol === 'P_i';
-
   return (
-    <group ref={groupRef} position={[0, -0.7, -1.2]}>
-      {/* Translucent elevation mesh */}
+    <group ref={groupRef} position={[0, -0.8, -1.2]}>
       <mesh geometry={gridGeo} rotation={[-Math.PI / 2, 0, 0]}>
-        <meshStandardMaterial
-          vertexColors
-          transparent
-          opacity={highlightMargin ? 0.56 : 0.36}
-          roughness={0.35}
-          metalness={0.5}
-          side={THREE.DoubleSide}
-        />
+        <meshStandardMaterial vertexColors transparent opacity={0.28} roughness={0.45} metalness={0.4} side={THREE.DoubleSide} />
       </mesh>
-      {/* Crisp wireframe contour */}
-      <mesh geometry={gridGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <meshBasicMaterial vertexColors wireframe transparent opacity={0.82} />
+      <mesh geometry={gridGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <meshBasicMaterial vertexColors wireframe transparent opacity={0.55} />
       </mesh>
-      {/* Zero-margin break-even reference plane */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[14.2, 10.2]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={0.07} wireframe />
-      </mesh>
-      {/* Coral-red pulsing warning beacons for CM_i < 0 SKUs */}
+      <gridHelper args={[16, 16, '#334155', '#1e293b']} position={[0, -1.8, 0]} />
       {pillars
         .filter((p) => p.neg)
+        .slice(0, 12)
         .map((p) => (
-          <group key={p.skuId} position={[p.x, p.h * 0.5, p.z]}>
-            <mesh>
-              <cylinderGeometry args={[0.12, 0.24, Math.max(0.65, Math.abs(p.h) + 0.55), 12]} />
-              <meshStandardMaterial
-                ref={pulseMatRef}
-                color="#fb7185"
-                emissive="#f43f5e"
-                emissiveIntensity={1.6}
-                transparent
-                opacity={0.9}
-              />
-            </mesh>
-            <mesh position={[0, 0.75, 0]}>
-              <octahedronGeometry args={[p.flipped ? 0.26 : 0.18, 0]} />
-              <meshStandardMaterial color="#fda4af" emissive="#fb7185" emissiveIntensity={2.0} />
-            </mesh>
-          </group>
+          <mesh key={p.skuId} position={[p.x, p.h * 0.5, p.z]}>
+            <cylinderGeometry args={[0.08, 0.16, Math.max(0.5, Math.abs(p.h) + 0.4), 12]} />
+            <meshStandardMaterial color="#e05252" emissive="#991b1b" emissiveIntensity={0.8} transparent opacity={0.85} />
+          </mesh>
         ))}
     </group>
   );
 }
 
 // -----------------------------------------------------------------------------
-// 4. WORKSPACE 2: 3D SKU GALAXY (Z_{i,t} BY CATEGORY + TOGGLEABLE LAYERS)
+// 4. WORKSPACE 2: ARCHITECTURAL 3D SKU CONSTELLATION (BRUSHED BRASS RINGS)
 // -----------------------------------------------------------------------------
 function matchesGalaxyFilter(sku: SKUQuantMetric, filter: GalaxyFilterLayer): boolean {
   if (filter === 'all') return true;
   if (filter === 'losing') return sku.is_losing_money;
   if (filter === 'high_return') return sku.adjusted_return_rate >= 0.14;
-  if (filter === 'complaint_spike') {
-    return (sku.delta_p.dong_goi || 0) >= 0.05 || (sku.delta_p.chat_lieu || 0) >= 0.05;
-  }
+  if (filter === 'complaint_spike') return (sku.delta_p.dong_goi || 0) >= 0.05 || (sku.delta_p.chat_lieu || 0) >= 0.05;
   if (filter === 'high_margin') return sku.cm_margin_pct >= 18;
   return true;
 }
@@ -393,22 +334,21 @@ function SkuGalaxy3D({ skus }: { skus: SKUQuantMetric[] }) {
   const starNodes = useMemo(() => {
     return skus.map((sku, idx) => {
       const catIdx = Math.max(0, categories.indexOf(sku.category));
-      const baseRadius = 2.6 + catIdx * 1.95;
+      const baseRadius = 2.4 + catIdx * 1.65;
       const angle = (idx / Math.max(skus.length, 1)) * Math.PI * 6 + catIdx * 1.1;
-      const radialOffset = THREE.MathUtils.clamp(-sku.z_price * 0.45, -0.75, 0.75);
-      const r = baseRadius + radialOffset;
+      const r = baseRadius + THREE.MathUtils.clamp(-sku.z_price * 0.4, -0.65, 0.65);
       const x = Math.cos(angle) * r;
       const z = Math.sin(angle) * r;
-      const y = THREE.MathUtils.clamp(sku.z_qual * 1.15, -2.2, 2.4);
-      const size = THREE.MathUtils.clamp(0.14 + Math.log10(sku.daily_demand_hat + 5) * 0.11, 0.16, 0.36);
+      const y = THREE.MathUtils.clamp(sku.z_qual * 1.05, -2.0, 2.2);
+      const size = THREE.MathUtils.clamp(0.13 + Math.log10(sku.daily_demand_hat + 5) * 0.09, 0.14, 0.30);
 
       const color = sku.is_losing_money
-        ? '#fb7185'
-        : sku.z_score >= 0.6
-        ? '#34d399'
-        : sku.z_score <= -0.6
-        ? '#fbbf24'
-        : '#38bdf8';
+        ? '#e05252'
+        : sku.z_score >= 0.5
+        ? '#2ebd85'
+        : sku.z_score <= -0.5
+        ? '#d49b4b'
+        : '#c9a96e';
 
       return { sku, x, y, z, size, color };
     });
@@ -416,30 +356,22 @@ function SkuGalaxy3D({ skus }: { skus: SKUQuantMetric[] }) {
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.09;
+      groupRef.current.rotation.y += delta * 0.05;
     }
   });
 
   return (
     <group ref={groupRef} position={[0, -0.2, -1.5]}>
-      {/* Category orbital rings */}
       {categories.map((cat, idx) => (
         <mesh key={cat} rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[2.58 + idx * 1.95, 2.62 + idx * 1.95, 96]} />
-          <meshBasicMaterial
-            color={['#38bdf8', '#a855f7', '#34d399'][idx % 3]}
-            transparent
-            opacity={0.32}
-            side={THREE.DoubleSide}
-          />
+          <ringGeometry args={[2.38 + idx * 1.65, 2.41 + idx * 1.65, 96]} />
+          <meshBasicMaterial color="#c9a96e" transparent opacity={0.22} side={THREE.DoubleSide} />
         </mesh>
       ))}
-      {/* Central Z=0 reference core */}
       <mesh>
-        <icosahedronGeometry args={[0.55, 1]} />
-        <meshStandardMaterial color="#818cf8" emissive="#6366f1" emissiveIntensity={1.3} wireframe />
+        <icosahedronGeometry args={[0.45, 1]} />
+        <meshStandardMaterial color="#c9a96e" emissive="#786137" emissiveIntensity={0.6} wireframe />
       </mesh>
-      {/* Orbiting SKU stars */}
       {starNodes.map(({ sku, x, y, z, size, color }) => {
         const active = matchesGalaxyFilter(sku, filter);
         const isSel = selectedSkuId === sku.sku_id;
@@ -447,19 +379,21 @@ function SkuGalaxy3D({ skus }: { skus: SKUQuantMetric[] }) {
           <mesh
             key={sku.sku_id}
             position={[x, y, z]}
-            scale={isSel ? 1.55 : active ? 1.0 : 0.45}
+            scale={isSel ? 1.5 : active ? 1.0 : 0.4}
             onClick={(e) => {
               e.stopPropagation();
               setSelectedSkuId(sku.sku_id);
             }}
           >
-            <sphereGeometry args={[size, 16, 16]} />
+            <sphereGeometry args={[size, 18, 18]} />
             <meshStandardMaterial
               color={color}
               emissive={color}
-              emissiveIntensity={isSel ? 2.4 : active ? 1.35 : 0.15}
+              emissiveIntensity={isSel ? 1.1 : active ? 0.55 : 0.08}
+              roughness={0.3}
+              metalness={0.35}
               transparent
-              opacity={active ? 0.95 : 0.22}
+              opacity={active ? 0.92 : 0.18}
             />
           </mesh>
         );
@@ -469,49 +403,35 @@ function SkuGalaxy3D({ skus }: { skus: SKUQuantMetric[] }) {
 }
 
 // -----------------------------------------------------------------------------
-// 5. WORKSPACE 3: 3D RISK PEAKS (RaR) & MONTE CARLO FAN RIBBONS
+// 5. WORKSPACE 3: ARCHITECTURAL 3D RISK COLUMNS (OCHRE & VERMILION)
 // -----------------------------------------------------------------------------
 function RiskPeaks3D({ skus }: { skus: SKUQuantMetric[] }) {
   const groupRef = useRef<THREE.Group>(null);
-  const topRisk = useMemo(
-    () => [...skus].sort((a, b) => b.rar_30d - a.rar_30d).slice(0, 16),
-    [skus]
-  );
+  const topRisk = useMemo(() => [...skus].sort((a, b) => b.rar_30d - a.rar_30d).slice(0, 16), [skus]);
   const maxRar = Math.max(...topRisk.map((s) => s.rar_30d), 1);
 
   useFrame((state) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.2) * 0.14;
+      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.14) * 0.12;
     }
   });
 
   return (
     <group ref={groupRef} position={[0, -1.8, -1.8]}>
-      <gridHelper args={[15, 18, '#fb7185', '#1e293b']} position={[0, 0, 0]} />
+      <gridHelper args={[15, 18, '#475569', '#1e293b']} position={[0, 0, 0]} />
       {topRisk.map((sku, idx) => {
         const col = idx % 8;
         const row = Math.floor(idx / 8);
         const x = (col - 3.5) * 1.55;
         const z = (row - 0.5) * 2.4;
-        const h = Math.max(0.45, (sku.rar_30d / maxRar) * 4.4);
-        const isHigh = sku.adjusted_return_rate >= 0.15;
-        const color = isHigh ? '#fb7185' : '#f59e0b';
+        const h = Math.max(0.45, (sku.rar_30d / maxRar) * 4.0);
+        const isHigh = sku.adjusted_return_rate >= 0.2;
+        const color = isHigh ? '#e05252' : '#c9a96e';
         return (
           <group key={sku.sku_id} position={[x, h / 2, z]}>
             <mesh>
-              <coneGeometry args={[0.48, h, 6]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={isHigh ? 1.45 : 0.95}
-                transparent
-                opacity={0.78}
-                roughness={0.25}
-              />
-            </mesh>
-            <mesh>
-              <coneGeometry args={[0.50, h + 0.04, 6]} />
-              <meshBasicMaterial color="#fda4af" wireframe transparent opacity={0.35} />
+              <boxGeometry args={[0.56, h, 0.56]} />
+              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.35} transparent opacity={0.68} roughness={0.3} metalness={0.45} />
             </mesh>
           </group>
         );
@@ -521,63 +441,49 @@ function RiskPeaks3D({ skus }: { skus: SKUQuantMetric[] }) {
 }
 
 // -----------------------------------------------------------------------------
-// 6. WORKSPACE 4: 3D CUSTOMER ORBIT (CLV-RaR SOLAR SYSTEM)
+// 6. WORKSPACE 4: 3D CUSTOMER ORBIT (INSTITUTIONAL JADE & CHAMPAGNE)
 // -----------------------------------------------------------------------------
 function CustomerOrbit3D({ customers }: { customers: CustomerCLVMetric[] }) {
   const groupRef = useRef<THREE.Group>(null);
-  const sample = useMemo(
-    () => [...customers].sort((a, b) => b.clv_extended - a.clv_extended).slice(0, 32),
-    [customers]
-  );
+  const sample = useMemo(() => [...customers].sort((a, b) => b.clv_extended - a.clv_extended).slice(0, 32), [customers]);
   const maxClv = Math.max(...sample.map((c) => Math.abs(c.clv_extended)), 1);
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.12;
+      groupRef.current.rotation.y += delta * 0.06;
     }
   });
 
   return (
     <group ref={groupRef} position={[0, -0.3, -1.6]}>
-      {/* Central Luminous Retention Core */}
       <mesh>
-        <sphereGeometry args={[0.85, 28, 28]} />
-        <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={1.8} roughness={0.2} />
+        <sphereGeometry args={[0.72, 28, 28]} />
+        <meshStandardMaterial color="#c9a96e" emissive="#856a3b" emissiveIntensity={0.65} roughness={0.25} metalness={0.6} />
       </mesh>
-      {[2.2, 3.8, 5.4, 6.8].map((radius, idx) => (
+      {[2.2, 3.8, 5.4, 6.8].map((radius) => (
         <mesh key={radius} rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[radius - 0.025, radius + 0.025, 96]} />
-          <meshBasicMaterial
-            color={['#34d399', '#38bdf8', '#fbbf24', '#fb7185'][idx]}
-            transparent
-            opacity={0.35}
-            side={THREE.DoubleSide}
-          />
+          <ringGeometry args={[radius - 0.02, radius + 0.02, 96]} />
+          <meshBasicMaterial color="#94a3b8" transparent opacity={0.22} side={THREE.DoubleSide} />
         </mesh>
       ))}
       {sample.map((c, idx) => {
-        const orbitR = 1.9 + c.churn_risk * 5.2;
+        const orbitR = 1.9 + c.churn_risk * 5.0;
         const angle = (idx / Math.max(sample.length, 1)) * Math.PI * 2 + c.recency_days * 0.05;
         const x = Math.cos(angle) * orbitR;
         const z = Math.sin(angle) * orbitR;
-        const y = ((idx % 5) - 2) * 0.35;
-        const planetR = THREE.MathUtils.clamp(0.14 + (Math.max(0, c.clv_extended) / maxClv) * 0.32, 0.14, 0.46);
-        const col =
-          c.clv_extended >= 600000 && c.churn_risk >= 0.35
-            ? '#fb7185'
-            : c.clv_extended >= 600000
-            ? '#34d399'
-            : c.churn_risk >= 0.35
-            ? '#fbbf24'
-            : '#38bdf8';
+        const y = ((idx % 5) - 2) * 0.3;
+        const planetR = THREE.MathUtils.clamp(0.12 + (Math.max(0, c.clv_extended) / maxClv) * 0.28, 0.12, 0.40);
+        const col = c.action_quadrant.startsWith('Giữ chân VIP')
+          ? '#e05252'
+          : c.churn_risk < 0.3
+          ? '#2ebd85'
+          : '#c9a96e';
 
         return (
-          <group key={c.customer_hash} position={[x, y, z]}>
-            <mesh>
-              <sphereGeometry args={[planetR, 16, 16]} />
-              <meshStandardMaterial color={col} emissive={col} emissiveIntensity={1.25} roughness={0.3} />
-            </mesh>
-          </group>
+          <mesh key={c.customer_hash} position={[x, y, z]}>
+            <sphereGeometry args={[planetR, 16, 16]} />
+            <meshStandardMaterial color={col} emissive={col} emissiveIntensity={0.45} roughness={0.35} metalness={0.4} />
+          </mesh>
         );
       })}
     </group>
@@ -585,23 +491,21 @@ function CustomerOrbit3D({ customers }: { customers: CustomerCLVMetric[] }) {
 }
 
 // -----------------------------------------------------------------------------
-// 7. WORKSPACE 5: HYBRID HUB CONSTELLATION
+// 7. WORKSPACE 5: HYBRID ARCHITECTURAL NEXUS
 // -----------------------------------------------------------------------------
 function HybridConstellation3D() {
   const groupRef = useRef<THREE.Group>(null);
   const nodes: Array<[number, number, number, string]> = [
-    [0, 0, 0, '#38bdf8'],
-    [-3.4, 1.1, -0.8, '#fb923c'],
-    [3.4, 1.1, -0.8, '#f472b6'],
-    [-2.8, -1.4, 0.8, '#60a5fa'],
-    [2.8, -1.4, 0.8, '#34d399'],
-    [0, 2.5, -1.2, '#a78bfa'],
+    [0, 0, 0, '#c9a96e'],
+    [-3.2, 1.0, -0.8, '#e5e7eb'],
+    [3.2, 1.0, -0.8, '#cbd5e1'],
+    [-2.6, -1.3, 0.8, '#94a3b8'],
+    [2.6, -1.3, 0.8, '#2ebd85'],
   ];
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.15;
-      groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.7) * 0.18;
+      groupRef.current.rotation.y += delta * 0.08;
     }
   });
 
@@ -609,17 +513,14 @@ function HybridConstellation3D() {
     <group ref={groupRef} position={[0, 0, -1.5]}>
       {nodes.map(([x, y, z, col], i) => (
         <mesh key={i} position={[x, y, z]}>
-          <octahedronGeometry args={[i === 0 ? 0.75 : 0.42, 1]} />
-          <meshStandardMaterial color={col} emissive={col} emissiveIntensity={1.5} wireframe={i === 0} />
+          <octahedronGeometry args={[i === 0 ? 0.68 : 0.36, 0]} />
+          <meshStandardMaterial color={col} emissive={col} emissiveIntensity={0.4} wireframe={i === 0} metalness={0.6} roughness={0.25} />
         </mesh>
       ))}
     </group>
   );
 }
 
-// -----------------------------------------------------------------------------
-// 8. CAMERA RIG (SMOOTH DRIFT ON TAB SWITCH + MOUSE PARALLAX)
-// -----------------------------------------------------------------------------
 const CAMERA_PRESETS: Record<WorkspaceId, [number, number, number]> = {
   margin: [0, 4.4, 10.6],
   galaxy: [0, 3.6, 11.4],
@@ -636,9 +537,9 @@ function CameraRig() {
 
   useFrame((_, delta) => {
     const [bx, by, bz] = CAMERA_PRESETS[workspace];
-    const modeShiftZ = viewMode === 'mathlab' ? 1.6 : 0.0;
-    targetPos.set(bx + pointer.x * 1.15, by + pointer.y * 0.65, bz + modeShiftZ);
-    camera.position.lerp(targetPos, Math.min(1, delta * 2.4));
+    const modeShiftZ = viewMode === 'mathlab' ? 1.8 : 0.0;
+    targetPos.set(bx + pointer.x * 0.75, by + pointer.y * 0.45, bz + modeShiftZ);
+    camera.position.lerp(targetPos, Math.min(1, delta * 2.2));
     camera.lookAt(0, -0.35, -1.5);
   });
 
@@ -660,13 +561,13 @@ export const CosmicGalaxyScene: React.FC = () => {
         camera={{ position: [0, 4.4, 10.6], fov: 46, near: 0.1, far: 100 }}
         gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
       >
-        <color attach="background" args={['#050814']} />
-        <ambientLight intensity={0.55} />
-        <pointLight position={[8, 10, 8]} intensity={1.8} color="#7dd3fc" />
-        <pointLight position={[-9, -4, 6]} intensity={1.2} color="#a78bfa" />
+        <color attach="background" args={['#0a0c10']} />
+        <ambientLight intensity={0.65} />
+        <directionalLight position={[10, 14, 8]} intensity={1.35} color="#f5f0e6" />
+        <pointLight position={[-9, -4, 6]} intensity={0.75} color="#94a3b8" />
 
-        <VolumetricNebulaBackdrop />
-        <TwinklingStarfield count={3600} />
+        <ArchitecturalHorizonBackdrop />
+        <PlatinumDustField count={2200} />
         <CameraRig />
 
         {workspace === 'margin' && skus.length > 0 && <MarginTerrain3D skus={skus} />}
@@ -676,12 +577,7 @@ export const CosmicGalaxyScene: React.FC = () => {
         {workspace === 'hybrid' && <HybridConstellation3D />}
 
         <EffectComposer multisampling={0}>
-          <Bloom
-            luminanceThreshold={0.42}
-            mipmapBlur
-            intensity={0.58 * intensity}
-            radius={0.62}
-          />
+          <Bloom luminanceThreshold={0.68} mipmapBlur intensity={0.18 * intensity} radius={0.45} />
         </EffectComposer>
       </Canvas>
     </div>
