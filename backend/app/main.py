@@ -43,7 +43,7 @@ from .database import (
     mark_inbox_replied,
     upsert_watchlist_product,
 )
-from .datasets import get_dataset_bundle, ingest_uploaded_file, list_available_datasets
+from .datasets import REAL_OLIST_1000_CSV, get_dataset_bundle, ingest_uploaded_file, list_available_datasets
 from .nlp_engine import VIETNAMESE_SLANG_DICT, analyze_vietnamese_text, generate_smart_replies
 from .privacy import anonymize_records, get_before_after_demo
 from .qa_qc_gate import run_qa_qc_gate
@@ -57,6 +57,7 @@ from .quant_core import (
     fit_return_rate_weights_on_train,
 )
 from .quant_engine import compute_holt_winters_forecast, compute_watchlist_quant_matrix
+from .real_analytics import answer_executive_question, compute_full_v9_analytics
 from .validation import (
     run_clv_holdout_validation,
     run_monte_carlo_simulation,
@@ -66,8 +67,8 @@ from .validation import (
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
-    get_dataset_bundle("vn_shopee_tiktok_2026")
-    log_sync_event("system", "startup", "ok", "Nexus Engine Spatial OS v2.0 khởi động thành công.")
+    get_dataset_bundle("olist_real_1000")
+    log_sync_event("system", "startup", "ok", "Nexus Engine Spatial OS v2.0 khởi động thành công với bộ dữ liệu thực Olist 1,000 mẫu.")
     yield
 
 
@@ -205,6 +206,23 @@ class PrivacyScrubRequest(BaseModel):
     records: List[Dict[str, Any]]
 
 
+class ExecutiveAskRequest(BaseModel):
+    question: str
+    dataset_id: str = "olist_real_1000"
+    fee_preset_id: str = "default_dataset"
+    fee_hike_pct: float = 0.0
+    voucher_pct: float = 0.0
+
+
+class BatchAutoReplyRequest(BaseModel):
+    dataset_id: str = "olist_real_1000"
+    limit: int = Field(default=10, ge=1, le=50)
+    shop_name: str = "Nexus Store"
+    pronoun_shop: str = "Shop"
+    pronoun_cust: str = "Bạn"
+    voucher_code: str = "NEXUSVIP20"
+
+
 # ------------------------------------------------------------------------------
 # HELPER: FULL DETERMINISTIC QUANT PIPELINE (ZERO LLM IN MATH)
 # ------------------------------------------------------------------------------
@@ -255,6 +273,7 @@ def _run_full_quant_pipeline(params: StressTestParams) -> Dict[str, Any]:
         bundle, sku_metrics, weights, cat_stats, validation_summary, mc_summary
     )
     qa_cert = run_qa_qc_gate(bundle, sku_metrics, weights, cat_stats)
+    v9_analytics = compute_full_v9_analytics(bundle, sku_metrics, customers)
 
     losing_skus = [s for s in sku_metrics if s.is_losing_money]
     flipped_skus = [s for s in sku_metrics if s.flipped_negative_under_shock]
@@ -339,6 +358,7 @@ def _run_full_quant_pipeline(params: StressTestParams) -> Dict[str, Any]:
         "playbook": [p.model_dump() for p in playbook],
         "math_lab_trace": math_lab_trace,
         "qa_qc_certificate": qa_cert.model_dump(),
+        "v9_analytics": v9_analytics,
     }
 
 
@@ -382,7 +402,62 @@ async def api_privacy_scrub(req: PrivacyScrubRequest):
 
 @app.get("/api/datasets")
 async def api_list_datasets():
-    return {"datasets": list_available_datasets(), "fee_presets": list(FEE_PRESETS_2026.values())}
+    return {
+        "datasets": list_available_datasets(),
+        "fee_presets": list(FEE_PRESETS_2026.values()),
+        "real_1000_csv_download": "/api/datasets/download-1000-csv",
+    }
+
+
+@app.get("/api/datasets/download-1000-csv")
+async def api_download_1000_csv():
+    if REAL_OLIST_1000_CSV.exists():
+        return FileResponse(
+            str(REAL_OLIST_1000_CSV),
+            media_type="text/csv; charset=utf-8",
+            filename="nexus_real_ecommerce_1000_samples.csv",
+        )
+    raise HTTPException(status_code=404, detail="Không tìm thấy tệp CSV 1,000 mẫu thực.")
+
+
+@app.post("/api/assistant/executive-ask")
+async def api_executive_ask(req: ExecutiveAskRequest):
+    ov = _run_full_quant_pipeline(
+        StressTestParams(
+            dataset_id=req.dataset_id,
+            fee_preset_id=req.fee_preset_id,
+            fee_hike_pct=req.fee_hike_pct,
+            voucher_pct=req.voucher_pct,
+        )
+    )
+    return answer_executive_question(req.question, ov)
+
+
+@app.post("/api/assistant/batch-auto-reply")
+async def api_batch_auto_reply(req: BatchAutoReplyRequest):
+    ov = _run_full_quant_pipeline(StressTestParams(dataset_id=req.dataset_id))
+    revs = ov.get("v9_analytics", {}).get("feedback_absa", {}).get("reviews_explorer", [])
+    neg_revs = [r for r in revs if r["rating"] <= 3 and r.get("review_text")][: req.limit]
+    results = []
+    for r in neg_revs:
+        rep = await generate_smart_replies(
+            text=r["review_text"],
+            rating=r["rating"],
+            shop_name=req.shop_name,
+            pronoun_shop=req.pronoun_shop,
+            pronoun_cust=req.pronoun_cust,
+            voucher_code=req.voucher_code,
+        )
+        results.append({
+            "order_id": r["order_id"],
+            "sku_id": r["sku_id"],
+            "rating": r["rating"],
+            "review_text": r["review_text"],
+            "detected_aspect": rep["detected_aspect"],
+            "detected_sentiment": rep["detected_sentiment"],
+            "suggested_replies": rep["suggested_replies"],
+        })
+    return {"count": len(results), "items": results}
 
 
 @app.post("/api/datasets/upload")

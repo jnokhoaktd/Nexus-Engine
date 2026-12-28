@@ -1,0 +1,69 @@
+name: Deploy Nexus Engine Spatial OS v9.5 to GitHub Pages (/ and /nexus/)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - feat/nexus-spatial-v2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-nexus-engine
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Nexus Engine Spatial OS Frontend
+        working-directory: ./frontend
+        run: |
+          npm install --legacy-peer-deps
+          npx tsc --noEmit
+          npm run build
+
+      - name: Assemble GitHub Pages Site (/, /nexus/, /hybrid/, /guide/)
+        run: |
+          mkdir -p _site/nexus _site/hybrid _site/guide _site/data
+          cp -r frontend/dist/* _site/
+          cp -r frontend/dist/* _site/nexus/
+          if [ -f "data/nexus_real_ecommerce_1000_samples.csv" ]; then
+            cp data/nexus_real_ecommerce_1000_samples.csv _site/data/
+            mkdir -p _site/nexus/data
+            cp data/nexus_real_ecommerce_1000_samples.csv _site/nexus/data/
+          fi
+          if [ -f "HUONG_DAN_SU_DUNG_NEXUS_2_TRANG_A4.html" ]; then
+            cp HUONG_DAN_SU_DUNG_NEXUS_2_TRANG_A4.html _site/guide/index.html
+          fi
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../nexus/#hybrid_hub"><script>location.replace("../nexus/#hybrid_hub");</script>' > _site/hybrid/index.html
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

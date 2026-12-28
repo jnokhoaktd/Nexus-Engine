@@ -159,3 +159,41 @@ def test_absa_sensor_plan_b_and_hybrid_endpoints():
     assert client.get("/guide").status_code == 200
     assert client.get("/api/v1/hybrid/dashboard-sync").status_code == 200
     assert client.get("/api/v1/nlp/slang-dictionary").json()["count"] >= 40
+
+
+def test_real_1000_olist_csv_and_all_14_v9_modules():
+    # 1. Download endpoint serves exact 1,000-row real Olist CSV
+    dl = client.get("/api/datasets/download-1000-csv")
+    assert dl.status_code == 200
+    lines = [ln for ln in dl.text.splitlines() if ln.strip()]
+    assert len(lines) == 1001  # 1 header + 1,000 real rows
+
+    # 2. Full pipeline on real 1,000-row Olist dataset passes 6/6 QA/QC and populates all v9 analytics
+    resp = client.post("/api/quant/stress-test", json={"dataset_id": "olist_real_1000"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["dataset"]["row_count"] == 1000
+    assert data["dataset"]["sku_count"] == 46
+    assert data["qa_qc_certificate"]["passed"] is True
+    assert data["qa_qc_certificate"]["passed_count"] == 6
+
+    v9 = data["v9_analytics"]
+    assert v9["executive_bi"]["total_reviews"] == 1000
+    assert len(v9["executive_bi"]["star_distribution"]) == 5
+    assert len(v9["feedback_absa"]["reviews_explorer"]) >= 100
+    assert len(v9["feedback_absa"]["aspect_breakdown"]) == 4
+    assert len(v9["time_series_v9"]["risk_heatmap"]) >= 5
+    assert len(v9["quant_arbitrage"]) >= 10
+
+    # 3. Executive BI Q&A and Batch Auto-Reply work on real dataset
+    ask = client.post(
+        "/api/assistant/executive-ask",
+        json={"question": "RaR 30 ngày là bao nhiêu?", "dataset_id": "olist_real_1000"},
+    )
+    assert ask.status_code == 200
+    assert ask.json()["grounded_row_count"] == 1000
+
+    batch = client.post("/api/assistant/batch-auto-reply", json={"dataset_id": "olist_real_1000", "limit": 3})
+    assert batch.status_code == 200
+    assert batch.json()["count"] == 3
+

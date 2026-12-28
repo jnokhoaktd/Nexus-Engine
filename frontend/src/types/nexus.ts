@@ -1,4 +1,19 @@
 export type WorkspaceId = 'margin' | 'galaxy' | 'risk' | 'orbit' | 'hybrid';
+export type NavModuleId =
+  | 'import'
+  | 'executive'
+  | 'customers'
+  | 'feedback'
+  | 'unit'
+  | 'predictive'
+  | 'competitors'
+  | 'opportunities'
+  | 'hybrid_hub'
+  | 'sales_bot'
+  | 'executive_bot'
+  | 'reports'
+  | 'system'
+  | 'settings';
 export type ViewMode = 'sme' | 'mathlab';
 
 export type GalaxyFilterLayer = 'all' | 'losing' | 'high_return' | 'complaint_spike' | 'high_margin';
@@ -284,6 +299,112 @@ export interface QuantOverviewResponse {
     steps: MathLabStep[];
   };
   qa_qc_certificate: QAQCCertificate;
+  v9_analytics?: V9AnalyticsBundle;
+  compute_runtime?: 'fastapi_python' | 'browser_real_csv';
+}
+
+export interface ReviewExplorerItem {
+  id: number;
+  order_id: string;
+  order_date: string;
+  sku_id: string;
+  category: string;
+  price: number;
+  rating: number;
+  is_returned: number;
+  customer_hash: string;
+  review_text: string;
+  sentiment: 'positive' | 'neutral' | 'negative';
+  aspect: string;
+  aspect_label_vi: string;
+  tokens_attention: Array<{ token: string; alpha: number; raw_score: number; polarity: string }>;
+}
+
+export interface V9AnalyticsBundle {
+  executive_bi: {
+    total_reviews: number;
+    avg_rating: number;
+    positive_count: number;
+    neutral_count: number;
+    negative_count: number;
+    positive_pct: number;
+    neutral_pct: number;
+    negative_pct: number;
+    star_distribution: Array<{ star: number; count: number; pct: number }>;
+    sentiment_drift: Array<{ period: string; total: number; positive_pct: number; neutral_pct: number; negative_pct: number }>;
+    executive_brief: string[];
+  };
+  customer_insights: {
+    cohort_matrix: Array<{
+      category: string;
+      sku_count: number;
+      avg_price: number;
+      avg_rating: number;
+      avg_return_rate_pct: number;
+      avg_margin_pct: number;
+      total_rar_30d: number;
+    }>;
+    psychographics_5axis: Array<{ axis: string; score: number }>;
+  };
+  feedback_absa: {
+    aspect_breakdown: Array<{
+      aspect_key: string;
+      aspect_label_vi: string;
+      negative_mentions: number;
+      share_pct: number;
+      csat_score: number;
+      avg_delta_p_pct: number;
+      net_financial_leakage_vnd: number;
+    }>;
+    csat_loss_keywords: Array<{ keyword: string; count: number; impact_pct: number }>;
+    reviews_explorer: ReviewExplorerItem[];
+  };
+  time_series_v9: {
+    decomposition: {
+      dates: string[];
+      observed: number[];
+      trend: number[];
+      seasonal: number[];
+      residual: number[];
+      adf_t_stat: number;
+      adf_p_value: number;
+      hurst_exponent: number;
+      stationarity_label: string;
+    };
+    risk_heatmap: Array<{
+      sku_id: string;
+      sku_name: string;
+      category: string;
+      r_tilde_pct: number;
+      rar_7d: number;
+      rar_14d: number;
+      rar_30d: number;
+      risk_level: string;
+    }>;
+  };
+  competitor_benchmarks: Array<{
+    category: string;
+    sku_count: number;
+    median_price: number;
+    top_quartile_rating: number;
+    avg_rating: number;
+    avg_return_pct: number;
+    avg_margin_pct: number;
+    leader_sku: string;
+  }>;
+  quant_arbitrage: Array<{
+    sku_id: string;
+    sku_name: string;
+    category: string;
+    sku_price: number;
+    category_benchmark_price: number;
+    spread_vnd: number;
+    realized_vol: number;
+    z_score: number;
+    momentum: number;
+    signal: string;
+    signal_type: string;
+  }>;
 }
 
 export interface StressTestParamsPayload {

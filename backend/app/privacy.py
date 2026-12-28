@@ -111,6 +111,10 @@ def detect_raw_pii_in_object(obj: Any, path: str = "root") -> List[str]:
             kl = str(k).strip().lower()
             if kl in PII_FIELD_NAMES and str(v or "").strip() not in ("", "[STRIPPED]"):
                 findings.append(f"Raw PII column '{path}.{k}' present")
+            # Skip already-pseudonymized salted SHA-256 digests and 32-hex order UUIDs
+            if kl in ("customer_hash", "provenance_sha256", "order_id") and isinstance(v, str):
+                if v.startswith("sha256_") or re.fullmatch(r"[0-9a-fA-F]{16,64}", v.strip()):
+                    continue
             findings.extend(detect_raw_pii_in_object(v, f"{path}.{k}"))
     elif isinstance(obj, list):
         for idx, item in enumerate(obj[:500]):
