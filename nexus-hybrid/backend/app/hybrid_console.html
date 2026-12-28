@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexus Hybrid Control Hub — Live API, Watchlist & Auto-Reply</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F17; --surf: #111827; --card: #1F2937; --border: #374151;
+    --text: #F9FAFB; --muted: #9CA3AF; --teal: #10B981; --cyan: #06B6D4;
+    --purple: #8B5CF6; --neg: #F43F5E; --warn: #F59E0B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; padding: 20px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: var(--surf); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+  .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .brand span { background: linear-gradient(135deg, #10B981, #06B6D4, #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--teal); }
+  .btn.primary { background: linear-gradient(135deg, #10B981, #06B6D4); border: 0; color: #fff; }
+  .btn.purple { background: linear-gradient(135deg, #6366F1, #A855F7); border: 0; color: #fff; }
+  .btn.sm { padding: 5px 10px; font-size: 11px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--surf); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 14px; font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .sub { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .b-pos { background: rgba(16,185,129,0.15); color: #10B981; border: 1px solid rgba(16,185,129,0.3); }
+  .b-warn { background: rgba(245,158,11,0.15); color: #F59E0B; border: 1px solid rgba(245,158,11,0.3); }
+  .b-neg { background: rgba(244,63,94,0.15); color: #F43F5E; border: 1px solid rgba(244,63,94,0.3); }
+  .b-purple { background: rgba(139,92,246,0.15); color: #C084FC; border: 1px solid rgba(139,92,246,0.3); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; background: rgba(31,41,55,0.6); }
+  .num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  input, select, textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; width: 100%; }
+  .inbox-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .reply-box { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--card); border-left: 4px solid var(--teal); padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 999; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">⚡ NEXUS <span>HYBRID CONNECTOR HUB</span></div>
+  <div class="actions">
+    <input id="apiBaseInput" style="width:210px;" placeholder="http://127.0.0.1:8000" title="URL Nexus Hybrid Backend (Local hoặc Railway/Render)" onchange="saveApiBase(this.value)" />
+    <a class="btn primary" id="linkNexus" href="/nexus" target="_blank">📊 Mở Nexus Dashboard v8.0</a>
+    <a class="btn" id="linkDocs" href="/docs" target="_blank">📘 API Docs</a>
+    <button class="btn purple" onclick="refreshAll()">🔄 Làm Mới Dữ Liệu Thật</button>
+  </div>
+</div>
+
+<!-- KPI SUMMARY -->
+<div class="grid-4">
+  <div class="card">
+    <div style="color:var(--muted); font-size:11px; font-weight:700;">TRẠNG THÁI BACKEND HYBRID</div>
+    <div class="kpi-val" style="color:var(--teal);" id="kpiStatus">ONLINE</div>
+    <div class="sub" id="kpiLlmMode">Local Vietnamese Slang NLP (0đ)</div>
+  </div>
+  <div class="card">
+    <div style="color:var(--muted); font-size:11px; font-weight:700;">SẢN PHẨM TRONG WATCHLIST</div>
+    <div class="kpi-val" id="kpiWatchlist">0</div>
+    <div class="sub">Theo dõi giá đối thủ & Shop nhà (SQLite)</div>
+  </div>
+  <div class="card">
+    <div style="color:var(--muted); font-size:11px; font-weight:700;">HỘP THƯ REVIEW / CHAT CHỜ DUYỆT</div>
+    <div class="kpi-val" style="color:var(--warn);" id="kpiPending">0</div>
+    <div class="sub">Đã tự động dịch tiếng lóng & sinh 3 gợi ý</div>
+  </div>
+  <div class="card">
+    <div style="color:var(--muted); font-size:11px; font-weight:700;">CẢNH BÁO ARBITRAGE QUANT</div>
+    <div class="kpi-val" style="color:var(--neg);" id="kpiArb">0</div>
+    <div class="sub">Tính từ độ lệch giá liên sàn & Volatility</div>
+  </div>
+</div>
+
+<!-- ROW 1: PLATFORM CONNECTORS + LIVE TRENDS -->
+<div class="grid-2">
+  <div class="card">
+    <h2>🔌 Luồng 1: Kết Nối Nền Tảng (API Chính Chủ & Chrome Extension)</h2>
+    <div class="sub">Trạng thái thực tế từ tệp <code>.env</code> (No Fake Integrations — không có key sẽ báo rõ hướng dẫn)</div>
+    <div id="connectorsList">Đang tải...</div>
+  </div>
+
+  <div class="card">
+    <h2>🔥 Luồng 2: Xu Hướng Thị Trường Việt Nam (Google Trends Live)</h2>
+    <div class="sub" id="trendsSource">Đang kéo tín hiệu tìm kiếm thực tế tại Việt Nam...</div>
+    <div id="trendsList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ROW 2: COMPETITOR WATCHLIST & QUANT ARBITRAGE -->
+<div class="card" style="margin-bottom:18px;">
+  <h2>🎯 Luồng 2: Watchlist Đối Thủ & Ma Trận Quant Arbitrage Thực Tế</h2>
+  <div class="sub">Dữ liệu tự động đổ về khi bạn bấm <b>"Gửi vào Nexus Quant"</b> trên Chrome Extension, hoặc nhập tay nhanh bên dưới để test ngay:</div>
+
+  <div class="form-row">
+    <input id="wSku" placeholder="Mã nhóm SKU (vd: SKU-POLO-01)" value="SKU-POLO-01" />
+    <select id="wPlatform">
+      <option value="shopee">Shopee</option>
+      <option value="tiktok">TikTok Shop</option>
+      <option value="lazada">Lazada</option>
+    </select>
+    <input id="wTitle" placeholder="Tên sản phẩm đối thủ / shop nhà" />
+    <input id="wPrice" type="number" placeholder="Giá bán (VND)" />
+    <input id="wRating" type="number" step="0.1" value="4.6" placeholder="Sao (1-5)" />
+    <input id="wSold" type="number" value="1200" placeholder="Đã bán" />
+    <button class="btn primary" onclick="addWatchlistManual()">➕ Thêm & Tính Quant</button>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Nhóm SKU</th>
+          <th>Tên Sản Phẩm</th>
+          <th>Sàn</th>
+          <th class="num">Giá Shopee</th>
+          <th class="num">Giá TikTok</th>
+          <th class="num">Spread</th>
+          <th class="num">Volatility σ</th>
+          <th class="num">Z-Score</th>
+          <th>Tín Hiệu Quant</th>
+        </tr>
+      </thead>
+      <tbody id="quantTableBody">
+        <tr><td colspan="9" style="color:var(--muted); text-align:center;">Chưa có sản phẩm trong Watchlist. Hãy dùng Chrome Extension hoặc thêm mẫu ở trên!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ROW 3: LIVE CUSTOMER INBOX + AUTO-REPLY -->
+<div class="grid-2">
+  <div class="card">
+    <h2>💬 Hộp Thư Review / Comment / Chat Real-Time (Auto-Reply AI)</h2>
+    <div class="sub">Nhận tự động từ Shopee/TikTok/Facebook/Zalo Webhook hoặc Chrome Extension</div>
+    <div class="form-row" style="grid-template-columns: 110px 1fr 130px;">
+      <select id="inPlatform">
+        <option value="shopee">Shopee</option>
+        <option value="tiktok">TikTok</option>
+        <option value="facebook">Facebook</option>
+        <option value="zalo">Zalo OA</option>
+      </select>
+      <input id="inText" placeholder="Thử nhập comment/tin nhắn khách (vd: 'Áo xịn xò vl mà size L hơi chật, có đổi đc ko shop?')" />
+      <button class="btn purple" onclick="simulateIncomingMessage()">⚡ Nạp & AI Rep</button>
+    </div>
+    <div id="inboxList" style="max-height:380px; overflow-y:auto;"></div>
+  </div>
+
+  <div class="card">
+    <h2>📜 Nhật Ký Webhook & Đồng Bộ Hệ Thống (Sync Logs)</h2>
+    <div class="sub">Ghi nhận mọi gói tin thực tế từ Extension & Platform Webhooks</div>
+    <div style="max-height:430px; overflow-y:auto;">
+      <table>
+        <thead>
+          <tr><th>Thời gian</th><th>Nền tảng</th><th>Sự kiện</th><th>Chi tiết</th></tr>
+        </thead>
+        <tbody id="logsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const isStaticPages = location.hostname.includes('github.io') || location.protocol === 'file:';
+let HYBRID_API_BASE = (localStorage.getItem('NEXUS_HYBRID_API_BASE') || (isStaticPages ? 'http://127.0.0.1:8000' : '')).replace(/\/+$/, '');
+function apiUrl(path) { return HYBRID_API_BASE + path; }
+function saveApiBase(val) {
+  HYBRID_API_BASE = String(val || '').trim().replace(/\/+$/, '');
+  localStorage.setItem('NEXUS_HYBRID_API_BASE', HYBRID_API_BASE);
+  updateHeaderLinks();
+  refreshAll();
+}
+function updateHeaderLinks() {
+  const inp = document.getElementById('apiBaseInput');
+  if (inp) inp.value = HYBRID_API_BASE || location.origin;
+  const lnkNexus = document.getElementById('linkNexus');
+  const lnkDocs = document.getElementById('linkDocs');
+  if (lnkNexus) lnkNexus.href = isStaticPages ? '../nexus/' : apiUrl('/nexus');
+  if (lnkDocs) lnkDocs.href = (HYBRID_API_BASE || location.origin) + '/docs';
+}
+
+const fmtVnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + 'đ';
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3200);
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function refreshAll() {
+  try {
+    const [syncRes, trendsRes] = await Promise.all([
+      fetch(apiUrl('/api/v1/hybrid/dashboard-sync')).then(r => r.json()),
+      fetch(apiUrl('/api/v1/trends/vietnam')).then(r => r.json())
+    ]);
+    document.getElementById('kpiStatus').textContent = 'ONLINE';
+    document.getElementById('kpiStatus').style.color = '#10B981';
+
+    // KPIs
+    document.getElementById('kpiWatchlist').textContent = syncRes.quant.summary.tracked_products || 0;
+    document.getElementById('kpiPending').textContent = syncRes.inbox.filter(m => m.status === 'pending').length;
+    document.getElementById('kpiArb').textContent = syncRes.quant.summary.arbitrage_alerts || 0;
+    document.getElementById('kpiLlmMode').textContent = syncRes.integrations.llm_engine.mode;
+
+    // Connectors
+    const connHtml = Object.entries(syncRes.integrations).map(([k, v]) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); gap:10px;">
+        <div>
+          <b style="text-transform:uppercase;">${esc(k)}</b>
+          <div style="font-size:11px; color:var(--muted);">${esc(v.hint || v.provider || '')}</div>
+        </div>
+        <span class="badge ${v.configured ? 'b-pos' : 'b-warn'}">${esc(v.mode)}</span>
+      </div>
+    `).join('');
+    document.getElementById('connectorsList').innerHTML = connHtml;
+
+    // Trends
+    document.getElementById('trendsSource').textContent = `Nguồn: ${trendsRes.source} (${trendsRes.mode})`;
+    document.getElementById('trendsList').innerHTML = (trendsRes.trends || []).map(tr => `
+      <span class="badge b-purple" style="padding:6px 10px; font-size:12px;">
+        🔥 ${esc(tr.keyword)} <small style="opacity:0.75; margin-left:6px;">(${esc(tr.approx_traffic || '')})</small>
+      </span>
+    `).join('');
+
+    // Quant Table
+    const rows = syncRes.quant.sku_matrix || [];
+    document.getElementById('quantTableBody').innerHTML = rows.length ? rows.map(r => `
+      <tr>
+        <td class="mono"><b>${esc(r.sku)}</b></td>
+        <td>${esc(r.product_name)}</td>
+        <td>${r.platforms.map(p => `<span class="badge b-purple">${esc(p)}</span>`).join(' ')}</td>
+        <td class="num">${fmtVnd(r.price_shopee)}</td>
+        <td class="num">${fmtVnd(r.price_tiktok)}</td>
+        <td class="num" style="color:${r.spread>=0?'#10B981':'#F43F5E'};">${fmtVnd(r.spread)}</td>
+        <td class="num">${(r.realized_vol * 100).toFixed(1)}%</td>
+        <td class="num"><b>${r.mean_rev_z}</b></td>
+        <td><span class="badge b-${r.signal_type}">${esc(r.signal)}</span></td>
+      </tr>
+    `).join('') : `<tr><td colspan="9" style="color:var(--muted); text-align:center;">Chưa có sản phẩm trong Watchlist. Hãy dùng Chrome Extension hoặc thêm ở form phía trên!</td></tr>`;
+
+    // Inbox
+    const inbox = syncRes.inbox || [];
+    document.getElementById('inboxList').innerHTML = inbox.length ? inbox.map(m => `
+      <div class="inbox-item">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div>
+            <span class="badge b-purple">${esc(m.platform.toUpperCase())}</span>
+            <span class="badge ${m.status==='replied'?'b-pos':'b-warn'}">${esc(m.status.toUpperCase())}</span>
+            <span class="badge b-pos">${esc(m.detected_aspect)}</span>
+          </div>
+          <small class="mono" style="color:var(--muted);">${esc(m.sku_code)} • ${m.rating}★</small>
+        </div>
+        <div style="margin-bottom:6px;"><b>Khách:</b> "${esc(m.message_text)}"</div>
+        ${(m.detected_slangs && m.detected_slangs.length) ? `<div style="font-size:11px; color:#C084FC; margin-bottom:6px;">🔍 Tiếng lóng: ${m.detected_slangs.map(s => `<b>${esc(s.slang)}</b> → ${esc(s.meaning)}`).join(' | ')}</div>` : ''}
+        <div class="reply-box">
+          <div style="font-size:11px; color:#10B981; font-weight:700; margin-bottom:4px;">🤖 Gợi ý trả lời (Chuyên nghiệp):</div>
+          <div id="rep_${m.id}">${esc((m.suggested_replies && m.suggested_replies.professional) || '')}</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn sm primary" onclick="approveReply(${m.id})">✅ Duyệt & Đánh Dấu Đã Gửi</button>
+            <button class="btn sm" onclick="copyText('rep_${m.id}')">📋 Sao Chép</button>
+          </div>
+        </div>
+      </div>
+    `).join('') : `<div style="color:var(--muted); padding:16px; text-align:center;">Hộp thư trống. Thử nhập 1 bình luận ở trên hoặc gửi từ Chrome Extension!</div>`;
+
+    // Logs
+    const logs = syncRes.logs || [];
+    document.getElementById('logsTableBody').innerHTML = logs.map(l => `
+      <tr>
+        <td class="mono" style="font-size:11px;">${esc((l.created_at || '').slice(11, 19))}</td>
+        <td><span class="badge b-purple">${esc(l.platform)}</span></td>
+        <td class="mono" style="font-size:11px;">${esc(l.event_type)}</td>
+        <td>${esc(l.summary)}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    document.getElementById('kpiStatus').textContent = 'CHỜ BACKEND';
+    document.getElementById('kpiStatus').style.color = '#F59E0B';
+    toast('ℹ️ Chưa bật Backend tại ' + (HYBRID_API_BASE || location.origin) + ' (chạy Chay-Nexus-Hybrid.bat trên máy hoặc điền URL Railway/Render).');
+  }
+}
+
+async function addWatchlistManual() {
+  const payload = {
+    sku_group: document.getElementById('wSku').value.trim() || 'SKU-WATCH',
+    platform: document.getElementById('wPlatform').value,
+    title: document.getElementById('wTitle').value.trim() || 'Áo Polo Nam Unisex Cao Cấp',
+    current_price: Number(document.getElementById('wPrice').value || 189000),
+    rating: Number(document.getElementById('wRating').value || 4.6),
+    sold_count: Number(document.getElementById('wSold').value || 1200),
+    source: 'hybrid_console'
+  };
+  await fetch(apiUrl('/api/v1/watchlist/capture'), {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  });
+  toast('✅ Đã lưu vào Watchlist & cập nhật mô hình Quant!');
+  document.getElementById('wTitle').value = '';
+  document.getElementById('wPrice').value = '';
+  refreshAll();
+}
+
+async function simulateIncomingMessage() {
+  const text = document.getElementById('inText').value.trim();
+  if (!text) return toast('Vui lòng nhập nội dung bình luận/tin nhắn!');
+  await fetch(apiUrl('/api/v1/inbox/ingest'), {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      platform: document.getElementById('inPlatform').value,
+      channel_type: 'comment',
+      sku_code: 'SKU-LIVE-01',
+      rating: 2,
+      message_text: text,
+      source: 'hybrid_console'
+    })
+  });
+  document.getElementById('inText').value = '';
+  toast('🤖 Đã phân tích tiếng lóng & sinh 3 gợi ý trả lời!');
+  refreshAll();
+}
+
+async function approveReply(id) {
+  const txt = document.getElementById('rep_' + id)?.textContent || '';
+  await fetch(apiUrl(`/api/v1/inbox/${id}/reply`), {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ reply_text: txt, send_via_api: true })
+  });
+  toast('✅ Đã duyệt phản hồi!');
+  refreshAll();
+}
+
+function copyText(id) {
+  const txt = document.getElementById(id)?.textContent || '';
+  navigator.clipboard.writeText(txt).then(() => toast('📋 Đã sao chép câu trả lời!'));
+}
+
+updateHeaderLinks();
+refreshAll();
+</script>
+</body>
+</html>

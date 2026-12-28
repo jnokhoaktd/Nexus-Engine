@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hướng Dẫn Sử Dụng Nhanh — NEXUS OS v9.0 (2 Mặt A4)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: #E2E8F0;
+    color: #0F172A;
+    font-size: 9.8pt;
+    line-height: 1.42;
+    padding: 18px 0 40px;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 8.6pt; }
+
+  .toolbar {
+    position: fixed; top: 14px; right: 18px; z-index: 99;
+    display: flex; gap: 8px;
+  }
+  .print-btn {
+    padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #7C3AED, #EC4899); color: #fff;
+    font-weight: 800; font-size: 13px; box-shadow: 0 6px 20px rgba(124,58,237,0.35);
+  }
+  .print-btn:hover { opacity: 0.92; }
+
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto 18px;
+    background: #FFFFFF;
+    padding: 11mm 12mm 10mm;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.16);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .a4-page:first-of-type { page-break-after: always; }
+
+  /* HEADER BANNER */
+  .doc-header {
+    background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 52%, #0E7490 100%);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 11px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+  }
+  .doc-header h1 { font-size: 15pt; font-weight: 800; letter-spacing: -0.3px; }
+  .doc-header .sub { font-size: 8.8pt; color: #E0E7FF; margin-top: 2px; }
+  .doc-header .meta { text-align: right; font-size: 8.2pt; line-height: 1.45; color: #E0F2FE; }
+
+  .sec-title {
+    font-size: 10.6pt;
+    font-weight: 800;
+    color: #4C1D95;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1.8px solid #DDD6FE;
+    padding-bottom: 3px;
+    margin: 8px 0 6px;
+  }
+  .sec-title span.num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; border-radius: 5px;
+    background: linear-gradient(135deg, #7C3AED, #EC4899);
+    color: #fff; font-size: 9pt; font-weight: 800;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+  .box {
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #F8FAFC;
+  }
+  .box.tint-v { background: #F5F3FF; border-color: #DDD6FE; }
+  .box.tint-c { background: #ECFEFF; border-color: #A5F3FC; }
+  .box.tint-g { background: #ECFDF5; border-color: #A7F3D0; }
+  .box.tint-r { background: #FFF1F2; border-color: #FECDD3; }
+  .box.tint-a { background: #FFFBEB; border-color: #FDE68A; }
+
+  .box h3 { font-size: 9.4pt; font-weight: 800; margin-bottom: 3px; color: #0F172A; }
+  .box p, .box li { font-size: 8.7pt; color: #334155; }
+  ul, ol { padding-left: 15px; }
+  li { margin-bottom: 2.5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin-top: 4px; }
+  th, td { border: 1px solid #E2E8F0; padding: 4.5px 7px; text-align: left; vertical-align: top; }
+  th { background: #EEF2FF; color: #312E81; font-weight: 800; font-size: 8.2pt; }
+  tr:nth-child(even) td { background: #FAFAFF; }
+
+  .pill {
+    display: inline-block; padding: 1px 6px; border-radius: 4px;
+    font-size: 7.8pt; font-weight: 800; white-space: nowrap;
+  }
+  .p-blue { background: #DBEAFE; color: #1D4ED8; }
+  .p-green { background: #D1FAE5; color: #047857; }
+  .p-amber { background: #FEF3C7; color: #B45309; }
+  .p-red { background: #FFE4E6; color: #BE123C; }
+  .p-purple { background: #EDE9FE; color: #6D28D9; }
+
+  .color-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 4px; }
+  .color-chip {
+    border-radius: 7px; padding: 6px 8px; border: 1px solid #E2E8F0; font-size: 8.3pt;
+  }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+  .doc-footer {
+    border-top: 1px solid #E2E8F0;
+    padding-top: 5px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #64748B;
+  }
+
+  @media print {
+    body { background: #FFFFFF; padding: 0; }
+    .toolbar { display: none !important; }
+    .a4-page { margin: 0; box-shadow: none; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="print-btn" onclick="window.print()">🖨️ In / Lưu File PDF (Đúng 2 Mặt A4)</button>
+</div>
+
+<!-- ======================= MẶT 1 (TRANG 1 / 2) ======================= -->
+<section class="a4-page">
+  <div>
+    <div class="doc-header">
+      <div>
+        <h1>✨ NEXUS OS v9.0 — HƯỚNG DẪN SỬ DỤNG NHANH</h1>
+        <div class="sub">Nền tảng Quản lý Bán hàng, AI Đọc Hiểu Tiếng Việt, Dự Báo & Bản Đồ 3D Quant cho TMĐT</div>
+      </div>
+      <div class="meta">
+        <b>Bản rút gọn 2 mặt A4</b><br>
+        Web: <span class="mono">jnokhoaktd.github.io/Nexus-Engine/nexus/</span><br>
+        GitHub: <span class="mono">github.com/jnokhoaktd/Nexus-Engine</span>
+      </div>
+    </div>
+
+    <!-- MỤC 1 -->
+    <div class="sec-title"><span class="num">1</span> Nexus giúp chủ shop làm được gì? (Không cần biết kỹ thuật)</div>
+    <div class="grid-4">
+      <div class="box tint-v">
+        <h3>💬 Đọc hiểu tiếng Việt</h3>
+        <p>Tự đọc hàng nghìn đánh giá Shopee/TikTok, hiểu cả <b>tiếng lóng Gen Z</b> (<i>xịn xò, flop, phèn, vcl...</i>) và phân loại khen/chê.</p>
+      </div>
+      <div class="box tint-r">
+        <h3>💸 Tìm chỗ mất tiền</h3>
+        <p>Chỉ rõ lỗi nào (<i>chật size, bung keo, móp hộp, giao chậm</i>) đang làm khách trả hàng & quy đổi ra tiền thất thoát.</p>
+      </div>
+      <div class="box tint-c">
+        <h3>🌐 Soi giá & 3D Quant</h3>
+        <p>So sánh giá Shopee vs TikTok, tìm khoảng trống thị trường và dự báo rủi ro hoàn hàng trong 7–90 ngày tới.</p>
+      </div>
+      <div class="box tint-g">
+        <h3>🤖 Tự động trả lời</h3>
+        <p>AI gợi ý sẵn 3 giọng trả lời (Chuyên nghiệp / Gen Z / Xin lỗi kèm Voucher) và trả lời báo cáo ngay cho chủ shop.</p>
+      </div>
+    </div>
+
+    <!-- MỤC 2 -->
+    <div class="sec-title"><span class="num">2</span> Hai cách mở phần mềm (Chọn cách phù hợp với bạn)</div>
+    <div class="grid-2">
+      <div class="box tint-c">
+        <h3>🌐 Cách A — Mở Online ngay trên trình duyệt (1 giây)</h3>
+        <ol>
+          <li>Mở Chrome / Edge / Cốc Cốc, truy cập:<br><b class="mono">https://jnokhoaktd.github.io/Nexus-Engine/nexus/</b></li>
+          <li>Không cần cài phần mềm. Nạp file Excel/CSV là dùng ngay toàn bộ biểu đồ, 3D Quant, tính lãi/lỗ & Chatbot AI.</li>
+        </ol>
+      </div>
+      <div class="box tint-v">
+        <h3>💻 Cách B — Chạy Full trên máy (Có SQLite + Extension)</h3>
+        <ol>
+          <li>Vào thư mục <b class="mono">D:\nghien-cuu-ck\nexus-hybrid\</b>.</li>
+          <li>Nhấp đúp tệp <b class="mono">Chay-Nexus-Hybrid.bat</b>.</li>
+          <li>Trình duyệt tự mở <b class="mono">http://127.0.0.1:8000/nexus</b> kèm đèn trạng thái xanh <b>"Máy chủ Hybrid FastAPI Hoạt động"</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- MỤC 3 -->
+    <div class="sec-title"><span class="num">3</span> Cách nạp dữ liệu thật vào Nexus (Chi phí 0đ — Không dùng số liệu ảo)</div>
+    <div class="box" style="margin-bottom:7px; background:#FFFBEB; border-color:#FDE68A;">
+      <b>📌 Nguyên tắc sạch dữ liệu:</b> Khi mới mở lên, toàn bộ chỉ số đều là <b>0 / —</b> (không tự bịa giá hay doanh thu). Bạn nạp dữ liệu từ 1 trong 3 cách dưới đây (hoặc bấm nút <b>🧪 Nạp Bộ Mẫu [DEMO]</b> trong mục <i>Nạp Dữ Liệu</i> nếu muốn thử trước):
+    </div>
+    <div class="grid-3">
+      <div class="box">
+        <h3>📥 Cách 1: Kéo thả File Excel / CSV</h3>
+        <ol>
+          <li>Vào Seller Center (Shopee / TikTok / Lazada) xuất file Excel đánh giá.</li>
+          <li>Mở mục <b>📥 Nạp Dữ Liệu Review</b> trên Nexus.</li>
+          <li>Kéo thả file <b>.xlsx / .csv</b> vào khung viền đứt nét.</li>
+          <li>Hệ thống tự nhận cột <i>Mã SKU, Nội dung, Số sao, Giá</i> và cập nhật toàn bộ 14 trang ngay lập tức.</li>
+        </ol>
+      </div>
+      <div class="box">
+        <h3>🧩 Cách 2: Chrome Extension (0đ Proxy)</h3>
+        <ol>
+          <li>Mở Chrome gõ <b class="mono">chrome://extensions</b> ➔ bật <b>Developer mode</b> (góc phải).</li>
+          <li>Bấm <b>Load unpacked</b> ➔ chọn thư mục <span class="mono">nexus-hybrid\chrome-extension</span>.</li>
+          <li>Ghim icon chữ <b>N</b>. Khi lướt sản phẩm Shopee/TikTok ➔ bấm <b>N</b> ➔ <b>🚀 Gửi Vào Nexus Quant</b>.</li>
+          <li>Trên Nexus bấm <b>🔄 Đồng Bộ Live</b> là dữ liệu thật đổ vào 3D ngay!</li>
+        </ol>
+      </div>
+      <div class="box">
+        <h3>🔌 Cách 3: Nối API Sàn 24/7 (Khi mở rộng)</h3>
+        <ol>
+          <li>Vào mục <b>🔌 Hybrid API, Watchlist & Bảo Mật</b>.</li>
+          <li>Copy <span class="mono">backend\.env.example</span> thành <span class="mono">.env</span> và điền khóa API:
+            <ul>
+              <li>Shopee: <span class="mono">open.shopee.com</span></li>
+              <li>TikTok: <span class="mono">partner.tiktokshop.com</span></li>
+              <li>Facebook / Zalo OA Webhook</li>
+            </ul>
+          </li>
+          <li>Bấm <b>🔄 Làm Mới Live</b> để nhận đơn & tin nhắn tự động.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- MỤC 4 -->
+    <div class="sec-title"><span class="num">4</span> Làm quen thanh điều khiển phía trên & 4 phong cách màu sắc</div>
+    <div class="grid-2">
+      <div class="box">
+        <h3>🎨 Đổi màu giao diện 1-chạm (Góc trên bên phải)</h3>
+        <ul>
+          <li><b>🌌 Cosmic Velvet (Tím Hồng):</b> Mặc định sang trọng, nổi bật biểu đồ.</li>
+          <li><b>🌅 Sunset Ember (Vàng Cam):</b> Ấm áp, nhấn mạnh cảnh báo giá.</li>
+          <li><b>🌊 Deep Sapphire (Xanh Lam):</b> Sâu lắng, dịu mắt khi làm việc lâu.</li>
+          <li><b>☀️ Pearl Silk (Nền Sáng):</b> Sạch sẽ chuẩn văn phòng / trình chiếu máy chiếu.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>⚡ Các nút thao tác nhanh cần nhớ</h3>
+        <ul>
+          <li><b>🔄 Đồng Bộ Live:</b> Hút ngay giá đối thủ & review mới nhất từ SQLite về Dashboard.</li>
+          <li><b>🔌 Hybrid Hub:</b> Mở nhanh trung tâm Watchlist đối thủ, Trends VN & Hộp thư CSKH.</li>
+          <li><b>🌐 VI | EN:</b> Chuyển đổi song ngữ Tiếng Việt / Tiếng Anh tức thì.</li>
+          <li><b>🤖 Nút tròn góc dưới phải:</b> Mở nhanh Trợ Lý AI ở bất kỳ trang nào đang xem.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span><b>NEXUS OS v9.0</b> — Tài liệu hướng dẫn sử dụng nhanh cho Chủ Shop & Hội đồng NCKH</span>
+    <span><b>Mặt 1 / 2</b> (Lật mặt sau để xem hướng dẫn 14 chức năng, 3D Quant & Bảo mật)</span>
+  </div>
+</section>
+
+<!-- ======================= MẶT 2 (TRANG 2 / 2) ======================= -->
+<section class="a4-page">
+  <div>
+    <!-- MỤC 5 -->
+    <div class="sec-title" style="margin-top:0;"><span class="num">5</span> Bản đồ 14 chức năng trên thanh menu trái (Nhìn 5 giây hiểu ngay)</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:17%;">Nhóm</th>
+          <th style="width:24%;">Tên Mục Trên Menu</th>
+          <th>Chức năng & Cách dùng thực tế (Giải thích đời thường)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="4"><span class="pill p-purple">DỮ LIỆU &amp; AI</span></td>
+          <td><b>📥 Nạp Dữ Liệu Review</b></td>
+          <td>Kéo thả file Excel/CSV Shopee, TikTok, Lazada; hoặc bấm <i>Nạp Bộ Mẫu [DEMO]</i> / <i>Xóa Trắng</i>.</td>
+        </tr>
+        <tr>
+          <td><b>📊 Tổng Quan Điều Hành</b></td>
+          <td>Xem nhanh 4 chỉ số sống còn: Tổng phản hồi, Điểm CSAT (/5.0), % Khách khen, Tiền có nguy cơ mất.</td>
+        </tr>
+        <tr>
+          <td><b>👥 Tình Báo Khách Hàng</b></td>
+          <td>Tự chia sản phẩm thành 4 nhóm (<i>Ngôi sao, Trung thành, Cảnh báo, Nguy kịch</i>) + ô tìm kiếm bình luận.</td>
+        </tr>
+        <tr>
+          <td><b>💬 Phản Hồi &amp; ABSA</b></td>
+          <td>Bóc tách lỗi theo 5 khía cạnh (Chất lượng, Size, Đóng gói, Giá, CSKH). <b>Chữ tô đỏ đậm</b> là lý do khách trả hàng.</td>
+        </tr>
+        <tr>
+          <td rowspan="4"><span class="pill p-blue">TÀI CHÍNH &amp; QUANT</span></td>
+          <td><b>💰 Tài Chính Đơn Hàng</b></td>
+          <td>Nhập Giá bán, Giá vốn, Ads, Phí sàn, % Hoàn ➔ Biết ngay <b>Lãi ròng thật</b> &amp; <b>Ngưỡng tiền Ads tối đa</b> để không lỗ.</td>
+        </tr>
+        <tr>
+          <td><b>📈 Dự Báo Time-Series</b></td>
+          <td>Kéo 4 thanh trượt để dự báo hoàn hàng 7–90 ngày tới. <b>Đường xanh</b> = Cơ sở; <b>Đường đỏ đứt</b> = Kịch bản xấu nhất.</td>
+        </tr>
+        <tr>
+          <td><b>🎯 Tình Báo Cạnh Tranh</b></td>
+          <td>Biểu đồ Radar đối chiếu điểm vận hành shop của bạn với ngưỡng chuẩn Shop Mall (4.6★, hoàn &lt; 5%).</td>
+        </tr>
+        <tr>
+          <td><b>🎲 Mô Hình Quant 3D</b></td>
+          <td>So sánh chênh lệch giá Shopee vs TikTok, xem <b>Bản đồ 3D cao độ</b>, Google Trends VN và gợi ý sửa lỗi.</td>
+        </tr>
+        <tr>
+          <td rowspan="3"><span class="pill p-green">TRỢ LÝ &amp; HYBRID</span></td>
+          <td><b>🔌 Hybrid API &amp; Bảo Mật</b></td>
+          <td>Quản lý Watchlist đối thủ, xem Google Trends VN trực tiếp, duyệt Hộp thư đa sàn &amp; nhập khóa bảo mật.</td>
+        </tr>
+        <tr>
+          <td><b>🤖 Trợ Lý CSKH Reply</b></td>
+          <td>Dán bình luận khách (kể cả tiếng lóng) ➔ AI sinh <b>3 giọng trả lời</b> (Chuyên nghiệp, Gen Z, Bồi thường) + nút <b>Chép</b>.</td>
+        </tr>
+        <tr>
+          <td><b>👔 Trợ Lý Giám Đốc BI</b></td>
+          <td>Bấm các câu hỏi gợi ý bên trái hoặc gõ câu hỏi tự do ➔ AI đọc dữ liệu thật và báo cáo ngắn gọn cho chủ shop.</td>
+        </tr>
+        <tr>
+          <td rowspan="3"><span class="pill p-amber">HỆ THỐNG</span></td>
+          <td><b>📄 Xuất Báo Cáo</b></td>
+          <td>1-click xuất <b>Excel Full BI (4 Sheet)</b>, <b>CSV chuẩn UTF-8</b> (không lỗi font tiếng Việt) hoặc <b>In PDF</b>.</td>
+        </tr>
+        <tr>
+          <td><b>⚙️ Giám Sát Hệ Thống</b></td>
+          <td>Xem mức CPU, RAM, độ trễ phản hồi AI và tình trạng kết nối máy chủ FastAPI.</td>
+        </tr>
+        <tr>
+          <td><b>🔧 Cài Đặt &amp; Bảo Mật</b></td>
+          <td>Đổi ngôn ngữ, chỉnh URL Backend (Local hoặc Railway/Render) và nhập khóa bảo mật <b>X-Nexus-Api-Key</b>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- MỤC 6 -->
+    <div class="sec-title"><span class="num">6</span> Cách đọc Bản Đồ Địa Hình 3D Quant trong 5 giây (Cho người không chuyên)</div>
+    <div class="box" style="padding:7px 10px;">
+      <p style="margin-bottom:5px;"><b>Thao tác:</b> Giữ chuột trái kéo để xoay 360° • Lăn con lăn chuột để phóng to/thu nhỏ • <b>Rê chuột lên quả cầu SKU</b> để xem bảng thông số chi tiết • Dùng 4 nút góc trên trái khung 3D để đổi màu nền hoặc tạm dừng xoay.</p>
+      <div class="color-row">
+        <div class="color-chip" style="background:#EFF6FF;">
+          <span class="swatch" style="background:#0284C7;"></span><b>Xanh Biển (Đáy sâu)</b><br>
+          Giá bán đang hời, bán khỏe ➔ Nên tăng đầu tư / Ads.
+        </div>
+        <div class="color-chip" style="background:#ECFDF5;">
+          <span class="swatch" style="background:#10B981;"></span><b>Xanh Lá (Đồng bằng)</b><br>
+          Giá &amp; chất lượng cân bằng, ít hoàn đơn, vận hành tốt.
+        </div>
+        <div class="color-chip" style="background:#FFFBEB;">
+          <span class="swatch" style="background:#F59E0B;"></span><b>Vàng Cam (Cao nguyên)</b><br>
+          Bắt đầu lệch giá hoặc có phàn nàn ➔ Cần theo dõi sát.
+        </div>
+        <div class="color-chip" style="background:#FFF1F2;">
+          <span class="swatch" style="background:#EF4444;"></span><b>Đỉnh Đỏ (Nguy hiểm)</b><br>
+          Giá quá cao so với chất lượng / nhiều lỗi ➔ Dễ nổ hoàn hàng!
+        </div>
+      </div>
+    </div>
+
+    <!-- MỤC 7 -->
+    <div class="sec-title"><span class="num">7</span> Quy trình dùng Chatbot Auto-Reply hàng ngày (Tiết kiệm 80% thời gian CSKH)</div>
+    <div class="grid-3">
+      <div class="box tint-v">
+        <h3>Bước 1: Chọn cấu hình Shop</h3>
+        <p>Vào <b>🤖 Trợ Lý CSKH</b> đặt Tên Shop, cách xưng hô (<i>Shop–Bạn / Em–Anh Chị / Tụi mình–Cậu</i>) và mã Voucher bù đắp.</p>
+      </div>
+      <div class="box tint-c">
+        <h3>Bước 2: Lấy bình luận khách</h3>
+        <p>Dán bình luận vào ô chat (hoặc bôi đen trên Shopee/TikTok Seller rồi bấm <b>📥 Đọc Từ Trang</b> trên Chrome Extension).</p>
+      </div>
+      <div class="box tint-g">
+        <h3>Bước 3: Chép / Tự điền &amp; Gửi</h3>
+        <p>Bấm <b>📋 Sao Chép</b> (hoặc <b>✍️ Điền</b> trên Extension để tự điền vào ô chat sàn), kiểm tra nhanh rồi bấm Gửi.</p>
+      </div>
+    </div>
+
+    <!-- MỤC 8 -->
+    <div class="sec-title"><span class="num">8</span> Bảo mật Web &amp; Xử lý nhanh sự cố thường gặp</div>
+    <div class="grid-2">
+      <div class="box tint-g">
+        <h3>🛡️ 4 Lớp Bảo Mật Sẵn Có</h3>
+        <ul>
+          <li><b>Khóa API phiên:</b> Đặt <span class="mono">NEXUS_API_KEY</span> khi đưa lên Cloud; web lưu tạm trong <span class="mono">sessionStorage</span> (tự xóa khi đóng trình duyệt).</li>
+          <li><b>Chặn truy cập lạ:</b> CORS Allowlist chỉ mở cho GitHub Pages, Localhost &amp; Extension + Rate Limit 120 req/phút.</li>
+          <li><b>Bảo vệ dữ liệu cá nhân:</b> Tự động băm <b>SHA-256</b> ID khách &amp; ẩn SĐT/Email trước khi gửi AI (Luật 91/2025/QH15).</li>
+        </ul>
+      </div>
+      <div class="box tint-a">
+        <h3>🛠️ Xử Lý Nhanh 3 Lỗi Hay Gặp</h3>
+        <ul>
+          <li><b>Mở web online vẫn thấy giao diện cũ:</b> Bấm tổ hợp <b>Ctrl + Shift + R</b> để trình duyệt xóa cache và tải bản mới.</li>
+          <li><b>Đèn báo vàng "Local Client Engine":</b> Bạn chưa bật Backend; hãy nhấp đúp <span class="mono">Chay-Nexus-Hybrid.bat</span>.</li>
+          <li><b>Chrome Extension không quét được trang:</b> Bấm <b>F5</b> tải lại trang Shopee/TikTok rồi bấm nút <b>🔍 Quét Lại Trang</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span><b>NEXUS OS v9.0</b> — Mẹo in đẹp: Bấm <b>Ctrl + P</b> ➔ Chọn khổ <b>A4</b> ➔ Bật <b>Background graphics</b> ➔ Chọn <b>In 2 mặt (Two-sided)</b></span>
+    <span><b>Mặt 2 / 2</b></span>
+  </div>
+</section>
+
+</body>
+</html>
