@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-28 18:10 UTC",
+  "dataset_id": "olist_real_1000",
+  "runs": 3000,
+  "sku_count": 46,
+  "customer_count": 250,
+  "active_l2_lambda": 1.0,
+  "scenarios": [
+    {
+      "scenario_id": "baseline",
+      "scenario_label": "Cơ sở (Phí thực tế, không sốc hoàn)",
+      "fee_preset_id": "default_dataset",
+      "fee_hike_pct": 0.0,
+      "return_shock_pct": 0.0,
+      "cm_portfolio_30d": {
+        "p5": 3815428.0,
+        "p50": 4319864.0,
+        "p95": 4896097.0,
+        "mean": 4328858.0
+      },
+      "cm_unit_avg": {
+        "p5": 30863.0,
+        "p50": 33068.0,
+        "p95": 35387.0,
+        "mean": 33094.0
+      },
+      "rar_7d": {
+        "p5": 2177919.0,
+        "p50": 2365708.0,
+        "p95": 2574877.0,
+        "mean": 2367738.0
+      },
+      "rar_14d": {
+        "p5": 4355837.0,
+        "p50": 4731417.0,
+        "p95": 5149754.0,
+        "mean": 4735476.0
+      },
+      "rar_30d": {
+        "p5": 9333937.0,
+        "p50": 10138750.0,
+        "p95": 11035186.0,
+        "mean": 10147449.0
+      },
+      "clv_customer_avg": {
+        "p5": 265921.0,
+        "p50": 268192.0,
+        "p95": 270273.0,
+        "mean": 268149.0
+      },
+      "clv_portfolio_total": {
+        "p5": 66480248.0,
+        "p50": 67048005.0,
+        "p95": 67568254.0,
+        "mean": 67037232.0
+      },
+      "prob_sku_negative_cm_pct": 32.02
+    },
+    {
+      "scenario_id": "fee_hike_5pp",
+      "scenario_label": "Sốc tăng phí +5% & hoàn +2%",
+      "fee_preset_id": "default_dataset",
+      "fee_hike_pct": 5.0,
+      "return_shock_pct": 2.0,
+      "cm_portfolio_30d": {
+        "p5": 1506349.0,
+        "p50": 1917277.0,
+        "p95": 2386900.0,
+        "mean": 1925395.0
+      },
+      "cm_unit_avg": {
+        "p5": 6004.0,
+        "p50": 8217.0,
+        "p95": 10524.0,
+        "mean": 8230.0
+      },
+      "rar_7d": {
+        "p5": 2362167.0,
+        "p50": 2556183.0,
+        "p95": 2773893.0,
+        "mean": 2558420.0
+      },
+      "rar_14d": {
+        "p5": 4724335.0,
+        "p50": 5112366.0,
+        "p95": 5547787.0,
+        "mean": 5116841.0
+      },
+      "rar_30d": {
+        "p5": 10123575.0,
+        "p50": 10955070.0,
+        "p95": 11888115.0,
+        "mean": 10964658.0
+      },
+      "clv_customer_avg": {
+        "p5": 235959.0,
+        "p50": 238162.0,
+        "p95": 240212.0,
+        "mean": 238147.0
+      },
+      "clv_portfolio_total": {
+        "p5": 58989738.0,
+        "p50": 59540435.0,
+        "p95": 60053103.0,
+        "mean": 59536744.0
+      },
+      "prob_sku_negative_cm_pct": 45.75
+    },
+    {
+      "scenario_id": "shopee_mall_xtra_shock",
+      "scenario_label": "Shopee 2026 Mall Xtra + hoàn +3%",
+      "fee_preset_id": "shopee_2026_mall_xtra",
+      "fee_hike_pct": 0.0,
+      "return_shock_pct": 3.0,
+      "cm_portfolio_30d": {
+        "p5": -1272145.0,
+        "p50": -914121.0,
+        "p95": -532168.0,
+        "mean": -907608.0
+      },
+      "cm_unit_avg": {
+        "p5": -23392.0,
+        "p50": -21175.0,
+        "p95": -18859.0,
+        "mean": -21161.0
+      },
+      "rar_7d": {
+        "p5": 2453226.0,
+        "p50": 2652016.0,
+        "p95": 2874241.0,
+        "mean": 2654613.0
+      },
+      "rar_14d": {
+        "p5": 4906451.0,
+        "p50": 5304033.0,
+        "p95": 5748482.0,
+        "mean": 5309225.0
+      },
+      "rar_30d": {
+        "p5": 10513824.0,
+        "p50": 11365785.0,
+        "p95": 12318177.0,
+        "mean": 11376911.0
+      },
+      "clv_customer_avg": {
+        "p5": 244558.0,
+        "p50": 246901.0,
+        "p95": 249125.0,
+        "mean": 246892.0
+      },
+      "clv_portfolio_total": {
+        "p5": 61139513.0,
+        "p50": 61725204.0,
+        "p95": 62281359.0,
+        "mean": 61723102.0
+      },
+      "prob_sku_negative_cm_pct": 67.0
+    },
+    {
+      "scenario_id": "tiktok_affiliate_shock",
+      "scenario_label": "TikTok 2026 Mall Affiliate + hoàn +4%",
+      "fee_preset_id": "tiktok_2026_mall_affiliate",
+      "fee_hike_pct": 0.0,
+      "return_shock_pct": 4.0,
+      "cm_portfolio_30d": {
+        "p5": -1264043.0,
+        "p50": -904491.0,
+        "p95": -519269.0,
+        "mean": -897703.0
+      },
+      "cm_unit_avg": {
+        "p5": -23342.0,
+        "p50": -21117.0,
+        "p95": -18798.0,
+        "mean": -21107.0
+      },
+      "rar_7d": {
+        "p5": 2545366.0,
+        "p50": 2748110.0,
+        "p95": 2974330.0,
+        "mean": 2751192.0
+      },
+      "rar_14d": {
+        "p5": 5090732.0,
+        "p50": 5496221.0,
+        "p95": 5948660.0,
+        "mean": 5502384.0
+      },
+      "rar_30d": {
+        "p5": 10908712.0,
+        "p50": 11777616.0,
+        "p95": 12747128.0,
+        "mean": 11790823.0
+      },
+      "clv_customer_avg": {
+        "p5": 237530.0,
+        "p50": 239894.0,
+        "p95": 242117.0,
+        "mean": 239874.0
+      },
+      "clv_portfolio_total": {
+        "p5": 59382624.0,
+        "p50": 59973396.0,
+        "p95": 60529252.0,
+        "mean": 59968533.0
+      },
+      "prob_sku_negative_cm_pct": 67.04
+    },
+    {
+      "scenario_id": "severe_return_crisis",
+      "scenario_label": "Khủng hoảng kép (Phí +6%, hoàn +8%)",
+      "fee_preset_id": "default_dataset",
+      "fee_hike_pct": 6.0,
+      "return_shock_pct": 8.0,
+      "cm_portfolio_30d": {
+        "p5": 144063.0,
+        "p50": 533264.0,
+        "p95": 967775.0,
+        "mean": 540872.0
+      },
+      "cm_unit_avg": {
+        "p5": -8702.0,
+        "p50": -6481.0,
+        "p95": -4158.0,
+        "mean": -6482.0
+      },
+      "rar_7d": {
+        "p5": 2917897.0,
+        "p50": 3135272.0,
+        "p95": 3377838.0,
+        "mean": 3138975.0
+      },
+      "rar_14d": {
+        "p5": 5835793.0,
+        "p50": 6270544.0,
+        "p95": 6755675.0,
+        "mean": 6277951.0
+      },
+      "rar_30d": {
+        "p5": 12505271.0,
+        "p50": 13436881.0,
+        "p95": 14476447.0,
+        "mean": 13452752.0
+      },
+      "clv_customer_avg": {
+        "p5": 192520.0,
+        "p50": 194541.0,
+        "p95": 196557.0,
+        "mean": 194558.0
+      },
+      "clv_portfolio_total": {
+        "p5": 48130068.0,
+        "p50": 48635363.0,
+        "p95": 49139152.0,
+        "mean": 48639466.0
+      },
+      "prob_sku_negative_cm_pct": 54.83
+    }
+  ]
+}

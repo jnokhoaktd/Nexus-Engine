@@ -1,4 +1,4 @@
-name: Weekly Auto-Learn (Champion vs Challenger)
+name: Weekly Auto-Learn & Quant Watchdog (0-Token)
 
 on:
   schedule:
@@ -24,17 +24,25 @@ jobs:
       - name: Install minimal Python dependencies
         run: python -m pip install --upgrade pip && pip install numpy pandas pydantic
 
-      - name: Run Weekly Auto-Learn (0-LLM Pure Python)
+      - name: Run Weekly Auto-Learn (Champion vs Challenger)
         run: python scripts/weekly_autolearn.py
 
-      - name: Commit and push if registry or diary changed
+      - name: Run Data Drift & Fee-Shock Watchdog
+        run: python scripts/drift_watchdog.py
+
+      - name: Run Vectorized Monte Carlo Stress-Test
+        run: python scripts/monte_carlo_stress.py
+
+      - name: Generate Auto Model Card & HUB Benchmarks
+        run: python scripts/generate_model_card.py
+
+      - name: Commit and push if registry, JSONs, Model Card, or diary changed
         run: |
-          if [ -n "$(git status --porcelain models/registry.json CHANGELOG_DIARY.md frontend/public/data/ 2>/dev/null)" ]; then
+          if [ -n "$(git status --porcelain models/registry.json CHANGELOG_DIARY.md MODEL_CARD.md public/data/ frontend/public/data/ 2>/dev/null)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add models/registry.json CHANGELOG_DIARY.md
-            if [ -d frontend/public/data ]; then git add frontend/public/data/*.json; fi
-            git commit -m "chore(autolearn): weekly champion-challenger evaluation"
+            git add models/registry.json CHANGELOG_DIARY.md MODEL_CARD.md public/data/*.json frontend/public/data/*.json
+            git commit -m "chore(autolearn): weekly model eval, drift, stress-test & benchmarks"
             git push
           else
             echo "No changes to commit."

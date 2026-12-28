@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-28 18:10 UTC",
+  "dataset_id": "olist_real_1000",
+  "reference_window_n": 125,
+  "current_window_n": 55,
+  "overall_status": "RED",
+  "max_psi": 6.823505,
+  "max_fee_shock_pp": 11.41,
+  "feature_drifts": [
+    {
+      "feature_key": "price",
+      "feature_label": "Phân phối Giá bán (VNĐ)",
+      "psi": 0.405757,
+      "ks_stat": 0.205238,
+      "ks_p_value": 0.0,
+      "ref_mean": 449270.92,
+      "cur_mean": 366534.21,
+      "ref_std": 323076.49,
+      "cur_std": 291097.33,
+      "status": "RED"
+    },
+    {
+      "feature_key": "return_rate",
+      "feature_label": "Tỷ lệ hoàn hàng (r_t)",
+      "psi": 6.823505,
+      "ks_stat": 0.696727,
+      "ks_p_value": 0.0,
+      "ref_mean": 0.193509,
+      "cur_mean": 0.359616,
+      "ref_std": 0.103013,
+      "cur_std": 0.075626,
+      "status": "RED"
+    },
+    {
+      "feature_key": "absa_chat_lieu",
+      "feature_label": "ABSA: Chất liệu",
+      "psi": 0.927744,
+      "ks_stat": 0.136727,
+      "ks_p_value": 0.444543,
+      "ref_mean": -0.001142,
+      "cur_mean": -0.000414,
+      "ref_std": 0.042836,
+      "cur_std": 0.031606,
+      "status": "RED"
+    },
+    {
+      "feature_key": "absa_kich_co",
+      "feature_label": "ABSA: Kích cỡ / Phom dáng",
+      "psi": 0.415891,
+      "ks_stat": 0.381818,
+      "ks_p_value": 0.000018,
+      "ref_mean": -0.013332,
+      "cur_mean": 0.027185,
+      "ref_std": 0.016169,
+      "cur_std": 0.073382,
+      "status": "RED"
+    },
+    {
+      "feature_key": "absa_dong_goi",
+      "feature_label": "ABSA: Đóng gói & Chống sốc",
+      "psi": 4.110207,
+      "ks_stat": 0.625455,
+      "ks_p_value": 0.0,
+      "ref_mean": -0.035022,
+      "cur_mean": 0.073433,
+      "ref_std": 0.053828,
+      "cur_std": 0.08022,
+      "status": "RED"
+    },
+    {
+      "feature_key": "absa_hau_mai",
+      "feature_label": "ABSA: Hậu mãi & CSKH",
+      "psi": 5.043607,
+      "ks_stat": 0.657455,
+      "ks_p_value": 0.0,
+      "ref_mean": -0.048189,
+      "cur_mean": 0.098495,
+      "ref_std": 0.085442,
+      "cur_std": 0.098107,
+      "status": "RED"
+    }
+  ],
+  "fee_shock_checks": [
+    {
+      "preset_id": "shopee_2026_standard",
+      "preset_label": "Shopee 2026 — Shop Thường (Phí cố định + Thanh toán + PiShip)",
+      "platform": "shopee",
+      "preset_total_var_rate_pct": 16.91,
+      "dataset_avg_fee_rate_pct": 11.5,
+      "fee_shock_delta_pp": 5.41,
+      "status": "AMBER"
+    },
+    {
+      "preset_id": "shopee_2026_mall_xtra",
+      "preset_label": "Shopee 2026 — Mall + Freeship Xtra + Voucher Xtra",
+      "platform": "shopee",
+      "preset_total_var_rate_pct": 22.91,
+      "dataset_avg_fee_rate_pct": 11.5,
+      "fee_shock_delta_pp": 11.41,
+      "status": "RED"
+    },
+    {
+      "preset_id": "tiktok_2026_standard",
+      "preset_label": "TikTok Shop 2026 — Shop Thường + Phí Giao Dịch + SFP",
+      "platform": "tiktok",
+      "preset_total_var_rate_pct": 18.0,
+      "dataset_avg_fee_rate_pct": 11.5,
+      "fee_shock_delta_pp": 6.5,
+      "status": "AMBER"
+    },
+    {
+      "preset_id": "tiktok_2026_mall_affiliate",
+      "preset_label": "TikTok Shop 2026 — Mall + Affiliate Creator (KOC 8%)",
+      "platform": "tiktok",
+      "preset_total_var_rate_pct": 22.5,
+      "dataset_avg_fee_rate_pct": 11.5,
+      "fee_shock_delta_pp": 11.0,
+      "status": "RED"
+    }
+  ],
+  "alerts": [
+    "[RED] Phân phối Giá bán (VNĐ): PSI=0.4058, KS p=0.0000",
+    "[RED] Tỷ lệ hoàn hàng (r_t): PSI=6.8235, KS p=0.0000",
+    "[RED] ABSA: Chất liệu: PSI=0.9277, KS p=0.4445",
+    "[RED] ABSA: Kích cỡ / Phom dáng: PSI=0.4159, KS p=0.0000",
+    "[RED] ABSA: Đóng gói & Chống sốc: PSI=4.1102, KS p=0.0000",
+    "[RED] ABSA: Hậu mãi & CSKH: PSI=5.0436, KS p=0.0000",
+    "[AMBER] Fee-Shock shopee_2026_standard: +5.41 pp vs dataset avg",
+    "[RED] Fee-Shock shopee_2026_mall_xtra: +11.41 pp vs dataset avg",
+    "[AMBER] Fee-Shock tiktok_2026_standard: +6.50 pp vs dataset avg",
+    "[RED] Fee-Shock tiktok_2026_mall_affiliate: +11.00 pp vs dataset avg"
+  ]
+}
