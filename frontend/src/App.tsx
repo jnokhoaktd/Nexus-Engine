@@ -329,32 +329,34 @@ export const App: React.FC = () => {
           </main>
         </div>
 
-        {/* FLOATING BOTTOM ARCHITECTURAL DOCK */}
-        <nav className="pointer-events-auto fixed bottom-3 left-1/2 -translate-x-1/2 z-30">
-          <div className="obsidian-glass-strong rounded-xl p-1.5 flex items-center gap-1">
-            {DOCK_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = viewMode === 'sme' && workspace === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setWorkspace(item.id)}
-                  className={`px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'exec-pill-active'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#C9A96E]' : ''}`} />
-                  <div className="text-left hidden md:block whitespace-nowrap">
-                    <div className="text-xs font-semibold leading-tight">{item.label}</div>
-                    <div className="text-[10px] font-mono opacity-70 leading-tight">{item.sub}</div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
+        {/* FLOATING BOTTOM ARCHITECTURAL DOCK (SHOWN IN FULL SUITE MODE) */}
+        {viewMode === 'sme' && (
+          <nav className="pointer-events-auto fixed bottom-3 left-1/2 -translate-x-1/2 z-30">
+            <div className="obsidian-glass-strong rounded-xl p-1.5 flex items-center gap-1">
+              {DOCK_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = workspace === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setWorkspace(item.id)}
+                    className={`px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'exec-pill-active'
+                        : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#C9A96E]' : ''}`} />
+                    <div className="text-left hidden md:block whitespace-nowrap">
+                      <div className="text-xs font-semibold leading-tight">{item.label}</div>
+                      <div className="text-[10px] font-mono opacity-70 leading-tight">{item.sub}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
 
       {/* Floating Dual AI Assistant + QA/QC & Privacy Modals */}

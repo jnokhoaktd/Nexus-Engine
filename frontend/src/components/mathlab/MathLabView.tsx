@@ -798,8 +798,8 @@ export const MathLabView: React.FC = () => {
                     return (
                       <>
                         {/* Center Mean μ vertical axis */}
-                        <line x1="200" y1="10" x2="200" y2="182" stroke="rgba(255,255,255,0.18)" strokeDasharray="3 3" />
-                        <text x="204" y="20" fill="#94a3b8" fontSize="9" fontFamily="JetBrains Mono">μ (Trung bình ngành)</text>
+                        <line x1="200" y1="14" x2="200" y2="182" stroke="rgba(255,255,255,0.18)" strokeDasharray="3 3" />
+                        <text x="362" y="16" textAnchor="end" fill="#94a3b8" fontSize="8.5" fontFamily="JetBrains Mono">Trục giữa: μ ngành</text>
 
                         {/* Top Bell: Quality */}
                         <polyline points={bellPath(86, 56)} fill="none" stroke="#2ebd85" strokeWidth="2" />
