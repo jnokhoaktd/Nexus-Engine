@@ -128,7 +128,7 @@ export const useNexusStore = create<NexusState>((set) => ({
   setGalaxyIntensity: (galaxyIntensity) => set({ galaxyIntensity }),
   setGalaxyFilter: (galaxyFilter) => set({ galaxyFilter }),
   setSelectedSkuId: (selectedSkuId) => set({ selectedSkuId }),
-  setMathLabStep: (mathLabStep) => set({ mathLabStep: Math.max(1, Math.min(6, mathLabStep)) }),
+  setMathLabStep: (mathLabStep) => set({ mathLabStep: Math.max(1, Math.min(5, mathLabStep)) }),
   setMathLabPlaying: (mathLabPlaying) => set({ mathLabPlaying }),
   setHoveredSymbol: (hoveredSymbol) => set({ hoveredSymbol }),
   setQaModalOpen: (qaModalOpen) => set({ qaModalOpen }),

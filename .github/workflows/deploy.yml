@@ -1,21 +1,30 @@
-name: Deploy to Railway
+name: Optional Deploy Backend to Railway
 
 on:
   push:
-    branches: [ "main" ] # Hoặc nhánh mặc định của bạn
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_PROJECT_ID: rlwy_proj_fTMiA47euJfPk5zJpE5WTBcnD8XVsDGxfu1BZYbH
     steps:
+      - name: Check Railway token configuration
+        if: ${{ env.RAILWAY_TOKEN == '' }}
+        run: |
+          echo "RAILWAY_TOKEN secret is not configured; skipping optional Railway deploy (GitHub Pages deploy runs via deploy-pages.yml)."
+
       - name: Checkout repository
+        if: ${{ env.RAILWAY_TOKEN != '' }}
         uses: actions/checkout@v4
 
       - name: Install Railway CLI
+        if: ${{ env.RAILWAY_TOKEN != '' }}
         run: npm i -g @railway/cli
 
       - name: Deploy to Railway
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: rlwy_proj_fTMiA47euJfPk5zJpE5WTBcnD8XVsDGxfu1BZYbH
+        if: ${{ env.RAILWAY_TOKEN != '' }}
         run: railway up --detach

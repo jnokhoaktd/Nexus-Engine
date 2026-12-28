@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { CosmicGalaxyScene } from './components/three/CosmicGalaxyScene';
 import { HybridHubPanel } from './components/workspaces/HybridHubPanel';
-import { MathLabView } from './components/mathlab/MathLabView';
+import { MathExplorableLab } from './components/mathlab/MathExplorableLab';
 import { V9FullModules } from './components/v9/V9FullModules';
 import { PrivacyBeforeAfterModal, QAQCCertificateModal } from './components/ui/QAQCAndPrivacyModals';
 import { FloatingDualChatbot } from './components/ui/FloatingDualChatbot';
@@ -228,7 +228,7 @@ export const App: React.FC = () => {
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <GraduationCap className="w-3.5 h-3.5 text-[#C9A96E]" /> Giải Phẫu Toán Học (6 Tầng)
+                <GraduationCap className="w-3.5 h-3.5 text-[#C9A96E]" /> Giải Phẫu Toán Học (5 Mô Hình)
               </button>
             </div>
 
@@ -336,7 +336,7 @@ export const App: React.FC = () => {
             )}
 
             {viewMode === 'mathlab' ? (
-              <MathLabView />
+              <MathExplorableLab />
             ) : activeModule === 'hybrid_hub' ? (
               <HybridHubPanel />
             ) : (

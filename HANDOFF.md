@@ -71,7 +71,10 @@
 
 ---
 
-## 5. Hệ sinh thái GitHub & Tài liệu Nghiên cứu (Completed)
-- **CI/CD & GitHub Pages (`.github/workflows/`):** `ci-qa-qc.yml` (chạy `pytest`, `tsc --noEmit`, `GITHUB_PAGES=true npm run build`) và `deploy-pages.yml` (deploy tự động lên `https://jnokhoaktd.github.io/Nexus-Engine/` kèm bản Python snapshot `olist_real_1000_python_snapshot.json`).
-- **Governance & Templates:** `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/PULL_REQUEST_TEMPLATE.md`, và 3 YAML Issue Forms (`bug_report.yml`, `research_hypothesis.yml`, `feature_request.yml`).
-- **Research Wiki (`docs/wiki/`):** 5 trang Wiki chuẩn (`Home.md`, `Hybrid-Compute-and-Privacy.md`, `Quantitative-Core-Equations.md`, `Databank-3-Tier-and-Validation.md`, `Operations-and-Defense-Guide.md`).
+## 5. Hệ sinh thái GitHub, Explorable Math Lab Flagship & Auto-Deploy Rule (Completed)
+- **Flagship Explorable Math Lab (`frontend/src/components/mathlab/MathExplorableLab.tsx`):**
+  - Thiết kế theo phương pháp **Explorable Explanations** (Bret Victor / Distill.pub) với chuyển động vật lý `framer-motion`, thanh chọn 3 tầng (*Tầng 1: Đời thường VNĐ → Tầng 2: Kéo thử trực tiếp Scrubbable Numbers → Tầng 3: Công thức KaTeX liên kết 2 chiều*), công tắc *"Thử Làm Sai Để Hiểu Đúng"* và *"Chế độ Trình diễn Hội đồng"*.
+  - 5 mô hình SVG chuyên biệt gắn 100% số liệu Python thực: (1) Sơ đồ Sankey dòng tiền & Thước đo Hòa vốn `CM_i`, (2) Thước đo Đám đông & Phân phối Gauss `Z_{i,t}` ($N_c \ge 10$), (3) Thủy triều Holt-Winters + Cảm biến Teencode ABSA 4-bit + Quạt Monte Carlo (`H1`), (4) Hành trình 12 tháng `CLV_j` đối sánh `BG/NBD + Gamma-Gamma` (`H2`), (5) Buồng băm 64-bit Salted `SHA-256` (Luật `91/2025/QH15`) + Bức tường Tương lai Rolling-Origin Walk-Forward.
+- **Permanent Live Deployment Rule (`AGENTS.md`, `CLAUDE.md`):** Mọi thay đổi UI/App sau khi vượt qua `pytest`, `tsc --noEmit`, `GITHUB_PAGES=true npm run build` đều bắt buộc tái sinh `frontend/public/data/olist_real_1000_python_snapshot.json`, đẩy thẳng lên `main` và xác minh live trên `https://jnokhoaktd.github.io/Nexus-Engine/` (cache-busted).
+- **CI/CD & GitHub Pages (`.github/workflows/`):** `ci-qa-qc.yml`, `deploy-pages.yml` và `deploy.yml` (có guard an toàn khi thiếu `RAILWAY_TOKEN`) chạy **100% GREEN**.
+- **Governance, Templates & Automation:** `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/PULL_REQUEST_TEMPLATE.md`, 3 YAML Issue Forms, 5 trang Wiki trong `docs/wiki/` và script `scripts/populate_github_ecosystem.ps1`.
