@@ -5,6 +5,7 @@ Nexus Engine is a **Hybrid Local-First Quantitative E-Commerce & Financial Risk 
 - **Zero LLM in Math (`llm_in_math = false`):** All financial, statistical, and validation metrics MUST be computed deterministically in pure Python (`backend/app/quant_core.py`, `backend/app/validation.py`) from real data—NEVER fabricate numbers.
 - **Privacy Law `91/2025/QH15`:** Raw PII (`customer_name`, `phone`, `email`, `address`, `cccd`, `tax_id`) MUST be stripped and hashed with Salted `SHA-256` (`backend/app/privacy.py`) before storage or analytics.
 - **Zero Future Leakage:** Time-series validation MUST use expanding-window Rolling-Origin Walk-Forward (`h in {7, 14, 30}`) and Diebold-Mariano HLN testing.
+- **Nhật ký thay đổi (`CHANGELOG_DIARY.md`):** Sau mỗi lần chỉnh sửa code hoặc chạy cập nhật model, BẮT BUỘC ghi 1 mục nhật ký mới lên đầu `CHANGELOG_DIARY.md` theo mẫu: Ngày giờ | Đã làm gì | File thay đổi | Chỉ số/Kết quả.
 
 ## Permanent Live Deployment Rule (Mandatory on Every UI / App Change)
 - **Always Ship to Live Web:** Whenever a task modifies the web app, after all tests (`pytest`, `tsc --noEmit`, `npm run build`) pass, you MUST commit, merge/push cleanly to `main` (and close/merge the PR if one was opened), trigger/verify `.github/workflows/deploy-pages.yml` via `gh run list` / `gh run watch` (or GitHub Actions API), and confirm `https://jnokhoaktd.github.io/Nexus-Engine/` serves the newly updated build (cache-busted). Never finish a UI task leaving new changes stranded on an unmerged branch.

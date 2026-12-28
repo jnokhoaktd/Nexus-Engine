@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "champion": {
+    "alpha": 0.08,
+    "beta": 0.05,
+    "gamma": 0.14,
+    "l2_lambda": 1.0,
+    "damping_phi": 0.85,
+    "clv_discount_rate": 0.015,
+    "version": "v2_autolearn_20261228"
+  },
+  "last_run": {
+    "timestamp_utc": "2026-12-28 18:07 UTC",
+    "dataset_id": "olist_real_1000",
+    "daily_points": 180,
+    "promoted": true,
+    "champion_version": "v2_autolearn_20261228",
+    "champion_mae": 0.108493,
+    "champion_rmse": 0.132148,
+    "challenger_mae": 0.100802,
+    "challenger_rmse": 0.118658,
+    "dm_pooled_stat": 3.3674,
+    "dm_pooled_p_value": 0.000759,
+    "dm_h14_p_value": 0.381196,
+    "clv_roc_auc": 0.9206,
+    "clv_brier_score": 0.0696,
+    "challenger_params": {
+      "alpha": 0.08,
+      "beta": 0.05,
+      "gamma": 0.14,
+      "l2_lambda": 1.0,
+      "damping_phi": 0.85,
+      "clv_discount_rate": 0.015,
+      "version": "v2_autolearn_20261228"
+    }
+  },
+  "history": [
+    {
+      "timestamp_utc": "2026-12-28 18:07 UTC",
+      "dataset_id": "olist_real_1000",
+      "daily_points": 180,
+      "promoted": true,
+      "champion_version": "v2_autolearn_20261228",
+      "champion_mae": 0.108493,
+      "champion_rmse": 0.132148,
+      "challenger_mae": 0.100802,
+      "challenger_rmse": 0.118658,
+      "dm_pooled_stat": 3.3674,
+      "dm_pooled_p_value": 0.000759,
+      "dm_h14_p_value": 0.381196,
+      "clv_roc_auc": 0.9206,
+      "clv_brier_score": 0.0696,
+      "challenger_params": {
+        "alpha": 0.08,
+        "beta": 0.05,
+        "gamma": 0.14,
+        "l2_lambda": 1.0,
+        "damping_phi": 0.85,
+        "clv_discount_rate": 0.015,
+        "version": "v2_autolearn_20261228"
+      }
+    }
+  ]
+}
