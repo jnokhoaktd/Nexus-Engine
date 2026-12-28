@@ -1,0 +1,21 @@
+name: Research Hypothesis (H1 / H2 / H3)
+description: Đề xuất hoặc theo dõi kiểm định giả thuyết nghiên cứu khoa học HUB
+labels: ["nckh-hub", "quant-core"]
+body:
+  - type: dropdown
+    id: hypothesis
+    attributes:
+      label: Giả thuyết mục tiêu
+      options:
+        - H1 — Holt-Winters + NNLS w_k·Δp giảm RMSE & DM p < 0.05
+        - H2 — Extended CLV_j (RFM + p_k + Price) vượt BG/NBD + Gamma-Gamma
+        - H3 — ABSA 4-bit cục bộ (Q4_K_M) lệch < 2% Macro F1 & Zero Cloud Leak
+    validations:
+      required: true
+  - type: textarea
+    id: metric_plan
+    attributes:
+      label: Tiêu chí định lượng & Dữ liệu kiểm chứng
+      placeholder: "Ví dụ: Rolling-Origin h={7,14,30}, Olist 1,000 đơn thực, 70/30 Holdout ROC-AUC..."
+    validations:
+      required: true

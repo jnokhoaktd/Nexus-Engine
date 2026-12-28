@@ -1,0 +1,25 @@
+name: Bug Report
+description: Báo cáo lỗi kỹ thuật hoặc sai lệch tính toán trong Nexus Engine
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi (Description)
+      description: Mô tả rõ bước tái hiện và hành vi thực tế vs. kỳ vọng.
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Phân hệ bị ảnh hưởng
+      options:
+        - Quant Core (CM_i / Z / RaR / CLV)
+        - Privacy & QA/QC Gate
+        - Explorable Math Lab / 3D Surface
+        - Hybrid Hub / Watchlist / Extension
+        - GitHub Pages / Deployment
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log / Console Output (Không chứa PII hoặc .env)

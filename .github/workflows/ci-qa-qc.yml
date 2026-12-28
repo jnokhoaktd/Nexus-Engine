@@ -1,0 +1,41 @@
+name: CI — Python Quant Core, Privacy & QA/QC Gate
+
+on:
+  push:
+    branches:
+      - main
+      - feat/nexus-spatial-v2
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  qa-qc-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements.txt pytest
+
+      - name: Run Quantitative Core, Anti-Leakage & Privacy Tests
+        run: pytest -v tests/test_nexus_quant_core.py
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Typecheck & Build Frontend (Standard + GitHub Pages)
+        working-directory: ./frontend
+        run: |
+          npm install --legacy-peer-deps
+          npx tsc --noEmit
+          GITHUB_PAGES=true npm run build

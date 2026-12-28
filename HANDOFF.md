@@ -65,6 +65,13 @@
 ## 4. Cổng Kiểm định QA/QC 6 Điểm & Kết quả Kiểm thử (Phase 4)
 - **Pre-Export QA/QC Gate (`backend/app/qa_qc_gate.py`):** Kiểm tra 6 tiêu chí (không NaN/Inf/giá âm, không PII thô, $N_c \ge 10$, $\tilde{r} \in [0,1]$ & $w_k \ge 0$, đối soát giải tích $< 10^{-6}$, xác thực provenance SHA-256), cấp **QA/QC Verified Certificate** và **chặn cứng HTTP 422** mọi yêu cầu xuất CSV/JSON/Report nếu có bất kỳ tiêu chí nào trượt.
 - **Kiểm thử tự động đã vượt qua 100%:**
-  - `pytest -v tests/test_nexus_quant_core.py`: **5/5 PASSED** (bao gồm kiểm chứng chặn xuất HTTP 422 khi $N_c < 10$).
-  - `npx tsc --noEmit && npm run build`: **0 errors**.
-  - Kiểm tra trực quan trên trình duyệt tích hợp: Xác nhận nền 3D nebula sống động trên cả 5 không gian, số liệu Python thực và KaTeX hiển thị sắc nét, không lỗi console.
+  - `pytest -v tests/test_nexus_quant_core.py`: **6/6 PASSED** (bao gồm kiểm chứng chặn xuất HTTP 422 khi $N_c < 10$ và bộ 1,000 đơn thực Olist).
+  - `npx tsc --noEmit && npm run build`: **0 errors** (bao gồm cả build `GITHUB_PAGES=true`).
+  - Kiểm tra trực quan trên trình duyệt tích hợp: Xác nhận giao diện Enterprise Luxury Graphite & Champagne Brass, Explorable Explanations Math Lab (5 bài học tương tác với Scrubbable Numbers, nút *"Thử Làm Sai Để Hiểu Đúng"*, *"Chế độ Trình diễn Hội đồng"*), và Tường lửa 91/2025/QH15 hiển thị sắc nét, không lỗi console.
+
+---
+
+## 5. Hệ sinh thái GitHub & Tài liệu Nghiên cứu (Completed)
+- **CI/CD & GitHub Pages (`.github/workflows/`):** `ci-qa-qc.yml` (chạy `pytest`, `tsc --noEmit`, `GITHUB_PAGES=true npm run build`) và `deploy-pages.yml` (deploy tự động lên `https://jnokhoaktd.github.io/Nexus-Engine/` kèm bản Python snapshot `olist_real_1000_python_snapshot.json`).
+- **Governance & Templates:** `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/PULL_REQUEST_TEMPLATE.md`, và 3 YAML Issue Forms (`bug_report.yml`, `research_hypothesis.yml`, `feature_request.yml`).
+- **Research Wiki (`docs/wiki/`):** 5 trang Wiki chuẩn (`Home.md`, `Hybrid-Compute-and-Privacy.md`, `Quantitative-Core-Equations.md`, `Databank-3-Tier-and-Validation.md`, `Operations-and-Defense-Guide.md`).
