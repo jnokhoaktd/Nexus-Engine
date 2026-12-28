@@ -20,6 +20,7 @@ import {
 import { useNexusStore } from '../../store/useNexusStore';
 import { runAbsaSensor } from '../../services/api';
 import { formatPct, formatSigned, formatVnd, formatVndCompact } from '../../utils/format';
+import { FormulaEvolutionBanner } from '../ui/FormulaEvolutionBanner';
 
 /* -------------------------------------------------------------------------- */
 /* KaTeX Display & Inline Renderers                                           */
@@ -281,7 +282,7 @@ const ASPECT_LABELS: Record<string, string> = {
 
 const BASELINE_PII = 'Nguyễn Văn A | SĐT: 0901234567 | Email: nguyenvana@gmail.com';
 
-export const MathExplorableLab: React.FC = () => {
+export const MathExplorableLab: React.FC<{ onTriggerRefresh?: () => void }> = ({ onTriggerRefresh }) => {
   const overview = useNexusStore((s) => s.overview);
   const step = useNexusStore((s) => s.mathLabStep);
   const setStep = useNexusStore((s) => s.setMathLabStep);
@@ -2306,6 +2307,9 @@ export const MathExplorableLab: React.FC = () => {
           )}
         </motion.div>
       </AnimatePresence>
+
+      {/* Permanent v1_Baseline vs v2_Challenger Formula Evolution Comparison */}
+      <FormulaEvolutionBanner onTriggerRefresh={onTriggerRefresh} compact />
     </div>
   );
 };

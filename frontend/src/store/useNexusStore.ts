@@ -103,6 +103,7 @@ export const useNexusStore = create<NexusState>((set) => ({
     discount_rate_monthly: 0.015,
     clv_horizon_periods: 12,
     monte_carlo_runs: 2000,
+    formula_version: 'v2_challenger',
   },
   overview: null,
   loading: false,

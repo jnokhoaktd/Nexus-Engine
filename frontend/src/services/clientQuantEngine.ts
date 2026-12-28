@@ -37,7 +37,7 @@ const ASPECT_VI: Record<string, string> = {
   hau_mai: 'Hậu mãi',
 };
 
-let cachedPythonSnapshot: QuantOverviewResponse | null = null;
+const cachedPythonSnapshots: Record<string, QuantOverviewResponse> = {};
 const cachedRowsByDataset: Record<string, { title: string; source: string; rows: Array<Record<string, string>> }> = {};
 
 export function parseCsvText(csvText: string): Array<Record<string, string>> {
@@ -191,20 +191,20 @@ export function registerClientCsvDataset(filename: string, csvText: string): str
   return id;
 }
 
-async function loadPythonVerifiedSnapshot(): Promise<QuantOverviewResponse | null> {
-  if (cachedPythonSnapshot) return cachedPythonSnapshot;
-  const candidates = [
-    './data/olist_real_1000_python_snapshot.json',
-    '../data/olist_real_1000_python_snapshot.json',
-    '/data/olist_real_1000_python_snapshot.json',
-  ];
+async function loadPythonVerifiedSnapshot(version: 'v1_baseline' | 'v2_challenger' = 'v2_challenger'): Promise<QuantOverviewResponse | null> {
+  if (cachedPythonSnapshots[version]) return cachedPythonSnapshots[version];
+  const file =
+    version === 'v1_baseline'
+      ? 'olist_real_1000_v1_baseline_snapshot.json'
+      : 'olist_real_1000_python_snapshot.json';
+  const candidates = [`./data/${file}`, `../data/${file}`, `/data/${file}`];
   for (const url of candidates) {
     try {
       const res = await fetch(url);
       if (res.ok) {
         const snap = (await res.json()) as QuantOverviewResponse;
         if (snap?.skus?.length >= 10) {
-          cachedPythonSnapshot = snap;
+          cachedPythonSnapshots[version] = snap;
           return snap;
         }
       }
@@ -376,9 +376,10 @@ function detectAspect(text: string, rating: number): string {
 }
 
 export async function computeClientRealQuant(params: StressTestParamsPayload): Promise<QuantOverviewResponse> {
-  // Mode A: Use the authentic Python-computed snapshot for Olist 1,000 real orders on GitHub Pages!
+  // Mode A: Use the authentic Python-computed snapshot (v1_baseline or v2_challenger) on GitHub Pages!
   if (!cachedRowsByDataset[params.dataset_id]) {
-    const snap = await loadPythonVerifiedSnapshot();
+    const ver = params.formula_version === 'v1_baseline' ? 'v1_baseline' : 'v2_challenger';
+    const snap = (await loadPythonVerifiedSnapshot(ver)) || (await loadPythonVerifiedSnapshot('v2_challenger'));
     if (snap) {
       return recomputeSnapshotUnderStress(snap, params);
     }

@@ -232,6 +232,40 @@ export const App: React.FC = () => {
               </button>
             </div>
 
+            {/* PERMANENT v1_Baseline <-> v2_Challenger MODEL SWITCHER */}
+            <div className="flex items-center p-0.5 rounded-lg bg-[#0d1015] border border-[#C9A96E]/35 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => {
+                  updateParams({ formula_version: 'v1_baseline' });
+                  setTimeout(refreshQuant, 10);
+                }}
+                title="Giữ nguyên 4 phương trình nguyên mẫu HUB NCKH"
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  params.formula_version === 'v1_baseline'
+                    ? 'exec-pill-active font-bold'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                v1 Gốc
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  updateParams({ formula_version: 'v2_challenger' });
+                  setTimeout(refreshQuant, 10);
+                }}
+                title="Bản nâng cấp v2_Challenger (Eq 1-3 ACCEPTED; Eq 4 giữ v1)"
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  params.formula_version !== 'v1_baseline'
+                    ? 'exec-pill-active font-bold'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                v2 Nâng cấp
+              </button>
+            </div>
+
             {/* Right Controls */}
             <div className="flex items-center gap-1.5">
               <label className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0e1117] border border-white/10 text-[10px] font-mono text-slate-400">
@@ -336,7 +370,7 @@ export const App: React.FC = () => {
             )}
 
             {viewMode === 'mathlab' ? (
-              <MathExplorableLab />
+              <MathExplorableLab onTriggerRefresh={refreshQuant} />
             ) : activeModule === 'hybrid_hub' ? (
               <HybridHubPanel />
             ) : (

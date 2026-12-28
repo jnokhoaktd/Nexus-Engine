@@ -198,6 +198,56 @@ export interface MathLabStep {
   data: Record<string, any>;
 }
 
+export type FormulaVersion = 'v1_baseline' | 'v2_challenger';
+
+export interface FormulaEvolutionStage {
+  eq_id: string;
+  title_vi: string;
+  verdict: 'ACCEPTED' | 'REJECTED' | string;
+  active_in_v2: boolean;
+  v1_summary: string;
+  v2_summary: string;
+  delta_highlight: string;
+}
+
+export interface FormulaEvolutionPayload {
+  active_version: FormulaVersion;
+  v1_baseline_preserved: boolean;
+  accepted_upgrades: string[];
+  rejected_kept_v1: string[];
+  v1_kpi: {
+    avg_cm_vnd: number;
+    avg_cm_margin_pct: number;
+    losing_sku_count: number;
+    total_rar_30d_vnd: number;
+  };
+  v2_kpi: {
+    avg_cm_vnd: number;
+    avg_cm_margin_pct: number;
+    losing_sku_count: number;
+    total_rar_30d_vnd: number;
+    avg_wc_cost_vnd: number;
+    avg_cvar95_penalty_vnd: number;
+    fragile_skus_count: number;
+    eb_return_variance_reduction_pct: number;
+  };
+  stages: FormulaEvolutionStage[];
+  sku_comparison: Array<{
+    sku_id: string;
+    category: string;
+    price: number;
+    r_v1_pct: number;
+    r_v2_eb_pct: number;
+    cm_v1: number;
+    cm_v2: number;
+    wc_cost: number;
+    cvar95_penalty: number;
+    z_v1: number;
+    z_v2: number;
+    flips_negative_under_tail_risk: boolean;
+  }>;
+}
+
 export interface QuantOverviewResponse {
   dataset: {
     dataset_id: string;
@@ -304,6 +354,7 @@ export interface QuantOverviewResponse {
   };
   qa_qc_certificate: QAQCCertificate;
   v9_analytics?: V9AnalyticsBundle;
+  formula_evolution?: FormulaEvolutionPayload;
   compute_runtime?: 'fastapi_python' | 'python_verified_snapshot' | 'browser_real_csv';
 }
 
@@ -421,6 +472,7 @@ export interface StressTestParamsPayload {
   discount_rate_monthly: number;
   clv_horizon_periods: number;
   monte_carlo_runs: number;
+  formula_version?: FormulaVersion;
 }
 
 export interface HybridSyncResponse {

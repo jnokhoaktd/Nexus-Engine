@@ -171,6 +171,7 @@ class StressTestParams(BaseModel):
     discount_rate_monthly: float = Field(default=0.015, ge=0.0, le=0.2)
     clv_horizon_periods: int = Field(default=12, ge=3, le=36)
     monte_carlo_runs: int = Field(default=2000, ge=1000, le=5000)
+    formula_version: Literal["v1_baseline", "v2_challenger"] = "v1_baseline"
 
 
 # ------------------------------------------------------------------------------

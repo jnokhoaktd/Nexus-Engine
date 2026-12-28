@@ -43,6 +43,7 @@ import {
 import { formatPct, formatSigned, formatVnd, formatVndCompact, getGuideUrl } from '../../utils/format';
 import { WorkspacesOverlay } from '../workspaces/WorkspacesOverlay';
 import { TopographicQuantSurface3D } from '../three/TopographicQuantSurface3D';
+import { FormulaEvolutionBanner } from '../ui/FormulaEvolutionBanner';
 
 // Crisp Reusable SVG 5-Axis Radar Chart (Institutional Champagne Brass)
 function Radar5Svg({ items, stroke = '#c9a96e', fill = 'rgba(201,169,110,0.18)' }: { items: Array<{ axis: string; score: number }>; stroke?: string; fill?: string }) {
@@ -354,6 +355,9 @@ export const V9FullModules: React.FC<{ onTriggerRefresh: () => void }> = ({ onTr
     const kpi = overview.summary_kpi;
     return (
       <div className="pointer-events-auto max-w-6xl mx-auto space-y-4 pb-28">
+        {/* Live v1_Baseline (Preserved) vs v2_Challenger Evolution Comparison */}
+        <FormulaEvolutionBanner onTriggerRefresh={onTriggerRefresh} />
+
         {/* Top 4 Real KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="obsidian-glass rounded-2xl p-4">
