@@ -1,19 +1,26 @@
-# AGENTS.md — Nexus Engine Multi-Agent Governance
+# AGENTS.md — Nexus Engine Single-Orchestrator & Quant Lab Governance
 
-## Mission & Ironclad Rules
-Nexus Engine is a **Hybrid Local-First Quantitative E-Commerce & Financial Risk Decision Platform** developed for SMEs and the HUB Scientific Research (NCKH) Defense.
-- **Zero LLM in Math (`llm_in_math = false`):** All financial, statistical, and validation metrics MUST be computed deterministically in pure Python (`backend/app/quant_core.py`, `backend/app/validation.py`) from real data—NEVER fabricate numbers.
-- **Privacy Law `91/2025/QH15`:** Raw PII (`customer_name`, `phone`, `email`, `address`, `cccd`, `tax_id`) MUST be stripped and hashed with Salted `SHA-256` (`backend/app/privacy.py`) before storage or analytics.
-- **Zero Future Leakage:** Time-series validation MUST use expanding-window Rolling-Origin Walk-Forward (`h in {7, 14, 30}`) and Diebold-Mariano HLN testing.
-- **Nhật ký thay đổi (`CHANGELOG_DIARY.md`):** Sau mỗi lần chỉnh sửa code hoặc chạy cập nhật model, BẮT BUỘC ghi 1 mục nhật ký mới lên đầu `CHANGELOG_DIARY.md` theo mẫu: Ngày giờ | Đã làm gì | File thay đổi | Chỉ số/Kết quả.
+## 1. Kiến trúc tiết kiệm Token (Single-Orchestrator + 0-Token Scripts)
+- Chỉ vận hành **1 Orchestrator duy nhất**; không gọi subagent dư thừa cho việc kiểm tra toán hay vẽ đồ thị.
+- Mọi kiểm định số học, kiểm tra data leakage, benchmark và render 3D BẮT BUỘC chạy bằng Python script 0-token (`scripts/verify_lab.py`, `scripts/render_if_passed.py`, `viz_studio/render_lab.py`).
+- Orchestrator **CHỈ đọc `state/lab_status.json` (< 500 tokens)** để chấm bài; cấm đọc toàn bộ bảng dữ liệu thô hoặc tự tính toán bằng LLM (`llm_in_math = false`).
 
-## Permanent Live Deployment Rule (Mandatory on Every UI / App Change)
-- **Always Ship to Live Web:** Whenever a task modifies the web app, after all tests (`pytest`, `tsc --noEmit`, `npm run build`) pass, you MUST commit, merge/push cleanly to `main` (and close/merge the PR if one was opened), trigger/verify `.github/workflows/deploy-pages.yml` via `gh run list` / `gh run watch` (or GitHub Actions API), and confirm `https://jnokhoaktd.github.io/Nexus-Engine/` serves the newly updated build (cache-busted). Never finish a UI task leaving new changes stranded on an unmerged branch.
-- **Keep GitHub Pages + Local Both 100% Real:** Before pushing to `main`, regenerate verified Python real-data snapshots (`frontend/public/data/*.json`) from `quant_core.py` so GitHub Pages displays 100% real Python calculations (`"VERIFIED PYTHON SNAPSHOT"` badge) while local `Chay-Nexus-Hybrid.bat` / `start_local.ps1` runs `"LIVE FASTAPI"`.
+## 2. Luật thép Phòng Lab Nghiên cứu (`research_labs/lab_01..06/`)
+- **CẤM VIẾT HỘ LÕI TOÁN:** Tuyệt đối không tự điền code lời giải vào các khối `# TODO(KHOA)` trong `research_labs/lab_01..06/`. Mọi khung bài chỉ chứa chữ ký hàm, docstring LaTeX và `# TODO(KHOA)`.
+- Khi `state/lab_status.json` báo `FAILED` hoặc `INCOMPLETE`, nạp skill `.agents/skills/quant-mentor-gate/SKILL.md` theo yêu cầu (on-demand) để soi lỗi theo thang gợi ý Socratic (ý tưởng -> công thức -> chiều ma trận), không đưa code lời giải hoàn chỉnh.
+- **Strict Render Gate:** `scripts/render_if_passed.py` và `viz_studio/render_lab.py` CHỈ được phép xuất 3D Dark Obsidian (`outputs/lab_0X/`) khi `state/lab_status.json` xác nhận `status == "PASSED"` và trùng khớp `code_sha256`.
 
-## Specialized Agent Roles
-1. **Quant Core Agent (`backend/app/quant_core.py`, `validation.py`):** Owns Equations 1–4 (`CM_i`, `Z_{i,t}` with `N_c >= 10`, `r_tilde` via NNLS `w_k >= 0` & `RaR`, Extended `CLV_j` vs `BG/NBD + Gamma-Gamma`) and Pydantic v2 contracts.
-2. **Privacy & ABSA Agent (`backend/app/privacy.py`, `absa_sensor.py`):** Owns Law `91/2025/QH15` SHA-256 scrubbing and local 4-bit Ollama (`GGUF Q4_K_M`) + Plan B deterministic Vietnamese ABSA.
-3. **Explorable UI Agent (`frontend/src/components/mathlab/MathExplorableLab.tsx`, `v9/`, `three/`):** Maintains the Enterprise Luxury Graphite & Champagne Brass UI, the 64×64 Topographic 3D Quant Surface, and the 5-lesson Explorable Explanations Math Lab (`framer-motion` spring physics + inline Scrubbable Numbers + KaTeX hover linking).
-4. **QA/QC Gate & Release Agent (`backend/app/qa_qc_gate.py`, `tests/`, `.github/workflows/`):** Enforces the 6-point Pre-Export Audit (HTTP 422 hard-block on failure), runs `pytest` (`v1_Baseline` + `v2_Challenger`), `tsc --noEmit`, `GITHUB_PAGES=true npm run build`, regenerates Python JSON snapshots, and verifies live GitHub Pages deployment.
-5. **Autonomous Quant Research Agent (`research_lab/`, `notebooks/Nexus_Engine_AutoResearch_Colab.ipynb`):** Preserves `v1_Baseline` in `quant_core.py`, evolves `v2_Challenger` formulations strictly under Out-of-Sample Rolling-Origin + Diebold-Mariano `p < 0.05` + Permutation Noise Anti-Overfitting Gates, and updates `research_lab/experiment_ledger.json` & `docs/wiki/Formula-Evolution-Benchmarks.md`.
+## 3. Defense Gate — Cổng Phản biện NCKH Hội đồng HUB (Bắt buộc)
+- Ngay cả khi `state/lab_status.json` báo `PASSED`, Orchestrator **LUÔN DỪNG LẠI ở Defense Gate** và không được mở khóa Lab tiếp theo ngay.
+- Orchestrator nạp `.agents/skills/quant-mentor-gate/SKILL.md`, đặt đúng **3 câu hỏi phản biện NCKH** xoay quanh:
+  1. Bản chất kinh tế & đạo hàm/điều kiện biên của công thức vừa cài đặt.
+  2. Rủi ro thống kê, Data Leakage và kịch bản Stress-Test cực đoan.
+  3. Hàm ý quản trị thực chiến cho SME Việt Nam (Shopee/TikTok 2026).
+- Chỉ mở khóa `lab_0(X+1)` sau khi người dùng trả lời đạt chuẩn cả 3 câu hỏi và xác nhận qua cổng phản biện.
+
+## 4. Quy chuẩn Bảo mật, Dữ liệu & Nhật ký Nexus Engine
+- **Zero LLM in Math (`llm_in_math = false`):** Toàn bộ chỉ số tài chính/thống kê (`backend/app/quant_core.py`, `validation.py`) tính bằng Python/NumPy thuần từ dữ liệu thật; tuyệt đối không bịa số.
+- **Luật Bảo vệ Dữ liệu Cá nhân `91/2025/QH15`:** Mọi PII thô (`customer_name`, `phone`, `email`, `address`, `cccd`, `tax_id`) phải hash Salted `SHA-256` (`backend/app/privacy.py`) trước khi lưu/phân tích.
+- **Zero Future Leakage:** Validation chuỗi thời gian chỉ dùng Expanding-Window Rolling-Origin (`h in {7, 14, 30}`) + kiểm định Diebold-Mariano HLN; tách train/test tuyệt đối theo trục thời gian, fit scaler trên train.
+- **Nhật ký thay đổi (`CHANGELOG_DIARY.md`):** Sau mỗi lần sửa code/model, ghi 1 dòng lên đầu bảng: `Ngày giờ | Đã làm gì | File thay đổi | Chỉ số / Kết quả`.
+- **Live Deploy Rule (khi sửa UI/Web App):** Sau khi `pytest`, `tsc --noEmit`, `npm run build` xanh, tái tạo JSON snapshot (`frontend/public/data/*.json`), push sạch lên `main` và xác minh GitHub Pages live.

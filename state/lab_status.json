@@ -1,0 +1,50 @@
+{
+  "lab_id": "lab_01_unit_economics",
+  "status": "INCOMPLETE",
+  "passed": false,
+  "verified_at_utc": "2026-12-29T18:11:28Z",
+  "code_sha256": "99742364ab73df16",
+  "checks": {
+    "synthetic_data": {
+      "passed": false,
+      "detail": "TODO(KHOA) not implemented"
+    },
+    "math_accuracy": {
+      "passed": false,
+      "max_abs_err": null,
+      "tol": 0.0001,
+      "detail": "CM_i: TODO; P_BE: TODO; r_max: TODO"
+    },
+    "data_leakage": {
+      "passed": false,
+      "detail": "TODO(KHOA) not implemented"
+    },
+    "tensor_surface": {
+      "passed": false,
+      "shape": null,
+      "detail": "TODO(KHOA) not implemented"
+    }
+  },
+  "failed_functions": [
+    "generate_unit_economics_dataset",
+    "temporal_train_test_split",
+    "compute_contribution_margin",
+    "compute_break_even_price",
+    "compute_max_tolerable_return_rate",
+    "build_cm_surface_tensor"
+  ],
+  "errors": [
+    "TODO(KHOA): Hãy tự cài đặt generate_unit_economics_dataset().",
+    "TODO(KHOA): Hãy tự cài đặt temporal_train_test_split().",
+    "TODO(KHOA): Hãy tự cài đặt compute_contribution_margin().",
+    "TODO(KHOA): Hãy tự cài đặt compute_break_even_price().",
+    "TODO(KHOA): Hãy tự cài đặt compute_max_tolerable_return_rate().",
+    "TODO(KHOA): Hãy tự cài đặt build_cm_surface_tensor()."
+  ],
+  "render_allowed": false,
+  "defense_gate": {
+    "unlocked": false,
+    "questions_required": 3,
+    "passed": false
+  }
+}
